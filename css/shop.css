@@ -113,3 +113,16 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
   .nav{gap:16px;font-size:.92rem}
   .logo{font-size:1.05rem}
 }
+
+.addr{display:grid;gap:8px;margin:14px 0}
+.addr h3{margin:0;font-size:1rem}
+.addr input,.addr select{width:100%;padding:10px 12px;border:1px solid #d9cdb8;border-radius:8px;font:inherit;background:#fff}
+.addr .two{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+
+.reviews{margin:48px auto}
+.rnote{color:#7a6a58;margin:-6px 0 16px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.rev{margin:0;padding:16px;border:1px solid #e6dcc9;border-radius:12px;background:#fff}
+.rev .stars{color:#c9822b;letter-spacing:2px;font-size:1.1rem}
+.rev blockquote{margin:8px 0;font-style:italic}
+.rev figcaption{font-size:.85rem;color:#7a6a58}

@@ -59,9 +59,29 @@
     var title = buy.dataset.title + (msel ? ' – ' + m.name : '');
     var subject = 'Commande : ' + title + (opts && !msel ? ' (' + opts + ')' : (opts ? ' (' + opts + ')' : ''));
     var mail = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Bonjour,\n\nJ\'ai payé : ' + title + (opts ? '\n' + opts : '') + '\nQuantité : 1\nNom et adresse de livraison (Maroc ou France) : \nTéléphone : \n\nMerci.');
-    var mb = document.getElementById('mailbtn'); if (mb) mb.href = mail;
+    buy.dataset.mail = mail; buy.dataset.title2 = title + (opts ? ' (' + opts + ')' : '');
     btn.href = 'https://www.paypal.me/jdfaded/' + m.price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = 'Payer avec PayPal';
+    btn.dataset.pp = btn.href;
   }
+  var KEY = '';  // clé Web3Forms (voir README)
+  if (buy) btn.addEventListener('click', function (e) {
+    if (!btn.dataset.pp) return;           // lien Stripe : comportement normal
+    e.preventDefault();
+    var f = document.getElementById('addr');
+    if (!f.reportValidity()) return;
+    var d = {}; new FormData(f).forEach(function (v, k) { d[k] = v; });
+    var m = cur(), pay = btn.dataset.pp;
+    var txt = 'Produit : ' + buy.dataset.title2 + '\nPrix : ' + m.price + ' €\n\nNom : ' + d.nom + '\nE-mail : ' + d.email + '\nTéléphone : ' + d.tel + '\nAdresse : ' + d.adresse + ', ' + d.cp + ' ' + d.ville + ', ' + d.pays;
+    var w = window.open('', '_blank');
+    function go() { if (w) w.location = pay; else location.href = pay; }
+    if (!KEY) { go(); location.href = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent('Commande : ' + buy.dataset.title2) + '&body=' + encodeURIComponent(txt); return; }
+    btn.textContent = 'Envoi…';
+    fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: KEY, subject: 'Nouvelle commande : ' + buy.dataset.title2, from_name: 'Le Souk Oriental', replyto: d.email, message: txt }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { btn.textContent = 'Payer avec PayPal'; if (r.success) go(); else { if (w) w.close(); alert("Votre adresse n'a pas pu être envoyée. Écrivez-nous à " + buy.dataset.email); } })
+      .catch(function () { btn.textContent = 'Payer avec PayPal'; if (w) w.close(); alert("Votre adresse n'a pas pu être envoyée. Écrivez-nous à " + buy.dataset.email); });
+  });
   if (dataEl) {
     bindThumbs();
     if (msel) msel.addEventListener('change', onModel);

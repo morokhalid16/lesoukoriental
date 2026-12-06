@@ -5,9 +5,10 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 5;
+const CSSV = 7;
 
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
+const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
 const stripe = existsSync(OUT + 'data/stripe-links.json') ? JSON.parse(readFileSync(OUT + 'data/stripe-links.json', 'utf8')) : {};
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -137,6 +138,7 @@ page({
     <div class="chips" role="group" aria-label="Catégories"><button type="button" class="chip on" data-filter="all">Tout</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}">${c.label}</button>`).join('')}</div>
     <div class="grid">${products.map(card).join('')}</div>
   </section>
+  ${reviews.length ? `<section class="wrap reviews"><h2>Avis de nos clients</h2><p class="rnote">Tous les avis reçus sur notre boutique Etsy, sans tri.</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name)} · ${new Date(r.date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
   <section class="wrap story">
     <h2>Notre histoire</h2>
     <p>${NAME} fait découvrir l'artisanat marocain fait main. Nos pièces viennent de plusieurs régions du Maroc : la poterie et les verres en argile de Safi, les tapis de laine tissés à Khémisset, les foulards d'Oujda, ainsi que des théières, des plateaux et des verres à thé traditionnels.</p>
@@ -184,8 +186,15 @@ for (const p of products) {
       ${p.models.length > 1 ? `<label class="vlabel">Modèle<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(m.name)}</option>`).join('')}</select></label>` : ''}
       <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(v.name)}<select class="vsel" data-name="${esc(v.name)}">${v.values.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>`).join('')}</div>
       ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
+        <form class="addr" id="addr" autocomplete="on"><h3>Livraison</h3>
+        <input name="nom" placeholder="Nom et prénom" required autocomplete="name">
+        <input name="email" type="email" placeholder="E-mail" required autocomplete="email">
+        <input name="tel" type="tel" placeholder="Téléphone" required autocomplete="tel">
+        <input name="adresse" placeholder="Adresse (numéro et rue)" required autocomplete="street-address">
+        <div class="two"><input name="cp" placeholder="Code postal" required autocomplete="postal-code"><input name="ville" placeholder="Ville" required autocomplete="address-level2"></div>
+        <select name="pays" required><option>France</option><option>Maroc</option></select></form>
         <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? 'Acheter' : 'Payer avec PayPal'}</a>
-        <p class="fine" id="buyfine">${single || Object.keys(map).length ? 'Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.' : 'Paiement par PayPal ou carte bancaire. Après le paiement, <a id="mailbtn" href="#">envoyez-nous par e-mail</a> votre adresse de livraison et la variante choisie.'}</p>
+        <p class="fine" id="buyfine">${single || Object.keys(map).length ? 'Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.' : 'Paiement par PayPal ou carte bancaire. Votre adresse nous est transmise avant le paiement.'}</p>
       </div>${p.qty <= 3 ? `<p class="stock">Plus que ${p.qty} en stock.</p>` : ''}` : `<p class="stock out">Actuellement indisponible.</p>`}
       <ul class="trust"><li>Fait main au Maroc</li><li>Livraison offerte au Maroc et en France</li><li>Délai de livraison : 2 à 3 semaines</li><li><a href="livraison-retours.html">Retours et conditions</a></li></ul>
       <div class="pdesc" id="pdesc">${descHtml(m0.desc)}</div>
