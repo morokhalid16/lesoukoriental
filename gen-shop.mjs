@@ -4,6 +4,8 @@ const OUT = '/Users/khalidmoro/Desktop/Projects/lesoukoriental/';
 const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
+const SELLER = 'LeSoukOriental';
+const ADDRESS = 'Souk Jdid n° 20, place Jemaa el-Fna, 40030 Marrakech, Maroc';
 const CSSV = 3;
 
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
@@ -50,7 +52,7 @@ const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slic
 // ---- Briques de page
 const MARK = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
 const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – accueil">${MARK}<span><b>Le Souk</b> Oriental</span></a>`;
-const header = `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">Boutique</a><a href="livraison-retours.html">Livraison</a><a href="contact.html">Contact</a></nav></div></header>`;
+const header = `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">Boutique</a><a href="contact.html">Contact</a></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>Artisanat marocain fait main : théières, tajines, céramiques, tapis et textiles.</p></div>
   <div class="foot-links"><strong>Boutique</strong>${CATS.map((c) => `<a href="index.html?cat=${c.id}#boutique">${c.label}</a>`).join('')}</div>
@@ -157,13 +159,13 @@ for (const p of products) {
     <div class="pdetail">
       <p class="pcat">${p.cat.label}</p>
       <h1>${esc(p.title.length > 70 ? p.display : p.title)}</h1>
-      <p class="price">${money(p.price)} <small>TTC</small></p>
+      <p class="price">${money(p.price)} <small>livraison incluse</small></p>
       ${p.variants.map((v) => `<label class="vlabel">${esc(v.name)}<select class="vsel" data-name="${esc(v.name)}">${v.values.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>`).join('')}
       ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
         <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? 'Acheter' : 'Commander par e-mail'}</a>
         <p class="fine">${single || Object.keys(map).length ? 'Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.' : "Écrivez-nous pour commander : nous vous envoyons un lien de paiement sécurisé."}</p>
       </div>${p.qty <= 3 ? `<p class="stock">Plus que ${p.qty} en stock.</p>` : ''}` : `<p class="stock out">Actuellement indisponible.</p>`}
-      <ul class="trust"><li>Fait main au Maroc</li><li>Droit de rétractation de 14 jours</li><li><a href="livraison-retours.html">Livraison et retours</a></li></ul>
+      <ul class="trust"><li>Fait main au Maroc</li><li>Livraison offerte au Maroc et en France</li><li>Délai de livraison : 2 à 3 semaines</li><li><a href="livraison-retours.html">Retours et conditions</a></li></ul>
       <div class="pdesc">${descHtml(p.desc)}</div>
       ${p.materials.length ? `<p class="mat"><strong>Matière :</strong> ${esc(p.materials.join(', '))}</p>` : ''}
     </div>
@@ -179,47 +181,49 @@ const legal = (file, title, desc, inner) => page({ file, title: `${title} – ${
 legal('contact.html', 'Contact', `Contactez ${NAME} pour une question sur un produit ou une commande.`, `
 <p>Une question sur un produit, une commande ou une livraison ? Écrivez-nous, nous répondons personnellement.</p>
 <p><a class="btn" href="mailto:${EMAIL}">${EMAIL}</a></p>
-<p>Pour une commande, indiquez le produit, la variante (taille, couleur…) et votre pays de livraison.</p>`);
+<p>Pour une commande, indiquez le produit, la variante (taille, couleur…) et votre pays de livraison (Maroc ou France).</p>
+<p>${SELLER}<br>${ADDRESS}</p>`);
 
-legal('livraison-retours.html', 'Livraison et retours', `Délais, frais de livraison et conditions de retour de ${NAME}.`, `
+legal('livraison-retours.html', 'Livraison et retours', `Livraison offerte au Maroc et en France, délais et conditions de retour de ${NAME}.`, `
 <h2>Livraison</h2>
-<p>Pays livrés : ${todo('liste des pays, par ex. France, Belgique…')}</p>
-<p>Frais de livraison : ${todo('tarifs par pays ou par produit, ou « offerts à partir de X € »')}</p>
-<p>Délai de préparation et d'expédition : ${todo('par ex. 3 à 5 jours ouvrés, depuis le Maroc ou la France')}</p>
-<p>Délai de livraison : ${todo('par ex. 5 à 10 jours ouvrés après expédition')}</p>
-<p>Un numéro de suivi vous est envoyé par e-mail dès l'expédition.</p>
+<p><strong>Pays livrés :</strong> Maroc et France.</p>
+<p><strong>Frais de livraison :</strong> offerts. Ils sont inclus dans le prix affiché.</p>
+<p><strong>Délai :</strong> 2 à 3 semaines à compter de la commande.</p>
+<p>Un numéro de suivi vous est envoyé par e-mail dès l'expédition, lorsque le transporteur en propose un.</p>
+<p>Droits de douane et taxes à l'importation éventuels : ${todo("précisez qui les paie (vous ou le client) pour les colis Maroc → France")}</p>
 <h2>Droit de rétractation</h2>
-<p>Vous disposez de <strong>14 jours</strong> à compter de la réception de votre commande pour exercer votre droit de rétractation, sans avoir à vous justifier. Pour cela, écrivez-nous à <a href="mailto:${EMAIL}">${EMAIL}</a> en indiquant votre numéro de commande.</p>
-<p>Le produit doit nous être retourné dans les 14 jours suivant votre demande, dans son état d'origine et bien emballé. Les frais de retour sont à la charge de ${todo('l\'acheteur ou le vendeur ?')}. Le remboursement est effectué au plus tard 14 jours après la réception du retour, par le même moyen de paiement.</p>
+<p>Si vous résidez en France, vous disposez de <strong>14 jours</strong> à compter de la réception de votre commande pour exercer votre droit de rétractation, sans avoir à vous justifier. Pour cela, écrivez-nous à <a href="mailto:${EMAIL}">${EMAIL}</a> en indiquant votre numéro de commande.</p>
+<p>Si vous résidez au Maroc, les droits prévus par la loi n° 31-08 édictant des mesures de protection du consommateur s'appliquent.</p>
+<h2>Retours</h2>
+<p>Le produit doit nous être retourné dans les 14 jours suivant votre demande, dans son état d'origine et bien emballé. <strong>Les frais de retour sont à la charge de l'acheteur</strong>. Le remboursement du prix du produit est effectué dans les 14 jours suivant la réception du retour, par le même moyen de paiement.</p>
 <h2>Produit abîmé ou non conforme</h2>
-<p>Si votre colis arrive endommagé ou ne correspond pas à votre commande, contactez-nous avec une photo dans les 48 h suivant la réception. Nous vous proposerons un échange ou un remboursement.</p>
+<p>Si votre colis arrive endommagé ou ne correspond pas à votre commande, contactez-nous avec une photo dans les 48 h suivant la réception. Dans ce cas, les frais de retour sont à notre charge, et nous vous proposons un échange ou un remboursement.</p>
 <h2>Pièces artisanales</h2>
 <p>Chaque pièce étant faite à la main, de légères variations de forme, de couleur ou de motif par rapport aux photos sont normales : elles font le charme de l'artisanat.</p>`);
 
 legal('cgv.html', 'Conditions générales de vente', 'Conditions générales de vente.', `
-<p class="todo-line">${todo("relisez cette page avec un expert ou un modèle officiel avant la mise en ligne ; complétez tout ce qui est en jaune")}</p>
+<p class="todo-line">${todo("relisez ces conditions avec un expert ou un modèle officiel avant la mise en ligne")}</p>
 <h2>1. Vendeur</h2>
-<p>${todo('nom ou raison sociale')}, ${todo('statut (micro-entreprise…)')}, SIRET ${todo('numéro')}, ${todo('adresse')}. Contact : <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+<p>${SELLER}, ${ADDRESS}. Contact : <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 <h2>2. Produits et prix</h2>
-<p>Les produits sont décrits avec la plus grande exactitude possible. Les prix sont en euros, toutes taxes comprises ${todo('vérifier le régime de TVA : franchise en base ou TVA applicable')}, hors frais de livraison indiqués avant le paiement.</p>
+<p>Les produits sont décrits avec la plus grande exactitude possible. Les prix sont indiqués en euros, <strong>livraison incluse</strong> au Maroc et en France.</p>
 <h2>3. Commande et paiement</h2>
 <p>La commande est validée au paiement, effectué par carte bancaire via Stripe, prestataire de paiement sécurisé. Nous n'avons jamais accès aux données de votre carte. Un e-mail de confirmation vous est envoyé.</p>
 <h2>4. Livraison</h2>
-<p>Voir la page <a href="livraison-retours.html">Livraison et retours</a>.</p>
-<h2>5. Droit de rétractation</h2>
-<p>Le consommateur dispose de 14 jours à compter de la réception pour se rétracter, sans motif, selon les modalités de la page <a href="livraison-retours.html">Livraison et retours</a>.</p>
+<p>Livraison offerte au Maroc et en France, dans un délai de 2 à 3 semaines. Voir la page <a href="livraison-retours.html">Livraison et retours</a>.</p>
+<h2>5. Droit de rétractation et retours</h2>
+<p>Pour les clients résidant en France, le droit de rétractation est de 14 jours à compter de la réception. Les frais de retour sont à la charge de l'acheteur. Les modalités sont détaillées sur la page <a href="livraison-retours.html">Livraison et retours</a>.</p>
 <h2>6. Garanties légales</h2>
-<p>Les produits bénéficient de la garantie légale de conformité (articles L.217-3 et suivants du Code de la consommation) et de la garantie contre les vices cachés (articles 1641 et suivants du Code civil).</p>
+<p>Pour les clients résidant en France, les produits bénéficient de la garantie légale de conformité (articles L.217-3 et suivants du Code de la consommation) et de la garantie contre les vices cachés (articles 1641 et suivants du Code civil). Pour les clients résidant au Maroc, la loi n° 31-08 s'applique.</p>
 <h2>7. Médiation de la consommation</h2>
-<p>En cas de litige, vous pouvez recourir gratuitement à un médiateur de la consommation : ${todo('nom et coordonnées du médiateur auquel vous adhérez')}.</p>
+<p>En cas de litige, contactez-nous d'abord à <a href="mailto:${EMAIL}">${EMAIL}</a>. ${todo("médiateur de la consommation auquel vous adhérez, si applicable")}</p>
 <h2>8. Droit applicable</h2>
-<p>Les présentes conditions sont soumises au droit français.</p>`);
+<p>Les règles de protection du consommateur du pays de résidence de l'acheteur s'appliquent.</p>`);
 
 legal('mentions-legales.html', 'Mentions légales', 'Mentions légales.', `
-<p class="todo-line">${todo("complétez toutes les informations en jaune avant la mise en ligne")}</p>
 <h2>Éditeur du site</h2>
-<p>${todo('nom ou raison sociale')} — ${todo('statut juridique')}<br>SIRET : ${todo('numéro')}<br>Adresse : ${todo('adresse postale')}<br>E-mail : <a href="mailto:${EMAIL}">${EMAIL}</a></p>
-<p>Directeur de la publication : ${todo('nom')}</p>
+<p>Raison sociale : ${SELLER}<br>Adresse : ${ADDRESS}<br>E-mail : <a href="mailto:${EMAIL}">${EMAIL}</a></p>
+<p>Responsable de la publication : ${todo('nom et prénom du dirigeant')}</p>
 <h2>Hébergement</h2>
 <p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.</p>
 <h2>Propriété intellectuelle</h2>
