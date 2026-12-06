@@ -1,0 +1,10 @@
+wrangler.jsonc
+README.md
+.gitignore
+.assetsignore
+.git
+node_modules
+_originals
+data
+stripe-produits.md
+gen-shop.mjs

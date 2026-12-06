@@ -1,0 +1,251 @@
+// Générateur du site « Le Souk Oriental » (boutique statique, paiement via liens Stripe)
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+const OUT = '/Users/khalidmoro/Desktop/Projects/lesoukoriental/';
+const SITE = 'https://lesoukoriental.com';
+const NAME = 'Le Souk Oriental';
+const EMAIL = 'contact@lesoukoriental.com';
+const CSSV = 3;
+
+const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
+const stripe = existsSync(OUT + 'data/stripe-links.json') ? JSON.parse(readFileSync(OUT + 'data/stripe-links.json', 'utf8')) : {};
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const money = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
+const todo = (t) => `<span class="todo">[À COMPLÉTER : ${esc(t)}]</span>`;
+
+// ---- Nettoyage léger des libellés Etsy (fautes de frappe, anglais)
+const VNAME = { Tille: 'Taille', Size: 'Taille', 'modèle': 'Modèle', 'Couleur principale': 'Couleur', Nombre: 'Nombre de verres' };
+const VVAL = { Turquois: 'Turquoise', Medium: 'Moyen', Big: 'Grand' };
+const CATS = [
+  { id: 'the', label: 'Thé & théières', re: /theiere|plateau|verre|tasse/ },
+  { id: 'vaisselle', label: 'Assiettes', re: /assiette/ },
+  { id: 'tajines', label: 'Tajines', re: /tajine|tagine/ },
+  { id: 'mode', label: 'Foulards & sacs', re: /foulard|sac/ },
+  { id: 'tapis', label: 'Tapis', re: /tapis/ },
+];
+for (const p of products) {
+  p.display = p.title.split(' - ')[0].trim();
+  p.cat = CATS.find((c) => c.re.test(p.slug)) || CATS[0];
+  p.variants = p.variants.map((v) => ({ name: VNAME[v.name] || v.name, values: v.values.map((x) => VVAL[x] || x) }));
+}
+products.sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat));
+
+// ---- Description : paragraphes, listes « Libellé : valeur »
+function descHtml(d) {
+  const lines = d.replace(/\p{Extended_Pictographic}/gu, '').split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  let html = '', list = [];
+  const flush = () => { if (list.length) { html += `<ul>${list.join('')}</ul>`; list = []; } };
+  for (const l of lines) {
+    const m = l.match(/^([^:.]{2,28}) : (.+)$/);
+    if (m) { list.push(`<li><strong>${esc(m[1])} :</strong> ${esc(m[2])}</li>`); continue; }
+    flush();
+    html += /:$/.test(l) && l.length < 50 ? `<h3>${esc(l.replace(/\s*:$/, ''))}</h3>` : `<p>${esc(l)}</p>`;
+  }
+  flush();
+  return html;
+}
+const plain = (d) => d.replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
+const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
+
+// ---- Briques de page
+const MARK = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
+const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – accueil">${MARK}<span><b>Le Souk</b> Oriental</span></a>`;
+const header = `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">Boutique</a><a href="livraison-retours.html">Livraison</a><a href="contact.html">Contact</a></nav></div></header>`;
+const footer = `<footer class="site-footer"><div class="wrap">
+  <div class="foot-brand">${logo()}<p>Artisanat marocain fait main : théières, tajines, céramiques, tapis et textiles.</p></div>
+  <div class="foot-links"><strong>Boutique</strong>${CATS.map((c) => `<a href="index.html?cat=${c.id}#boutique">${c.label}</a>`).join('')}</div>
+  <div class="foot-links"><strong>Informations</strong><a href="livraison-retours.html">Livraison et retours</a><a href="cgv.html">Conditions de vente</a><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a><a href="contact.html">Contact</a></div>
+  <p class="copy">© ${new Date().getFullYear()} ${NAME} · Paiement sécurisé par Stripe</p>
+</div></footer>`;
+
+const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
+  const url = `${SITE}/${file === 'index.html' ? '' : file}`;
+  const image = og ? `${SITE}/img/${og}` : `${SITE}/img/${products[0].slug}-1.jpg`;
+  writeFileSync(OUT + file, `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+${noindex ? '<meta name="robots" content="noindex">' : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="${NAME}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/shop.css?v=${CSSV}">
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
+</head>
+<body>
+${header}
+${body}
+${footer}
+<script src="js/shop.js?v=${CSSV}" defer></script>
+${script || ''}
+</body>
+</html>
+`);
+};
+
+const card = (p) => `<a class="pcard" href="${p.slug}.html" data-cat="${p.cat.id}">
+  <span class="pimg"><img src="img/${p.slug}-1-s.jpg" alt="${esc(p.display)}" loading="lazy" width="560" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">Plus que ${p.qty}</em>` : ''}</span>
+  <span class="pinfo"><span class="pcat">${p.cat.label}</span><b>${esc(p.display)}</b><span class="pprice">${p.variants.length ? 'À partir de ' : ''}${money(p.price)}</span></span></a>`;
+
+// ---- Accueil
+const heroImgs = ['tapis-marocain-berbere-fait-a-la-main', 'assiette-orientale-en-ceramique', 'theiere-orientale-de-metal-emaille'].map((s) => products.find((p) => p.slug === s)).filter(Boolean);
+page({
+  file: 'index.html',
+  title: `${NAME} – Artisanat marocain fait main : théières, tajines, céramiques, tapis`,
+  desc: "Boutique d'artisanat marocain fait main : théières, verres à thé, tajines, assiettes en céramique, tapis berbères, foulards et sacs. Paiement sécurisé.",
+  ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/favicon.svg`, email: EMAIL }],
+  body: `<main>
+  <section class="hero"><div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">Artisanat marocain fait main</p>
+      <h1>Le Maroc, <em>sur votre table.</em></h1>
+      <p class="lead">Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.</p>
+      <p><a class="btn" href="#boutique">Découvrir la boutique</a></p>
+    </div>
+    <div class="hero-pics">${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="img/${p.slug}-1-s.jpg" alt="${esc(p.display)}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
+  </div></section>
+  <section class="values"><div class="wrap">
+    <div><b>Fait main au Maroc</b><span>Des pièces artisanales, jamais deux tout à fait identiques.</span></div>
+    <div><b>Paiement sécurisé</b><span>Carte bancaire via Stripe. Nous ne voyons jamais vos données.</span></div>
+    <div><b>Une question ?</b><span>Écrivez-nous, nous répondons personnellement.</span></div>
+  </div></section>
+  <section class="wrap shop" id="boutique">
+    <h2>La boutique</h2>
+    <div class="chips" role="group" aria-label="Catégories"><button type="button" class="chip on" data-filter="all">Tout</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}">${c.label}</button>`).join('')}</div>
+    <div class="grid">${products.map(card).join('')}</div>
+  </section>
+  <section class="wrap story">
+    <h2>Notre histoire</h2>
+    <p>${NAME} propose de l'artisanat marocain fait main, des ateliers de Safi aux tisserandes de Khémisset et d'Oujda. Chaque pièce est unique : de légères variations de forme et de couleur sont la signature du travail à la main.</p>
+    <p class="todo-line">${todo("ajoutez ici votre histoire en 2-3 phrases : qui vous êtes, comment vous choisissez les artisans")}</p>
+  </section>
+</main>`,
+});
+
+// ---- Pages produit
+for (const p of products) {
+  const links = stripe[p.slug];
+  const single = typeof links === 'string' ? links : '';
+  const map = links && typeof links === 'object' ? links : {};
+  const v0 = p.variants[0];
+  const avail = p.qty > 0;
+  const related = products.filter((x) => x.cat === p.cat && x !== p).concat(products.filter((x) => x.cat !== p.cat && x !== p)).slice(0, 4);
+  const imgs = p.images.map((_, i) => i + 1);
+  page({
+    file: `${p.slug}.html`,
+    title: `${p.display} – artisanat marocain | ${NAME}`,
+    desc: short(p.desc),
+    og: `${p.slug}-1.jpg`,
+    ld: [{
+      '@context': 'https://schema.org', '@type': 'Product', name: p.display, description: plain(p.desc),
+      image: imgs.map((i) => `${SITE}/img/${p.slug}-${i}.jpg`), sku: p.slug,
+      ...(p.materials.length ? { material: p.materials.join(', ') } : {}),
+      brand: { '@type': 'Brand', name: NAME },
+      offers: { '@type': 'Offer', url: `${SITE}/${p.slug}.html`, priceCurrency: 'EUR', price: p.price.toFixed(2), availability: avail ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition' },
+    }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Boutique', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: p.cat.label, item: `${SITE}/#boutique` }, { '@type': 'ListItem', position: 3, name: p.display }] }],
+    body: `<main class="wrap product">
+  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Boutique</a> › <a href="index.html?cat=${p.cat.id}#boutique">${p.cat.label}</a> › <span>${esc(p.display)}</span></nav>
+  <div class="pgrid">
+    <div class="gallery">
+      <div class="gmain"><img id="gmain" src="img/${p.slug}-1.jpg" alt="${esc(p.display)}" width="1200" height="1200"></div>
+      ${imgs.length > 1 ? `<div class="gthumbs">${imgs.map((i) => `<button type="button" class="${i === 1 ? 'on' : ''}" data-src="img/${p.slug}-${i}.jpg" aria-label="Photo ${i}"><img src="img/${p.slug}-${i}-s.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+    </div>
+    <div class="pdetail">
+      <p class="pcat">${p.cat.label}</p>
+      <h1>${esc(p.title.length > 70 ? p.display : p.title)}</h1>
+      <p class="price">${money(p.price)} <small>TTC</small></p>
+      ${p.variants.map((v) => `<label class="vlabel">${esc(v.name)}<select class="vsel" data-name="${esc(v.name)}">${v.values.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>`).join('')}
+      ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
+        <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? 'Acheter' : 'Commander par e-mail'}</a>
+        <p class="fine">${single || Object.keys(map).length ? 'Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.' : "Écrivez-nous pour commander : nous vous envoyons un lien de paiement sécurisé."}</p>
+      </div>${p.qty <= 3 ? `<p class="stock">Plus que ${p.qty} en stock.</p>` : ''}` : `<p class="stock out">Actuellement indisponible.</p>`}
+      <ul class="trust"><li>Fait main au Maroc</li><li>Droit de rétractation de 14 jours</li><li><a href="livraison-retours.html">Livraison et retours</a></li></ul>
+      <div class="pdesc">${descHtml(p.desc)}</div>
+      ${p.materials.length ? `<p class="mat"><strong>Matière :</strong> ${esc(p.materials.join(', '))}</p>` : ''}
+    </div>
+  </div>
+  <section class="more"><h2>Vous aimerez aussi</h2><div class="grid g4">${related.map(card).join('')}</div></section>
+</main>`,
+  });
+}
+
+// ---- Pages légales (à compléter avant mise en ligne)
+const legal = (file, title, desc, inner) => page({ file, title: `${title} – ${NAME}`, desc, noindex: file !== 'contact.html' && file !== 'livraison-retours.html', body: `<main class="wrap article"><h1>${title}</h1>${inner}</main>` });
+
+legal('contact.html', 'Contact', `Contactez ${NAME} pour une question sur un produit ou une commande.`, `
+<p>Une question sur un produit, une commande ou une livraison ? Écrivez-nous, nous répondons personnellement.</p>
+<p><a class="btn" href="mailto:${EMAIL}">${EMAIL}</a></p>
+<p>Pour une commande, indiquez le produit, la variante (taille, couleur…) et votre pays de livraison.</p>`);
+
+legal('livraison-retours.html', 'Livraison et retours', `Délais, frais de livraison et conditions de retour de ${NAME}.`, `
+<h2>Livraison</h2>
+<p>Pays livrés : ${todo('liste des pays, par ex. France, Belgique…')}</p>
+<p>Frais de livraison : ${todo('tarifs par pays ou par produit, ou « offerts à partir de X € »')}</p>
+<p>Délai de préparation et d'expédition : ${todo('par ex. 3 à 5 jours ouvrés, depuis le Maroc ou la France')}</p>
+<p>Délai de livraison : ${todo('par ex. 5 à 10 jours ouvrés après expédition')}</p>
+<p>Un numéro de suivi vous est envoyé par e-mail dès l'expédition.</p>
+<h2>Droit de rétractation</h2>
+<p>Vous disposez de <strong>14 jours</strong> à compter de la réception de votre commande pour exercer votre droit de rétractation, sans avoir à vous justifier. Pour cela, écrivez-nous à <a href="mailto:${EMAIL}">${EMAIL}</a> en indiquant votre numéro de commande.</p>
+<p>Le produit doit nous être retourné dans les 14 jours suivant votre demande, dans son état d'origine et bien emballé. Les frais de retour sont à la charge de ${todo('l\'acheteur ou le vendeur ?')}. Le remboursement est effectué au plus tard 14 jours après la réception du retour, par le même moyen de paiement.</p>
+<h2>Produit abîmé ou non conforme</h2>
+<p>Si votre colis arrive endommagé ou ne correspond pas à votre commande, contactez-nous avec une photo dans les 48 h suivant la réception. Nous vous proposerons un échange ou un remboursement.</p>
+<h2>Pièces artisanales</h2>
+<p>Chaque pièce étant faite à la main, de légères variations de forme, de couleur ou de motif par rapport aux photos sont normales : elles font le charme de l'artisanat.</p>`);
+
+legal('cgv.html', 'Conditions générales de vente', 'Conditions générales de vente.', `
+<p class="todo-line">${todo("relisez cette page avec un expert ou un modèle officiel avant la mise en ligne ; complétez tout ce qui est en jaune")}</p>
+<h2>1. Vendeur</h2>
+<p>${todo('nom ou raison sociale')}, ${todo('statut (micro-entreprise…)')}, SIRET ${todo('numéro')}, ${todo('adresse')}. Contact : <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+<h2>2. Produits et prix</h2>
+<p>Les produits sont décrits avec la plus grande exactitude possible. Les prix sont en euros, toutes taxes comprises ${todo('vérifier le régime de TVA : franchise en base ou TVA applicable')}, hors frais de livraison indiqués avant le paiement.</p>
+<h2>3. Commande et paiement</h2>
+<p>La commande est validée au paiement, effectué par carte bancaire via Stripe, prestataire de paiement sécurisé. Nous n'avons jamais accès aux données de votre carte. Un e-mail de confirmation vous est envoyé.</p>
+<h2>4. Livraison</h2>
+<p>Voir la page <a href="livraison-retours.html">Livraison et retours</a>.</p>
+<h2>5. Droit de rétractation</h2>
+<p>Le consommateur dispose de 14 jours à compter de la réception pour se rétracter, sans motif, selon les modalités de la page <a href="livraison-retours.html">Livraison et retours</a>.</p>
+<h2>6. Garanties légales</h2>
+<p>Les produits bénéficient de la garantie légale de conformité (articles L.217-3 et suivants du Code de la consommation) et de la garantie contre les vices cachés (articles 1641 et suivants du Code civil).</p>
+<h2>7. Médiation de la consommation</h2>
+<p>En cas de litige, vous pouvez recourir gratuitement à un médiateur de la consommation : ${todo('nom et coordonnées du médiateur auquel vous adhérez')}.</p>
+<h2>8. Droit applicable</h2>
+<p>Les présentes conditions sont soumises au droit français.</p>`);
+
+legal('mentions-legales.html', 'Mentions légales', 'Mentions légales.', `
+<p class="todo-line">${todo("complétez toutes les informations en jaune avant la mise en ligne")}</p>
+<h2>Éditeur du site</h2>
+<p>${todo('nom ou raison sociale')} — ${todo('statut juridique')}<br>SIRET : ${todo('numéro')}<br>Adresse : ${todo('adresse postale')}<br>E-mail : <a href="mailto:${EMAIL}">${EMAIL}</a></p>
+<p>Directeur de la publication : ${todo('nom')}</p>
+<h2>Hébergement</h2>
+<p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.</p>
+<h2>Propriété intellectuelle</h2>
+<p>Les photos et textes de ce site sont la propriété de l'éditeur. Toute reproduction sans autorisation est interdite.</p>`);
+
+legal('confidentialite.html', 'Politique de confidentialité', 'Politique de confidentialité.', `
+<h2>Données collectées</h2>
+<p>Lors d'une commande, nous recevons les informations nécessaires à son exécution : nom, adresse de livraison, e-mail et téléphone éventuel. Les données de carte bancaire sont traitées uniquement par Stripe et ne nous sont jamais transmises.</p>
+<h2>Finalité et durée</h2>
+<p>Ces données servent à traiter et livrer la commande et à respecter nos obligations comptables, et sont conservées le temps légal nécessaire.</p>
+<h2>Mesure d'audience</h2>
+<p>Le site utilise Cloudflare Web Analytics, qui mesure la fréquentation sans cookies et sans suivi individuel.</p>
+<h2>Vos droits</h2>
+<p>Vous pouvez demander l'accès, la rectification ou la suppression de vos données en écrivant à <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`);
+
+// ---- Fichiers techniques
+const urls = ['', ...products.map((p) => p.slug + '.html'), 'livraison-retours.html', 'contact.html'];
+writeFileSync(OUT + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync(OUT + 'img/favicon.svg', MARK.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+writeFileSync(OUT + 'wrangler.jsonc', `{\n  "name": "lesoukoriental",\n  "compatibility_date": "2025-01-01",\n  "assets": { "directory": "./" },\n  "workers_dev": true\n}\n`);
+writeFileSync(OUT + '.assetsignore', `wrangler.jsonc\nREADME.md\n.gitignore\n.assetsignore\n.git\nnode_modules\n_originals\ndata\nstripe-produits.md\n`);
+writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n`);
+
+// Liste des liens Stripe à créer
+let md = `# Liens de paiement Stripe à créer\n\nPour chaque ligne : Stripe → Payment Links → Nouveau lien. Activez « Collecter les adresses de livraison » et ajoutez vos frais de port.\nCollez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.json (ou envoyez-les-moi).\n\n| Produit | Prix | Variante (un lien par variante si le prix change, sinon un seul lien) |\n|---|---|---|\n`;
+for (const p of products) md += `| ${p.display} | ${money(p.price)} | ${p.variants.length ? p.variants.map((v) => v.name + ' : ' + v.values.join(' / ')).join(' ; ') : '—'} |\n`;
+writeFileSync(OUT + 'stripe-produits.md', md);
+console.log('ok', products.length, 'produits');

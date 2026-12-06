@@ -1,0 +1,409 @@
+[
+ {
+  "slug": "theiere-orientale-au-metal-emaille",
+  "title": "Théière orientale au métal émaillé",
+  "desc": "Théière unique de couleurs blanche-bleu, fabriquée à la main par des artisans locaux. Son design élégant en argile en fait un objet décoratif et pratique pour préparer et servir du thé à la menthe. C'est un choix idéal pour les collectionneurs d'art et les amateurs de la culture marocaine, offrant une expérience authentique du thé marocain à la menthe.",
+  "price": 89.0,
+  "qty": 10,
+  "materials": [],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/3b0649/5076000515/il_fullxfull.5076000515_q442.jpg",
+   "https://i.etsystatic.com/43400965/r/il/13db39/5076000875/il_fullxfull.5076000875_dnnf.jpg",
+   "https://i.etsystatic.com/43400965/r/il/c7a137/5027776752/il_fullxfull.5027776752_6lpa.jpg"
+  ],
+  "variants": []
+ },
+ {
+  "slug": "theiere-orientale-decoree-de-metal-emaille",
+  "title": "Théière orientale décorée de métal émaillé",
+  "desc": "Théière unique fabriquée à la main par des artisans locaux. Son design élégant en fait un objet décoratif et pratique pour préparer et servir du thé à la menthe.",
+  "price": 89.0,
+  "qty": 2,
+  "materials": [
+   "Laiton",
+   "Acier inoxydable",
+   "Cuivre"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/eca17f/6583492949/il_fullxfull.6583492949_d36l.jpg",
+   "https://i.etsystatic.com/43400965/r/il/5b821c/6535374802/il_fullxfull.6535374802_athz.jpg",
+   "https://i.etsystatic.com/43400965/r/il/4a26f7/6583491941/il_fullxfull.6583491941_fnfh.jpg",
+   "https://i.etsystatic.com/43400965/r/il/60e673/6535374798/il_fullxfull.6535374798_k4y9.jpg",
+   "https://i.etsystatic.com/43400965/r/il/253931/6535374814/il_fullxfull.6535374814_9e0o.jpg",
+   "https://i.etsystatic.com/43400965/r/il/9c88be/6535373876/il_fullxfull.6535373876_q34u.jpg",
+   "https://i.etsystatic.com/43400965/r/il/e38a59/6535373882/il_fullxfull.6535373882_612p.jpg",
+   "https://i.etsystatic.com/43400965/r/il/5e8435/6535373914/il_fullxfull.6535373914_29n4.jpg"
+  ],
+  "variants": [
+   {
+    "name": "Couleur principale",
+    "values": [
+     "Beige",
+     "Blanc"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "assiette-marocaine-en-argile",
+  "title": "Assiette marocaine en argile",
+  "desc": "Cette assiette orientale, fabriquée à la main au Maroc, allie élégance et tradition avec ses motifs authentiques et ses finitions soignées. Idéale pour servir des plats emblématiques comme le couscous ou les tajines, elle apporte une touche d'exotisme et de raffinement à votre table. \nConçue avec des matériaux de qualité, elle est parfaite pour vos repas conviviaux et festifs.",
+  "price": 79.0,
+  "qty": 8,
+  "materials": [
+   "Céramique"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/01de4f/6583766117/il_fullxfull.6583766117_px4p.jpg",
+   "https://i.etsystatic.com/43400965/r/il/26fab8/6583766107/il_fullxfull.6583766107_il3c.jpg",
+   "https://i.etsystatic.com/43400965/r/il/9e78a5/6535647920/il_fullxfull.6535647920_fbe8.jpg",
+   "https://i.etsystatic.com/43400965/r/il/0a5287/6535647934/il_fullxfull.6535647934_40oe.jpg",
+   "https://i.etsystatic.com/43400965/r/il/3a22d3/6583766129/il_fullxfull.6583766129_ey3o.jpg",
+   "https://i.etsystatic.com/43400965/r/il/2865f5/6535647982/il_fullxfull.6535647982_3jaa.jpg",
+   "https://i.etsystatic.com/43400965/r/il/84303d/6535647928/il_fullxfull.6535647928_j03f.jpg",
+   "https://i.etsystatic.com/43400965/r/il/9502eb/6583766183/il_fullxfull.6583766183_pjel.jpg"
+  ],
+  "variants": [
+   {
+    "name": "Couleur principale",
+    "values": [
+     "Bleu",
+     "Vert"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "assiette-berbere-en-argile",
+  "title": "Assiette Berbère en argile",
+  "desc": "Assiette berbère . Fabriquée au Maroc",
+  "price": 59.0,
+  "qty": 10,
+  "materials": [
+   "Céramique"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/a6a210/6220212036/il_fullxfull.6220212036_s93d.jpg",
+   "https://i.etsystatic.com/43400965/r/il/cb52da/6268253443/il_fullxfull.6268253443_hqg0.jpg",
+   "https://i.etsystatic.com/43400965/r/il/156d45/6220212198/il_fullxfull.6220212198_5tuh.jpg"
+  ],
+  "variants": [
+   {
+    "name": "Tille",
+    "values": [
+     "30 cm de diamètre",
+     "15 cm de diamètre"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "petit-tajine-bleu",
+  "title": "Petit tajine bleu",
+  "desc": "Petit Tajine fabriqué au Maroc",
+  "price": 59.0,
+  "qty": 2,
+  "materials": [
+   "argile"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/afffda/6535715882/il_fullxfull.6535715882_k9xu.jpg",
+   "https://i.etsystatic.com/43400965/r/il/3effc8/6583834019/il_fullxfull.6583834019_72zb.jpg",
+   "https://i.etsystatic.com/43400965/r/il/e9f339/6583834025/il_fullxfull.6583834025_rxpm.jpg",
+   "https://i.etsystatic.com/43400965/r/il/7ef47e/6583834035/il_fullxfull.6583834035_23jl.jpg"
+  ],
+  "variants": []
+ },
+ {
+  "slug": "assiette-marocaine-en-argile-2",
+  "title": "Assiette marocaine en argile",
+  "desc": "Assiette marocaine Taous. Fabriquée au Maroc",
+  "price": 59.0,
+  "qty": 10,
+  "materials": [
+   "Céramique"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/bb8039/6535729480/il_fullxfull.6535729480_8jzk.jpg",
+   "https://i.etsystatic.com/43400965/r/il/c7799f/6190153138/il_fullxfull.6190153138_i4ts.jpg",
+   "https://i.etsystatic.com/43400965/r/il/d42935/6238180241/il_fullxfull.6238180241_epyo.jpg",
+   "https://i.etsystatic.com/43400965/r/il/a4e4c3/4969613540/il_fullxfull.4969613540_6dhw.jpg",
+   "https://i.etsystatic.com/43400965/r/il/71799a/6190154038/il_fullxfull.6190154038_smup.jpg",
+   "https://i.etsystatic.com/43400965/r/il/a84000/4969610724/il_fullxfull.4969610724_4s2v.jpg"
+  ],
+  "variants": [
+   {
+    "name": "Tille",
+    "values": [
+     "30 cm de diamètre",
+     "15 cm de diamètre"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "foulard-berbere-traditionnel",
+  "title": "Foulard berbère traditionnel - Écharpe colorée avec motifs floraux - Artisanat marocain",
+  "desc": "Magnifique foulard berbère, un véritable chef-d'œuvre de l'artisanat marocain. \nOrné de motifs floraux vibrants et tissé avec soin, il apportera une touche d'élégance à votre tenue.\nOrigine : Fait main au Maroc à Oujda.",
+  "price": 79.0,
+  "qty": 10,
+  "materials": [
+   "Soie",
+   "Satin"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/bc68e7/6583781645/il_fullxfull.6583781645_lb10.jpg",
+   "https://i.etsystatic.com/43400965/r/il/dfe884/6535663210/il_fullxfull.6535663210_3257.jpg",
+   "https://i.etsystatic.com/43400965/r/il/29fb62/6583781651/il_fullxfull.6583781651_3qab.jpg",
+   "https://i.etsystatic.com/43400965/r/il/d34679/6535663200/il_fullxfull.6535663200_oo3k.jpg",
+   "https://i.etsystatic.com/43400965/r/il/e11bdb/6535663242/il_fullxfull.6535663242_8r1q.jpg",
+   "https://i.etsystatic.com/43400965/r/il/675b89/6535663194/il_fullxfull.6535663194_jfqk.jpg",
+   "https://i.etsystatic.com/43400965/r/il/f88a79/6535663212/il_fullxfull.6535663212_ke00.jpg"
+  ],
+  "variants": []
+ },
+ {
+  "slug": "sac-caba-artisanal",
+  "title": "Sac caba Artisanal",
+  "desc": "Apportez une touche d'élégance et de tradition à votre quotidien avec nos magnifiques tote bags artisanaux inspirés de l'Orient. Chaque sac est conçu avec soin pour refléter la richesse des motifs et des couleurs traditionnels.\n\nCaractéristiques principales :\n\nDimensions : 50 cm (longueur) x 40 cm (hauteur) x 15 cm (profondeur)\nDesign unique : Motifs orientaux authentiques qui attirent les regards.\nQualité supérieure : Fabriqués à partir de matériaux résistants et durables, parfaits pour une utilisation quotidienne.\nPolyvalent : Idéal pour le shopping, les sorties, ou même comme sac de plage.\nFait main : Chaque pièce est conçue avec amour et attention aux détails.\nTaille pratique : Suffisamment spacieux pour transporter vos essentiels tout en restant léger et confortable.\nUn cadeau parfait : Offrez ce sac à un être cher ou faites-vous plaisir ! Son esthétique intemporelle en fait un choix idéal pour un cadeau spécial, que ce soit pour un anniversaire, la fête des mères ou simplement pour montrer votre affection.\n\n📦 Livraison rapide et emballage soigné pour garantir une expérience d'achat exceptionnelle.\n\nAjoutez une touche artisanale et culturelle à votre garde-robe dès aujourd'hui ! 🌟",
+  "price": 79.0,
+  "qty": 20,
+  "materials": [],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/e092ab/6589483122/il_fullxfull.6589483122_chbb.jpg",
+   "https://i.etsystatic.com/43400965/r/il/c47407/6637590973/il_fullxfull.6637590973_cwk7.jpg",
+   "https://i.etsystatic.com/43400965/r/il/8147ce/6589483116/il_fullxfull.6589483116_klp6.jpg",
+   "https://i.etsystatic.com/43400965/r/il/7578c5/6589483114/il_fullxfull.6589483114_tq3a.jpg",
+   "https://i.etsystatic.com/43400965/r/il/9ac33f/6637590975/il_fullxfull.6637590975_ii6e.jpg",
+   "https://i.etsystatic.com/43400965/r/il/901223/6637618051/il_fullxfull.6637618051_6mpd.jpg"
+  ],
+  "variants": [
+   {
+    "name": "modèle",
+    "values": [
+     "Bijoux Berbères",
+     "Rayures Sahariennes",
+     "Motifs Nomades",
+     "Tribal Élégance",
+     "Ethnique Modernité"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "assiette-orientale-en-ceramique",
+  "title": "Assiette Orientale en Céramique",
+  "desc": "Découvrez l'élégance intemporelle de notre Assiette Orientale en Céramique, un chef-d'œuvre fait main inspiré des motifs traditionnels orientaux. Avec ses détails délicatement dorés et son design raffiné, elle est parfaite pour sublimer vos tables ou offrir un cadeau unique. \nD'un diamètre de 24 cm, elle offre une taille idéale pour servir vos plats avec style et distinction. Fabriquée à partir de céramique de haute qualité, elle allie solidité et esthétique. Laissez-vous séduire par une pièce artisanale qui raconte une histoire à chaque regard.",
+  "price": 89.0,
+  "qty": 12,
+  "materials": [
+   "Céramique"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/f573d4/6637507057/il_fullxfull.6637507057_rkvd.jpg",
+   "https://i.etsystatic.com/43400965/r/il/107520/6589399348/il_fullxfull.6589399348_dgtb.jpg",
+   "https://i.etsystatic.com/43400965/r/il/9032bc/6637507055/il_fullxfull.6637507055_h2x6.jpg",
+   "https://i.etsystatic.com/43400965/r/il/343f49/6589399354/il_fullxfull.6589399354_962q.jpg",
+   "https://i.etsystatic.com/43400965/r/il/596122/6589399350/il_fullxfull.6589399350_gd7a.jpg"
+  ],
+  "variants": [
+   {
+    "name": "Couleur principale",
+    "values": [
+     "Turquois",
+     "Rose",
+     "Bleu Marine",
+     "Bordeaux"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "tasse-orientale-marocaine-en-argile",
+  "title": "Tasse orientale marocaine en argile",
+  "desc": "Verre unique, fabriquée à la main par des artisans locaux. Région de Safi, Maroc",
+  "price": 49.0,
+  "qty": 20,
+  "materials": [],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/f88b64/6583760185/il_fullxfull.6583760185_kker.jpg",
+   "https://i.etsystatic.com/43400965/r/il/360ddd/6535642000/il_fullxfull.6535642000_7u61.jpg",
+   "https://i.etsystatic.com/43400965/r/il/27f1c8/6535642004/il_fullxfull.6535642004_5z1w.jpg",
+   "https://i.etsystatic.com/43400965/r/il/bef98c/6583760177/il_fullxfull.6583760177_2t79.jpg"
+  ],
+  "variants": []
+ },
+ {
+  "slug": "plateau-a-the-oriental",
+  "title": "Plateau à thé oriental",
+  "desc": "Ce magnifique plateau marocain artisanal, conçu avec des finitions en métal gravé, est l'accessoire idéal pour sublimer vos moments de dégustation de thé. Parfait pour présenter votre théière et vos verres avec élégance, il incarne l'authenticité et le raffinement de l'artisanat oriental.",
+  "price": 129.0,
+  "qty": 2,
+  "materials": [
+   "Métal"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/38c010/6583770205/il_fullxfull.6583770205_hi6e.jpg",
+   "https://i.etsystatic.com/43400965/r/il/ca4c77/6535651930/il_fullxfull.6535651930_k8ws.jpg",
+   "https://i.etsystatic.com/43400965/r/il/98c776/6535651924/il_fullxfull.6535651924_cax4.jpg",
+   "https://i.etsystatic.com/43400965/r/il/386e75/6535651926/il_fullxfull.6535651926_4mxd.jpg",
+   "https://i.etsystatic.com/43400965/r/il/894f59/6535651922/il_fullxfull.6535651922_kzyc.jpg"
+  ],
+  "variants": []
+ },
+ {
+  "slug": "theiere-orientale-de-metal-emaille",
+  "title": "Théière orientale de métal émaillé",
+  "desc": "Théière unique fabriquée à la main par des artisans locaux. Son design élégant en fait un objet décoratif et pratique pour préparer et servir du thé à la menthe.",
+  "price": 89.0,
+  "qty": 2,
+  "materials": [
+   "Laiton",
+   "Acier inoxydable",
+   "Cuivre"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/e9721a/6583772977/il_fullxfull.6583772977_9d8m.jpg",
+   "https://i.etsystatic.com/43400965/r/il/b8227f/6535654562/il_fullxfull.6535654562_a9dl.jpg",
+   "https://i.etsystatic.com/43400965/r/il/d370a6/6583772905/il_fullxfull.6583772905_hm5f.jpg",
+   "https://i.etsystatic.com/43400965/r/il/dedf33/6535654544/il_fullxfull.6535654544_mn6f.jpg",
+   "https://i.etsystatic.com/43400965/r/il/3b5176/6535654548/il_fullxfull.6535654548_guqd.jpg",
+   "https://i.etsystatic.com/43400965/r/il/5ef86c/6583772901/il_fullxfull.6583772901_p34t.jpg",
+   "https://i.etsystatic.com/43400965/r/il/cc36ec/6583772979/il_fullxfull.6583772979_3clg.jpg",
+   "https://i.etsystatic.com/43400965/r/il/c8e8ce/6535654640/il_fullxfull.6535654640_hphz.jpg",
+   "https://i.etsystatic.com/43400965/r/il/c21f26/6535659108/il_fullxfull.6535659108_5ap1.jpg"
+  ],
+  "variants": [
+   {
+    "name": "Couleur principale",
+    "values": [
+     "Beige",
+     "Vert émeraude",
+     "Bleu",
+     "Rouge",
+     "Blanc",
+     "Blanc avec motif"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "verre-a-the-dore",
+  "title": "Verre à thé doré",
+  "desc": "Ensemble de 3 verres à thé artisanale. \nStyle vintage, verre de collection \n100% fabriqué au Maroc",
+  "price": 79.0,
+  "qty": 21,
+  "materials": [
+   "Verre"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/150c76/6535661938/il_fullxfull.6535661938_114k.jpg",
+   "https://i.etsystatic.com/43400965/r/il/68142a/6583780391/il_fullxfull.6583780391_ignp.jpg",
+   "https://i.etsystatic.com/43400965/r/il/ad9296/6583780411/il_fullxfull.6583780411_hkfa.jpg",
+   "https://i.etsystatic.com/43400965/r/il/087373/6535661940/il_fullxfull.6535661940_b8sj.jpg",
+   "https://i.etsystatic.com/43400965/r/il/874073/6583780409/il_fullxfull.6583780409_nnre.jpg"
+  ],
+  "variants": [
+   {
+    "name": "Nombre",
+    "values": [
+     "3 verres",
+     "6 verres",
+     "12 verres"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "tajine-marocain-en-inox",
+  "title": "Tajine Marocain en Inox",
+  "desc": "Tajine simple et pratique fabriqué au Maroc",
+  "price": 70.0,
+  "qty": 7,
+  "materials": [
+   "Inox"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/7ca7b2/6535674662/il_fullxfull.6535674662_gpoc.jpg",
+   "https://i.etsystatic.com/43400965/r/il/7d31fe/6583792201/il_fullxfull.6583792201_t4oy.jpg",
+   "https://i.etsystatic.com/43400965/r/il/f77ac9/6535673524/il_fullxfull.6535673524_khfb.jpg",
+   "https://i.etsystatic.com/43400965/r/il/aa7403/6583792209/il_fullxfull.6583792209_hjo1.jpg",
+   "https://i.etsystatic.com/43400965/r/il/1ff9b6/6583792203/il_fullxfull.6583792203_5q5n.jpg"
+  ],
+  "variants": [
+   {
+    "name": "Size",
+    "values": [
+     "Medium",
+     "Big"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "tapis-marocain-berbere-fait-a-la-main",
+  "title": "Tapis marocain berbère fait à la main - personnalisé",
+  "desc": "Tapis fabriqué à la région Khémisset au Maroc. Artisanat du tissage de la laine. Les différents motifs et techniques utilisés rendent chaque création unique. \nMatière : 100% Laine\nLongueur : 190cm\nLargeur : 82cm\nÉpaisseur : 5mm",
+  "price": 249.0,
+  "qty": 10,
+  "materials": [],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/9f3150/5755963769/il_fullxfull.5755963769_67zd.jpg",
+   "https://i.etsystatic.com/43400965/r/il/501652/6535709806/il_fullxfull.6535709806_sqao.jpg",
+   "https://i.etsystatic.com/43400965/r/il/398694/5755963673/il_fullxfull.5755963673_mux0.jpg",
+   "https://i.etsystatic.com/43400965/r/il/cdf99f/5755963699/il_fullxfull.5755963699_ri9t.jpg"
+  ],
+  "variants": []
+ },
+ {
+  "slug": "verre-a-the-oriental",
+  "title": "Verre à thé oriental",
+  "desc": "Ensemble de 3 verres à thé artisanale. \nStyle vintage, verre de collection \n100% fabriqué au Maroc",
+  "price": 79.0,
+  "qty": 10,
+  "materials": [
+   "Verre"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/e890fc/6584578525/il_fullxfull.6584578525_ifox.jpg",
+   "https://i.etsystatic.com/43400965/r/il/319697/6535705746/il_fullxfull.6535705746_ki42.jpg",
+   "https://i.etsystatic.com/43400965/r/il/c0126f/6535705716/il_fullxfull.6535705716_1v0n.jpg",
+   "https://i.etsystatic.com/43400965/r/il/8da2f6/6535705732/il_fullxfull.6535705732_l2sz.jpg",
+   "https://i.etsystatic.com/43400965/r/il/8d15c5/6535705738/il_fullxfull.6535705738_5fgd.jpg",
+   "https://i.etsystatic.com/43400965/r/il/7c17d2/6535705740/il_fullxfull.6535705740_lmam.jpg"
+  ],
+  "variants": []
+ },
+ {
+  "slug": "verre-a-boire-en-argile-traditionnel",
+  "title": "Verre à boire en argile traditionnel",
+  "desc": "Verre unique, fabriquée à la main par des artisans locaux. Région de Safi, Maroc",
+  "price": 49.0,
+  "qty": 20,
+  "materials": [],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/34a40c/6583814451/il_fullxfull.6583814451_g6vi.jpg",
+   "https://i.etsystatic.com/43400965/r/il/3b64bc/6535696086/il_fullxfull.6535696086_9f4k.jpg",
+   "https://i.etsystatic.com/43400965/r/il/86d0a0/6583814457/il_fullxfull.6583814457_pq62.jpg",
+   "https://i.etsystatic.com/43400965/r/il/388678/6583814443/il_fullxfull.6583814443_tmkd.jpg",
+   "https://i.etsystatic.com/43400965/r/il/7fd238/6535696080/il_fullxfull.6535696080_3x5y.jpg"
+  ],
+  "variants": []
+ },
+ {
+  "slug": "mini-tagine",
+  "title": "Mini tagine",
+  "desc": "Petit Tajine fabriqué au Maroc",
+  "price": 59.0,
+  "qty": 2,
+  "materials": [
+   "argile"
+  ],
+  "images": [
+   "https://i.etsystatic.com/43400965/r/il/741c4b/6535679052/il_fullxfull.6535679052_38ev.jpg",
+   "https://i.etsystatic.com/43400965/r/il/358cef/6535679056/il_fullxfull.6535679056_8tpk.jpg",
+   "https://i.etsystatic.com/43400965/r/il/9cd8b0/6583797253/il_fullxfull.6583797253_9z96.jpg"
+  ],
+  "variants": []
+ }
+]
