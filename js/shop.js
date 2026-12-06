@@ -10,33 +10,62 @@
   var q = new URLSearchParams(location.search).get('cat');
   if (q && chips.length) setFilter(q);
 
-  // Galerie produit
-  var main = document.getElementById('gmain');
-  document.querySelectorAll('.gthumbs button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      main.src = b.dataset.src;
-      document.querySelectorAll('.gthumbs button').forEach(function (x) { x.classList.toggle('on', x === b); });
-    });
-  });
-
-  // Bouton d'achat : lien Stripe si disponible, sinon commande par e-mail
+  // Modèles, variantes et bouton d'achat
   var buy = document.getElementById('buy');
-  if (!buy) return;
+  var dataEl = document.getElementById('mdata');
+  var models = []; try { models = JSON.parse(dataEl.textContent); } catch (e) {}
+  var msel = document.getElementById('msel');
+  var vbox = document.getElementById('vbox');
   var btn = document.getElementById('buybtn');
-  var links = {}; try { links = JSON.parse(buy.dataset.links || '{}'); } catch (e) {}
-  var sels = document.querySelectorAll('.vsel');
+  var links = {}; if (buy) { try { links = JSON.parse(buy.dataset.links || '{}'); } catch (e) {} }
+  function cur() { return models[msel ? +msel.value : 0] || models[0]; }
+  function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function thumbs(m) {
+    var g = document.querySelector('.gthumbs');
+    document.getElementById('gmain').src = 'img/' + m.imgs[0] + '.jpg';
+    if (!g) return;
+    g.innerHTML = m.imgs.map(function (n, i) { return '<button type="button" class="' + (i ? '' : 'on') + '" data-src="img/' + n + '.jpg" aria-label="Photo ' + (i + 1) + '"><img src="img/' + n + '-s.jpg" alt=""></button>'; }).join('');
+    g.style.display = m.imgs.length > 1 ? '' : 'none';
+    bindThumbs();
+  }
+  function bindThumbs() {
+    document.querySelectorAll('.gthumbs button').forEach(function (b) {
+      b.onclick = function () {
+        document.getElementById('gmain').src = b.dataset.src;
+        document.querySelectorAll('.gthumbs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      };
+    });
+  }
+  function onModel() {
+    var m = cur();
+    thumbs(m);
+    var pr = document.getElementById('pprice'); if (pr) pr.textContent = (m.price % 1 ? m.price.toFixed(2).replace('.', ',') : m.price) + ' €';
+    var pd = document.getElementById('pdesc'); if (pd) pd.innerHTML = m.desc;
+    if (vbox) {
+      vbox.innerHTML = m.variants.map(function (v) { return '<label class="vlabel">' + esc(v.name) + '<select class="vsel" data-name="' + esc(v.name) + '">' + v.values.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></label>'; }).join('');
+      vbox.querySelectorAll('.vsel').forEach(function (s) { s.addEventListener('change', update); });
+    }
+    update();
+  }
   function update() {
+    if (!buy) return;
+    var m = cur();
+    var sels = document.querySelectorAll('.vsel');
     var vals = Array.prototype.map.call(sels, function (s) { return s.value; });
-    var link = links[vals[0]] || buy.dataset.link;
+    var key = msel ? m.name : vals[0];
+    var link = links[key] || buy.dataset.link;
     if (link) { btn.href = link; btn.textContent = 'Acheter'; return; }
     var opts = Array.prototype.map.call(sels, function (s) { return s.dataset.name + ' : ' + s.value; }).join(', ');
-    var subject = 'Commande : ' + buy.dataset.title + (opts ? ' (' + opts + ')' : '');
-    var mail = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Bonjour,\n\nJ\'ai payé : ' + buy.dataset.title + (opts ? '\n' + opts : '') + '\nQuantité : 1\nNom et adresse de livraison (Maroc ou France) : \nTéléphone : \n\nMerci.');
+    var title = buy.dataset.title + (msel ? ' – ' + m.name : '');
+    var subject = 'Commande : ' + title + (opts && !msel ? ' (' + opts + ')' : (opts ? ' (' + opts + ')' : ''));
+    var mail = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Bonjour,\n\nJ\'ai payé : ' + title + (opts ? '\n' + opts : '') + '\nQuantité : 1\nNom et adresse de livraison (Maroc ou France) : \nTéléphone : \n\nMerci.');
     var mb = document.getElementById('mailbtn'); if (mb) mb.href = mail;
-    var price = buy.dataset.price;
-    if (price) { btn.href = 'https://www.paypal.me/jdfaded/' + price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = 'Payer avec PayPal'; }
-    else { btn.href = mail; btn.textContent = 'Commander par e-mail'; }
+    btn.href = 'https://www.paypal.me/jdfaded/' + m.price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = 'Payer avec PayPal';
   }
-  sels.forEach(function (s) { s.addEventListener('change', update); });
-  update();
+  if (dataEl) {
+    bindThumbs();
+    if (msel) msel.addEventListener('change', onModel);
+    document.querySelectorAll('.vsel').forEach(function (s) { if (s !== msel) s.addEventListener('change', update); });
+    update();
+  }
 })();

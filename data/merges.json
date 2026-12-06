@@ -1,0 +1,20 @@
+[
+ {"slug":"theiere-orientale-en-metal-emaille","title":"Théière orientale en métal émaillé","models":[
+  {"from":"theiere-orientale-au-metal-emaille","name":"Blanc et bleu"},
+  {"from":"theiere-orientale-decoree-de-metal-emaille","name":"Décorée"},
+  {"from":"theiere-orientale-de-metal-emaille","name":"Émaillée unie"}]},
+ {"slug":"assiette-marocaine-en-argile","title":"Assiette marocaine en argile","models":[
+  {"from":"assiette-marocaine-en-argile","name":"Marocaine"},
+  {"from":"assiette-berbere-en-argile","name":"Berbère"},
+  {"from":"assiette-marocaine-en-argile-2","name":"Taous"},
+  {"from":"assiette-orientale-en-ceramique","name":"Céramique orientale"}]},
+ {"slug":"petit-tajine-marocain","title":"Petit tajine marocain","models":[
+  {"from":"petit-tajine-bleu","name":"Petit tajine bleu"},
+  {"from":"mini-tagine","name":"Mini tajine"}]},
+ {"slug":"verre-a-the-oriental","title":"Verres à thé artisanaux","models":[
+  {"from":"verre-a-the-dore","name":"Doré"},
+  {"from":"verre-a-the-oriental","name":"Oriental"}]},
+ {"slug":"verre-a-boire-en-argile-traditionnel","title":"Verre en argile de Safi","models":[
+  {"from":"tasse-orientale-marocaine-en-argile","name":"Tasse"},
+  {"from":"verre-a-boire-en-argile-traditionnel","name":"Verre à boire"}]}
+]

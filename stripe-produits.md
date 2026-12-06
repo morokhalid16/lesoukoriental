@@ -5,21 +5,13 @@ Collez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.j
 
 | Produit | Prix | Variante (un lien par variante si le prix change, sinon un seul lien) |
 |---|---|---|
-| Théière orientale au métal émaillé | 89 € | — |
-| Théière orientale décorée de métal émaillé | 89 € | Couleur : Beige / Blanc |
-| Tasse orientale marocaine en argile | 49 € | — |
+| Théière orientale en métal émaillé | Blanc et bleu 89 € ; Décorée 89 € ; Émaillée unie 89 € | un lien par modèle |
+| Verres à thé artisanaux | Doré 79 € ; Oriental 79 € | un lien par modèle |
+| Verre en argile de Safi | Tasse 49 € ; Verre à boire 49 € | un lien par modèle |
 | Plateau à thé oriental | 129 € | — |
-| Théière orientale de métal émaillé | 89 € | Couleur : Beige / Vert émeraude / Bleu / Rouge / Blanc / Blanc avec motif |
-| Verre à thé doré | 79 € | Nombre de verres : 3 verres / 6 verres / 12 verres |
-| Verre à thé oriental | 79 € | — |
-| Verre à boire en argile traditionnel | 49 € | — |
-| Assiette marocaine en argile | 79 € | Couleur : Bleu / Vert |
-| Assiette Berbère en argile | 59 € | Taille : 30 cm de diamètre / 15 cm de diamètre |
-| Assiette marocaine en argile | 59 € | Taille : 30 cm de diamètre / 15 cm de diamètre |
-| Assiette Orientale en Céramique | 89 € | Couleur : Turquoise / Rose / Bleu Marine / Bordeaux |
-| Petit tajine bleu | 59 € | — |
+| Assiette marocaine en argile | Marocaine 79 € ; Berbère 59 € ; Taous 59 € ; Céramique orientale 89 € | un lien par modèle |
+| Petit tajine marocain | Petit tajine bleu 59 € ; Mini tajine 59 € | un lien par modèle |
 | Tajine Marocain en Inox | 70 € | Taille : Moyen / Grand |
-| Mini tagine | 59 € | — |
 | Foulard berbère traditionnel | 79 € | — |
 | Sac caba Artisanal | 79 € | Modèle : Bijoux Berbères / Rayures Sahariennes / Motifs Nomades / Tribal Élégance / Ethnique Modernité |
 | Tapis marocain berbère fait à la main | 249 € | — |

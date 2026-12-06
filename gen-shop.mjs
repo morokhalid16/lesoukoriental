@@ -5,7 +5,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 4;
+const CSSV = 5;
 
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
 const stripe = existsSync(OUT + 'data/stripe-links.json') ? JSON.parse(readFileSync(OUT + 'data/stripe-links.json', 'utf8')) : {};
@@ -27,10 +27,26 @@ const CATS = [
   { id: 'mode', label: 'Foulards & sacs', re: /foulard|sac/ },
   { id: 'tapis', label: 'Tapis', re: /tapis/ },
 ];
+const norm = (p) => ({ ...p, variants: p.variants.map((v) => ({ name: VNAME[v.name] || v.name, values: v.values.map((x) => VVAL[x] || x) })) });
+const mkModel = (p, name) => ({ name, price: p.price, qty: p.qty, desc: p.desc, variants: p.variants, imgs: p.images.map((_, i) => `${p.slug}-${i + 1}`) });
+const bySlug = Object.fromEntries(products.map((p) => [p.slug, norm(p)]));
+const merges = existsSync(OUT + 'data/merges.json') ? JSON.parse(readFileSync(OUT + 'data/merges.json', 'utf8')) : [];
+const used = new Set(merges.flatMap((g) => g.models.map((m) => m.from)));
+const merged = [];
+for (const g of merges) {
+  const src = g.models.map((m) => ({ m, p: bySlug[m.from] }));
+  merged.push({ slug: g.slug, title: g.title, desc: src[0].p.desc, materials: [...new Set(src.flatMap((x) => x.p.materials))], models: src.map((x) => mkModel(x.p, x.m.name)) });
+}
+for (const p of products) if (!used.has(p.slug)) merged.push({ slug: p.slug, title: p.title, desc: p.desc, materials: p.materials, models: [mkModel(bySlug[p.slug], '')] });
+products.length = 0; products.push(...merged);
 for (const p of products) {
   p.display = p.title.split(' - ')[0].trim();
   p.cat = CATS.find((c) => c.re.test(p.slug)) || CATS[0];
-  p.variants = p.variants.map((v) => ({ name: VNAME[v.name] || v.name, values: v.values.map((x) => VVAL[x] || x) }));
+  p.price = Math.min(...p.models.map((m) => m.price));
+  p.qty = p.models.reduce((a, m) => a + m.qty, 0);
+  p.variants = p.models.length === 1 ? p.models[0].variants : [];
+  p.multi = p.models.length > 1 || p.variants.length > 0;
+  p.priceVaries = p.models.some((m) => m.price !== p.price);
 }
 products.sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat));
 
@@ -91,11 +107,11 @@ ${script || ''}
 };
 
 const card = (p) => `<a class="pcard" href="${p.slug}.html" data-cat="${p.cat.id}">
-  <span class="pimg"><img src="img/${p.slug}-1-s.jpg" alt="${esc(p.display)}" loading="lazy" width="560" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">Plus que ${p.qty}</em>` : ''}</span>
-  <span class="pinfo"><span class="pcat">${p.cat.label}</span><b>${esc(p.display)}</b><span class="pprice">${p.variants.length ? 'À partir de ' : ''}${money(p.price)}</span></span></a>`;
+  <span class="pimg"><img src="img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(p.display)}" loading="lazy" width="560" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">Plus que ${p.qty}</em>` : ''}</span>
+  <span class="pinfo"><span class="pcat">${p.cat.label}</span><b>${esc(p.display)}</b><span class="pprice">${p.priceVaries ? 'À partir de ' : ''}${money(p.price)}</span></span></a>`;
 
 // ---- Accueil
-const heroImgs = ['tapis-marocain-berbere-fait-a-la-main', 'assiette-orientale-en-ceramique', 'theiere-orientale-de-metal-emaille'].map((s) => products.find((p) => p.slug === s)).filter(Boolean);
+const heroImgs = ['tapis-marocain-berbere-fait-a-la-main', 'assiette-marocaine-en-argile', 'theiere-orientale-en-metal-emaille'].map((s) => products.find((p) => p.slug === s)).filter(Boolean);
 page({
   file: 'index.html',
   title: `${NAME} – Artisanat marocain fait main : théières, tajines, céramiques, tapis`,
@@ -109,7 +125,7 @@ page({
       <p class="lead">Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.</p>
       <p><a class="btn" href="#boutique">Découvrir la boutique</a></p>
     </div>
-    <div class="hero-pics">${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="img/${p.slug}-1-s.jpg" alt="${esc(p.display)}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
+    <div class="hero-pics">${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(p.display)}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
   </div></section>
   <section class="values"><div class="wrap">
     <div><b>Fait main au Maroc</b><span>Des pièces artisanales, jamais deux tout à fait identiques.</span></div>
@@ -137,15 +153,18 @@ for (const p of products) {
   const v0 = p.variants[0];
   const avail = p.qty > 0;
   const related = products.filter((x) => x.cat === p.cat && x !== p).concat(products.filter((x) => x.cat !== p.cat && x !== p)).slice(0, 4);
-  const imgs = p.images.map((_, i) => i + 1);
+  const m0 = p.models[0];
+  const imgs = m0.imgs;
+  const allImgs = p.models.flatMap((m) => m.imgs);
+  const mdata = p.models.map((m) => ({ name: m.name, price: m.price, qty: m.qty, imgs: m.imgs, variants: m.variants, desc: descHtml(m.desc) }));
   page({
     file: `${p.slug}.html`,
     title: `${p.display} – artisanat marocain | ${NAME}`,
     desc: short(p.desc),
-    og: `${p.slug}-1.jpg`,
+    og: `${m0.imgs[0]}.jpg`,
     ld: [{
       '@context': 'https://schema.org', '@type': 'Product', name: p.display, description: plain(p.desc),
-      image: imgs.map((i) => `${SITE}/img/${p.slug}-${i}.jpg`), sku: p.slug,
+      image: allImgs.map((n) => `${SITE}/img/${n}.jpg`), sku: p.slug,
       ...(p.materials.length ? { material: p.materials.join(', ') } : {}),
       brand: { '@type': 'Brand', name: NAME },
       offers: { '@type': 'Offer', url: `${SITE}/${p.slug}.html`, priceCurrency: 'EUR', price: p.price.toFixed(2), availability: avail ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition' },
@@ -155,20 +174,22 @@ for (const p of products) {
   <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Boutique</a> › <a href="index.html?cat=${p.cat.id}#boutique">${p.cat.label}</a> › <span>${esc(p.display)}</span></nav>
   <div class="pgrid">
     <div class="gallery">
-      <div class="gmain"><img id="gmain" src="img/${p.slug}-1.jpg" alt="${esc(p.display)}" width="1200" height="1200"></div>
-      ${imgs.length > 1 ? `<div class="gthumbs">${imgs.map((i) => `<button type="button" class="${i === 1 ? 'on' : ''}" data-src="img/${p.slug}-${i}.jpg" aria-label="Photo ${i}"><img src="img/${p.slug}-${i}-s.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      <div class="gmain"><img id="gmain" src="img/${imgs[0]}.jpg" alt="${esc(p.display)}" width="1200" height="1200"></div>
+      ${imgs.length > 1 ? `<div class="gthumbs">${imgs.map((n, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="img/${n}.jpg" aria-label="Photo ${i + 1}"><img src="img/${n}-s.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
     <div class="pdetail">
       <p class="pcat">${p.cat.label}</p>
       <h1>${esc(p.title.length > 70 ? p.display : p.title)}</h1>
-      <p class="price">${money(p.price)} <small>livraison incluse</small></p>
-      ${p.variants.map((v) => `<label class="vlabel">${esc(v.name)}<select class="vsel" data-name="${esc(v.name)}">${v.values.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>`).join('')}
-      ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${p.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
+      <p class="price"><span id="pprice">${money(m0.price)}</span> <small>livraison incluse</small></p>
+      ${p.models.length > 1 ? `<label class="vlabel">Modèle<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(m.name)}</option>`).join('')}</select></label>` : ''}
+      <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(v.name)}<select class="vsel" data-name="${esc(v.name)}">${v.values.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>`).join('')}</div>
+      ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
         <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? 'Acheter' : 'Payer avec PayPal'}</a>
         <p class="fine" id="buyfine">${single || Object.keys(map).length ? 'Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.' : 'Paiement par PayPal ou carte bancaire. Après le paiement, <a id="mailbtn" href="#">envoyez-nous par e-mail</a> votre adresse de livraison et la variante choisie.'}</p>
       </div>${p.qty <= 3 ? `<p class="stock">Plus que ${p.qty} en stock.</p>` : ''}` : `<p class="stock out">Actuellement indisponible.</p>`}
       <ul class="trust"><li>Fait main au Maroc</li><li>Livraison offerte au Maroc et en France</li><li>Délai de livraison : 2 à 3 semaines</li><li><a href="livraison-retours.html">Retours et conditions</a></li></ul>
-      <div class="pdesc">${descHtml(p.desc)}</div>
+      <div class="pdesc" id="pdesc">${descHtml(m0.desc)}</div>
+      <script type="application/json" id="mdata">${JSON.stringify(mdata).replace(/</g, '\\u003c')}</script>
       ${p.materials.length ? `<p class="mat"><strong>Matière :</strong> ${esc(p.materials.join(', '))}</p>` : ''}
     </div>
   </div>
@@ -263,6 +284,6 @@ writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n`);
 
 // Liste des liens Stripe à créer
 let md = `# Liens de paiement Stripe à créer\n\nPour chaque ligne : Stripe → Payment Links → Nouveau lien. Activez « Collecter les adresses de livraison » et ajoutez vos frais de port.\nCollez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.json (ou envoyez-les-moi).\n\n| Produit | Prix | Variante (un lien par variante si le prix change, sinon un seul lien) |\n|---|---|---|\n`;
-for (const p of products) md += `| ${p.display} | ${money(p.price)} | ${p.variants.length ? p.variants.map((v) => v.name + ' : ' + v.values.join(' / ')).join(' ; ') : '—'} |\n`;
+for (const p of products) md += `| ${p.display} | ${p.models.map((m) => (m.name ? m.name + ' ' : '') + money(m.price)).join(' ; ')} | ${p.models.length > 1 ? 'un lien par modèle' : p.variants.length ? p.variants.map((v) => v.name + ' : ' + v.values.join(' / ')).join(' ; ') : '—'} |\n`;
 writeFileSync(OUT + 'stripe-produits.md', md);
 console.log('ok', products.length, 'produits');
