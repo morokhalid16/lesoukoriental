@@ -201,29 +201,43 @@ legal('livraison-retours.html', 'Livraison et retours', `Livraison offerte au Ma
 <h2>Pièces artisanales</h2>
 <p>Chaque pièce étant faite à la main, de légères variations de forme, de couleur ou de motif par rapport aux photos sont normales : elles font le charme de l'artisanat.</p>`);
 
-legal('cgv.html', 'Conditions générales de vente', 'Conditions générales de vente.', `
-<p class="todo-line">${todo("relisez ces conditions avec un expert ou un modèle officiel avant la mise en ligne")}</p>
+legal('cgv.html', 'Conditions générales de vente', `Conditions générales de vente de ${NAME} : commande, paiement, livraison, rétractation, garanties.`, `
+<p>Dernière mise à jour : décembre 2026.</p>
 <h2>1. Vendeur</h2>
-<p>${SELLER}, ${ADDRESS}. Contact : <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
-<h2>2. Produits et prix</h2>
-<p>Les produits sont décrits avec la plus grande exactitude possible. Les prix sont indiqués en euros, <strong>livraison incluse</strong> au Maroc et en France.</p>
-<h2>3. Commande et paiement</h2>
-<p>La commande est validée au paiement, effectué par carte bancaire via Stripe, prestataire de paiement sécurisé. Nous n'avons jamais accès aux données de votre carte. Un e-mail de confirmation vous est envoyé.</p>
-<h2>4. Livraison</h2>
-<p>Livraison offerte au Maroc et en France, dans un délai de 2 à 3 semaines. Voir la page <a href="livraison-retours.html">Livraison et retours</a>.</p>
-<h2>5. Droit de rétractation et retours</h2>
-<p>Pour les clients résidant en France, le droit de rétractation est de 14 jours à compter de la réception. Les frais de retour sont à la charge de l'acheteur. Les modalités sont détaillées sur la page <a href="livraison-retours.html">Livraison et retours</a>.</p>
-<h2>6. Garanties légales</h2>
-<p>Pour les clients résidant en France, les produits bénéficient de la garantie légale de conformité (articles L.217-3 et suivants du Code de la consommation) et de la garantie contre les vices cachés (articles 1641 et suivants du Code civil). Pour les clients résidant au Maroc, la loi n° 31-08 s'applique.</p>
-<h2>7. Médiation de la consommation</h2>
-<p>En cas de litige, contactez-nous d'abord à <a href="mailto:${EMAIL}">${EMAIL}</a>. ${todo("médiateur de la consommation auquel vous adhérez, si applicable")}</p>
-<h2>8. Droit applicable</h2>
-<p>Les règles de protection du consommateur du pays de résidence de l'acheteur s'appliquent.</p>`);
+<p>Le site ${SITE.replace('https://','')} est exploité par ${SELLER}, ${ADDRESS}. Contact : <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+<h2>2. Champ d'application</h2>
+<p>Les présentes conditions s'appliquent à toute commande passée sur le site par un acheteur situé au Maroc ou en France. Passer commande implique l'acceptation sans réserve de ces conditions.</p>
+<h2>3. Produits</h2>
+<p>Nos produits sont des pièces artisanales faites à la main au Maroc. De légères variations de forme, de couleur ou de motif par rapport aux photos sont normales et ne constituent pas un défaut. Les stocks étant limités, un produit peut devenir indisponible ; nous vous en informons alors rapidement et vous remboursons intégralement si vous avez déjà payé.</p>
+<h2>4. Prix</h2>
+<p>Les prix sont indiqués en euros et <strong>livraison incluse</strong> au Maroc et en France : aucun frais de port ne s'ajoute au prix affiché. Nous pouvons modifier nos prix à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
+<h2>5. Commande et paiement</h2>
+<p>Pour commander, choisissez le produit (et la variante éventuelle), puis réglez en ligne par carte bancaire via un prestataire de paiement sécurisé. La commande est confirmée à réception du paiement ; un e-mail de confirmation vous est envoyé. Nous n'avons jamais accès aux données de votre carte bancaire. Nous nous réservons le droit d'annuler toute commande en cas de paiement incomplet ou frauduleux.</p>
+<h2>6. Livraison</h2>
+<p>Nous livrons au Maroc et en France. Nos produits sont expédiés depuis nos stocks situés au Maroc et en France, selon votre pays de livraison. La livraison est offerte. Le délai indicatif est de <strong>2 à 3 semaines</strong> à compter de la commande. Ce délai est donné à titre indicatif ; en cas de retard important, contactez-nous. Un numéro de suivi est transmis par e-mail lorsque le transporteur en propose un. Le risque de perte ou de détérioration est supporté par le vendeur jusqu'à la remise du colis à l'acheteur. Détails : <a href="livraison-retours.html">Livraison et retours</a>.</p>
+<p>Vérifiez l'état du colis à la réception ; en cas de dommage, contactez-nous avec une photo dans les 48 h.</p>
+<h2>7. Droit de rétractation (acheteurs résidant en France)</h2>
+<p>Vous disposez de <strong>14 jours</strong> à compter de la réception pour vous rétracter sans donner de motif. Pour cela, écrivez-nous à <a href="mailto:${EMAIL}">${EMAIL}</a> en indiquant votre numéro de commande. Vous devez ensuite nous renvoyer le produit dans les 14 jours, dans son état d'origine et bien emballé. <strong>Les frais de retour sont à votre charge.</strong> Nous vous remboursons le prix du produit (livraison incluse) dans les 14 jours suivant la réception du retour, par le même moyen de paiement. Un produit renvoyé endommagé ou utilisé peut donner lieu à une réduction du remboursement.</p>
+<p>Pour les acheteurs résidant au Maroc, les droits prévus par la loi n° 31-08 édictant des mesures de protection du consommateur s'appliquent.</p>
+<h2>8. Produit abîmé ou non conforme</h2>
+<p>Si le produit reçu est endommagé ou ne correspond pas à votre commande, contactez-nous avec des photos dans les 48 h suivant la réception. Les frais de retour sont alors à notre charge, et nous vous proposons un échange ou un remboursement.</p>
+<h2>9. Garanties légales</h2>
+<p>Pour les acheteurs résidant en France, les produits bénéficient de la garantie légale de conformité (articles L.217-3 et suivants du Code de la consommation) et de la garantie contre les vices cachés (articles 1641 et suivants du Code civil). Pour les acheteurs résidant au Maroc, la loi n° 31-08 s'applique.</p>
+<h2>10. Droits de douane et taxes</h2>
+<p>${todo("précisez qui paie les droits de douane et taxes d'importation éventuels sur les colis Maroc → France (le vendeur ou l'acheteur)")}</p>
+<h2>11. Responsabilité</h2>
+<p>Notre responsabilité ne saurait être engagée en cas d'inexécution due à un cas de force majeure ou au fait d'un tiers (transporteur, douane). Les couleurs affichées dépendent de votre écran.</p>
+<h2>12. Données personnelles</h2>
+<p>Les données collectées servent uniquement à traiter votre commande. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+<h2>13. Réclamations et médiation</h2>
+<p>Pour toute réclamation, écrivez-nous d'abord à <a href="mailto:${EMAIL}">${EMAIL}</a>. Pour les acheteurs résidant en France, vous pouvez ensuite recourir gratuitement à un médiateur de la consommation : ${todo("nom et site du médiateur auquel vous adhérez")}</p>
+<h2>14. Droit applicable</h2>
+<p>Sans préjudice des règles de protection du consommateur de votre pays de résidence, qui restent applicables, les présentes conditions sont soumises au droit marocain. En cas de litige, une solution amiable est recherchée avant toute action judiciaire.</p>`);
 
 legal('mentions-legales.html', 'Mentions légales', 'Mentions légales.', `
 <h2>Éditeur du site</h2>
 <p>Raison sociale : ${SELLER}<br>Adresse : ${ADDRESS}<br>E-mail : <a href="mailto:${EMAIL}">${EMAIL}</a></p>
-<p>Responsable de la publication : ${todo('nom et prénom du dirigeant')}</p>
+<p>Responsable de la publication : ${SELLER} SA</p>
 <h2>Hébergement</h2>
 <p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.</p>
 <h2>Propriété intellectuelle</h2>
