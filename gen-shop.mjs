@@ -14,8 +14,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const money = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
 const todo = (t) => `<span class="todo">[À COMPLÉTER : ${esc(t)}]</span>`;
 const ADDRESS_MA = 'Souk Jdid n° 20, place Jemaa el-Fna, 40030 Marrakech, Maroc';
-const ADDRESS = `Maroc : ${ADDRESS_MA} · France : ${todo('adresse en France')}`;
-const ADDRESS_HTML = `<strong>Maroc</strong> : ${ADDRESS_MA}<br><strong>France</strong> : ${todo('adresse en France')}`;
+const ADDRESS = `Maroc : ${ADDRESS_MA} · France : Rue Marcelin Berthelot, 92160 Antony, France`;
+const ADDRESS_HTML = `<strong>Maroc</strong> : ${ADDRESS_MA}<br><strong>France</strong> : Rue Marcelin Berthelot, 92160 Antony, France`;
 
 // ---- Nettoyage léger des libellés Etsy (fautes de frappe, anglais)
 const VNAME = { Tille: 'Taille', Size: 'Taille', 'modèle': 'Modèle', 'Couleur principale': 'Couleur', Nombre: 'Nombre de verres' };
@@ -229,7 +229,7 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <h2>11. Données personnelles</h2>
 <p>Les données collectées servent uniquement à traiter votre commande. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
 <h2>12. Réclamations et médiation</h2>
-<p>Pour toute réclamation, écrivez-nous d'abord à <a href="mailto:${EMAIL}">${EMAIL}</a>. Pour les acheteurs résidant en France, vous pouvez ensuite recourir gratuitement à un médiateur de la consommation : ${todo("nom et site du médiateur auquel vous adhérez")}</p>
+<p>Pour toute réclamation, écrivez-nous d'abord à <a href="mailto:${EMAIL}">${EMAIL}</a>. Pour les acheteurs résidant en France, vous pouvez ensuite recourir gratuitement à un médiateur de la consommation : le CNPM – Médiation de la consommation (<a href="https://cnpm-mediation-consommation.eu" rel="noopener">cnpm-mediation-consommation.eu</a>).</p>
 <h2>13. Droit applicable</h2>
 <p>Sans préjudice des règles de protection du consommateur de votre pays de résidence, qui restent applicables, les présentes conditions sont soumises au droit marocain. En cas de litige, une solution amiable est recherchée avant toute action judiciaire.</p>`);
 
