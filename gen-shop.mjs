@@ -1,11 +1,12 @@
 // Générateur du site « Le Souk Oriental » (boutique statique, paiement via liens Stripe)
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { LANGS, LANG_LABEL, LOCALE, DICT } from './i18n.mjs';
 const OUT = '/Users/khalidmoro/Desktop/Projects/lesoukoriental/';
 const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 7;
+const CSSV = 8;
 
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
 const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
@@ -51,9 +52,20 @@ for (const p of products) {
 }
 products.sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat));
 
+const missing = new Set();
+const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
+const urlOf = (l, file) => `${SITE}${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}`;
+function build(L) {
+const nk = (x) => x.replace(/[’‘]/g, "'").replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
+const NDICT = L === 'fr' ? {} : Object.fromEntries(Object.entries(DICT[L]).map(([k, v]) => [nk(k), v]));
+const t = (s) => (L === 'fr' || !s ? s : NDICT[nk(s)] ?? (missing.add(s), s));
+const tn = (s, n) => t(s).replace('{n}', n);
+const dir = L === 'fr' ? '' : L + '/';
+if (dir) mkdirSync(OUT + dir, { recursive: true });
+const NAMEL = NAME;
 // ---- Description : paragraphes, listes « Libellé : valeur »
 function descHtml(d) {
-  const lines = d.replace(/\p{Extended_Pictographic}/gu, '').split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const lines = d.replace(/\p{Extended_Pictographic}/gu, '').split(/\n+/).map((l) => t(l.trim())).filter(Boolean);
   let html = '', list = [];
   const flush = () => { if (list.length) { html += `<ul>${list.join('')}</ul>`; list = []; } };
   for (const l of lines) {
@@ -65,42 +77,48 @@ function descHtml(d) {
   flush();
   return html;
 }
-const plain = (d) => d.replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
+const plain = (d) => d.replace(/\p{Extended_Pictographic}/gu, '').split(/\n/).map((l) => t(l.trim())).join(' ').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
 const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
 
 // ---- Briques de page
-const MARK = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
-const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – accueil">${MARK}<span><b>Le Souk</b> Oriental</span></a>`;
-const header = `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">Boutique</a><a href="contact.html">Contact</a></nav></div></header>`;
+const MARK = globalThis.MARKSVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
+const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – ${t('accueil')}">${MARK}<span><b>Le Souk</b> Oriental</span></a>`;
+const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
+const header = (file) => `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a>${langMenu(file)}</nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
-  <div class="foot-brand">${logo()}<p>Artisanat marocain fait main : théières, tajines, céramiques, tapis et textiles.</p></div>
-  <div class="foot-links"><strong>Boutique</strong>${CATS.map((c) => `<a href="index.html?cat=${c.id}#boutique">${c.label}</a>`).join('')}</div>
-  <div class="foot-links"><strong>Informations</strong><a href="livraison-retours.html">Livraison et retours</a><a href="cgv.html">Conditions de vente</a><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a><a href="contact.html">Contact</a></div>
-  <p class="copy">© ${new Date().getFullYear()} ${NAME} · Paiement sécurisé par Stripe</p>
+  <div class="foot-brand">${logo()}<p>${t('Artisanat marocain fait main : théières, tajines, céramiques, tapis et textiles.')}</p></div>
+  <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>
+  <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
+  <p class="copy">© ${new Date().getFullYear()} ${NAME} · ${t('Paiement sécurisé')} (PayPal)</p>
 </div></footer>`;
 
 const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
-  const url = `${SITE}/${file === 'index.html' ? '' : file}`;
-  const image = og ? `${SITE}/img/${og}` : `${SITE}/img/${products[0].slug}-1.jpg`;
-  writeFileSync(OUT + file, `<!DOCTYPE html>
-<html lang="fr">
+  const url = urlOf(L, file);
+  const image = og ? `${SITE}/img/${og}` : `${SITE}/img/${products[0].models[0].imgs[0]}.jpg`;
+  const alts = file === 'index.html' || PAGES.includes(file) ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${urlOf(l, file)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${urlOf('fr', file)}">` : '';
+  const altMap = JSON.stringify(Object.fromEntries(LANGS.map((l) => [l, `${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}`])));
+  writeFileSync(OUT + dir + file, `<!DOCTYPE html>
+<html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
-${noindex ? '<meta name="robots" content="noindex">' : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="${NAME}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/shop.css?v=${CSSV}">
+${alts}
+${noindex ? '<meta name="robots" content="noindex">' : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:locale" content="${LOCALE[L]}"><meta property="og:site_name" content="${NAME}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/shop.css?v=${CSSV}">
+<script>(function(){try{var a=${altMap},c=document.documentElement.lang,s=localStorage.getItem('lang');if(/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent))return;var l=s;if(!l){var n=(navigator.language||'fr').slice(0,2).toLowerCase();l=a[n]?n:'en';}if(l!==c&&a[l])location.replace(a[l]+location.search+location.hash);}catch(e){}})();</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 </head>
 <body>
-${header}
+${header(file)}
 ${body}
 ${footer}
-<script src="js/shop.js?v=${CSSV}" defer></script>
+<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), lang: L })}</script>
+<script src="/js/shop.js?v=${CSSV}" defer></script>
 ${script || ''}
 </body>
 </html>
@@ -108,41 +126,41 @@ ${script || ''}
 };
 
 const card = (p) => `<a class="pcard" href="${p.slug}.html" data-cat="${p.cat.id}">
-  <span class="pimg"><img src="img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(p.display)}" loading="lazy" width="560" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">Plus que ${p.qty}</em>` : ''}</span>
-  <span class="pinfo"><span class="pcat">${p.cat.label}</span><b>${esc(p.display)}</b><span class="pprice">${p.priceVaries ? 'À partir de ' : ''}${money(p.price)}</span></span></a>`;
+  <span class="pimg"><img src="/img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(t(p.display))}" loading="lazy" width="560" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', p.qty)}</em>` : ''}</span>
+  <span class="pinfo"><span class="pcat">${t(p.cat.label)}</span><b>${esc(t(p.display))}</b><span class="pprice">${p.priceVaries ? t('À partir de') + ' ' : ''}${money(p.price)}</span></span></a>`;
 
 // ---- Accueil
 const heroImgs = ['tapis-marocain-berbere-fait-a-la-main', 'assiette-marocaine-en-argile', 'theiere-orientale-en-metal-emaille'].map((s) => products.find((p) => p.slug === s)).filter(Boolean);
 page({
   file: 'index.html',
-  title: `${NAME} – Artisanat marocain fait main : théières, tajines, céramiques, tapis`,
-  desc: "Boutique d'artisanat marocain fait main : théières, verres à thé, tajines, assiettes en céramique, tapis berbères, foulards et sacs. Paiement sécurisé.",
-  ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/favicon.svg`, email: EMAIL }],
+  title: `${NAME} – ${t('Artisanat marocain fait main : théières, tajines, céramiques, tapis')}`,
+  desc: t("Boutique d'artisanat marocain fait main : théières, verres à thé, tajines, assiettes en céramique, tapis berbères, foulards et sacs. Paiement sécurisé."),
+  ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/favicon.svg`, email: EMAIL, inLanguage: L }],
   body: `<main>
   <section class="hero"><div class="wrap hero-grid">
     <div class="hero-text">
-      <p class="eyebrow">Artisanat marocain fait main</p>
-      <h1>Le Maroc, <em>sur votre table.</em></h1>
-      <p class="lead">Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.</p>
-      <p><a class="btn" href="#boutique">Découvrir la boutique</a></p>
+      <p class="eyebrow">${t('Artisanat marocain fait main')}</p>
+      <h1>${t('Le Maroc,')} <em>${t('sur votre table.')}</em></h1>
+      <p class="lead">${t('Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.')}</p>
+      <p><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a></p>
     </div>
-    <div class="hero-pics">${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(p.display)}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
+    <div class="hero-pics">${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="/img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(t(p.display))}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
   </div></section>
   <section class="values"><div class="wrap">
-    <div><b>Fait main au Maroc</b><span>Des pièces artisanales, jamais deux tout à fait identiques.</span></div>
-    <div><b>Paiement sécurisé</b><span>Carte bancaire via Stripe. Nous ne voyons jamais vos données.</span></div>
-    <div><b>Une question ?</b><span>Écrivez-nous, nous répondons personnellement.</span></div>
+    <div><b>${t('Fait main au Maroc')}</b><span>${t('Des pièces artisanales, jamais deux tout à fait identiques.')}</span></div>
+    <div><b>${t('Paiement par PayPal')}</b><span>${t('Par PayPal ou carte bancaire. Nous ne voyons jamais vos données bancaires.')}</span></div>
+    <div><b>${t('Une question ?')}</b><span>${t('Écrivez-nous, nous répondons personnellement.')}</span></div>
   </div></section>
   <section class="wrap shop" id="boutique">
-    <h2>La boutique</h2>
-    <div class="chips" role="group" aria-label="Catégories"><button type="button" class="chip on" data-filter="all">Tout</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}">${c.label}</button>`).join('')}</div>
+    <h2>${t('La boutique')}</h2>
+    <div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}">${t(c.label)}</button>`).join('')}</div>
     <div class="grid">${products.map(card).join('')}</div>
   </section>
-  ${reviews.length ? `<section class="wrap reviews"><h2>Avis de nos clients</h2><p class="rnote">Tous les avis reçus sur notre boutique Etsy, sans tri.</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name)} · ${new Date(r.date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
+  ${reviews.length ? `<section class="wrap reviews"><h2>${t('Avis de nos clients')}</h2><p class="rnote">${t('Tous les avis reçus sur notre boutique Etsy, sans tri.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
   <section class="wrap story">
-    <h2>Notre histoire</h2>
-    <p>${NAME} fait découvrir l'artisanat marocain fait main. Nos pièces viennent de plusieurs régions du Maroc : la poterie et les verres en argile de Safi, les tapis de laine tissés à Khémisset, les foulards d'Oujda, ainsi que des théières, des plateaux et des verres à thé traditionnels.</p>
-    <p>Chaque objet est fabriqué à la main, ce qui le rend unique : de légères différences de forme, de couleur ou de motif sont la marque d'un travail artisanal. Une question sur une pièce ou sur sa taille ? Écrivez-nous, nous vous répondons personnellement.</p>
+    <h2>${t('Notre histoire')}</h2>
+    <p>${NAME} ${t("fait découvrir l'artisanat marocain fait main. Nos pièces viennent de plusieurs régions du Maroc : la poterie et les verres en argile de Safi, les tapis de laine tissés à Khémisset, les foulards d'Oujda, ainsi que des théières, des plateaux et des verres à thé traditionnels.")}</p>
+    <p>${t("Chaque objet est fabriqué à la main, ce qui le rend unique : de légères différences de forme, de couleur ou de motif sont la marque d'un travail artisanal. Une question sur une pièce ou sur sa taille ? Écrivez-nous, nous vous répondons personnellement.")}</p>
   </section>
 </main>`,
 });
@@ -158,79 +176,87 @@ for (const p of products) {
   const m0 = p.models[0];
   const imgs = m0.imgs;
   const allImgs = p.models.flatMap((m) => m.imgs);
-  const mdata = p.models.map((m) => ({ name: m.name, price: m.price, qty: m.qty, imgs: m.imgs, variants: m.variants, desc: descHtml(m.desc) }));
+  const mdata = p.models.map((m) => ({ name: m.name, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t) })), desc: descHtml(m.desc) }));
+  const disp = t(p.display);
   page({
     file: `${p.slug}.html`,
-    title: `${p.display} – artisanat marocain | ${NAME}`,
+    title: `${disp} – ${t('artisanat marocain')} | ${NAME}`,
     desc: short(p.desc),
     og: `${m0.imgs[0]}.jpg`,
     ld: [{
-      '@context': 'https://schema.org', '@type': 'Product', name: p.display, description: plain(p.desc),
+      '@context': 'https://schema.org', '@type': 'Product', name: disp, description: plain(p.desc),
       image: allImgs.map((n) => `${SITE}/img/${n}.jpg`), sku: p.slug,
       ...(p.materials.length ? { material: p.materials.join(', ') } : {}),
       brand: { '@type': 'Brand', name: NAME },
-      offers: { '@type': 'Offer', url: `${SITE}/${p.slug}.html`, priceCurrency: 'EUR', price: p.price.toFixed(2), availability: avail ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition' },
+      offers: { '@type': 'Offer', url: urlOf(L, p.slug + '.html'), priceCurrency: 'EUR', price: p.price.toFixed(2), availability: avail ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition' },
     }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Boutique', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: p.cat.label, item: `${SITE}/#boutique` }, { '@type': 'ListItem', position: 3, name: p.display }] }],
+      { '@type': 'ListItem', position: 1, name: t('Boutique'), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 2, name: t(p.cat.label), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 3, name: disp }] }],
     body: `<main class="wrap product">
-  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Boutique</a> › <a href="index.html?cat=${p.cat.id}#boutique">${p.cat.label}</a> › <span>${esc(p.display)}</span></nav>
+  <nav class="crumbs" aria-label="${t("Fil d'Ariane")}"><a href="index.html">${t('Boutique')}</a> › <a href="index.html?cat=${p.cat.id}#boutique">${t(p.cat.label)}</a> › <span>${esc(disp)}</span></nav>
   <div class="pgrid">
     <div class="gallery">
-      <div class="gmain"><img id="gmain" src="img/${imgs[0]}.jpg" alt="${esc(p.display)}" width="1200" height="1200"></div>
-      ${imgs.length > 1 ? `<div class="gthumbs">${imgs.map((n, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="img/${n}.jpg" aria-label="Photo ${i + 1}"><img src="img/${n}-s.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      <div class="gmain"><img id="gmain" src="/img/${imgs[0]}.jpg" alt="${esc(disp)}" width="1200" height="1200"></div>
+      ${imgs.length > 1 ? `<div class="gthumbs">${imgs.map((n, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="/img/${n}.jpg" aria-label="${t('Photo')} ${i + 1}"><img src="/img/${n}-s.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
     <div class="pdetail">
-      <p class="pcat">${p.cat.label}</p>
-      <h1>${esc(p.title.length > 70 ? p.display : p.title)}</h1>
-      <p class="price"><span id="pprice">${money(m0.price)}</span> <small>livraison incluse</small></p>
-      ${p.models.length > 1 ? `<label class="vlabel">Modèle<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(m.name)}</option>`).join('')}</select></label>` : ''}
-      <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(v.name)}<select class="vsel" data-name="${esc(v.name)}">${v.values.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>`).join('')}</div>
+      <p class="pcat">${t(p.cat.label)}</p>
+      <h1>${esc(disp)}</h1>
+      <p class="price"><span id="pprice">${money(m0.price)}</span> <small>${t('livraison incluse')}</small></p>
+      ${p.models.length > 1 ? `<label class="vlabel">${t('Modèle')}<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select></label>` : ''}
+      <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel" data-name="${esc(t(v.name))}">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</div>
       ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
-        <form class="addr" id="addr" autocomplete="on"><h3>Livraison</h3>
-        <input name="nom" placeholder="Nom et prénom" required autocomplete="name">
-        <input name="email" type="email" placeholder="E-mail" required autocomplete="email">
-        <input name="tel" type="tel" placeholder="Téléphone" required autocomplete="tel">
-        <input name="adresse" placeholder="Adresse (numéro et rue)" required autocomplete="street-address">
-        <div class="two"><input name="cp" placeholder="Code postal" required autocomplete="postal-code"><input name="ville" placeholder="Ville" required autocomplete="address-level2"></div>
-        <select name="pays" required><option>France</option><option>Maroc</option></select></form>
-        <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? 'Acheter' : 'Payer avec PayPal'}</a>
-        <p class="fine" id="buyfine">${single || Object.keys(map).length ? 'Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.' : 'Paiement par PayPal ou carte bancaire. Votre adresse nous est transmise avant le paiement.'}</p>
-      </div>${p.qty <= 3 ? `<p class="stock">Plus que ${p.qty} en stock.</p>` : ''}` : `<p class="stock out">Actuellement indisponible.</p>`}
-      <ul class="trust"><li>Fait main au Maroc</li><li>Livraison offerte au Maroc et en France</li><li>Délai de livraison : 2 à 3 semaines</li><li><a href="livraison-retours.html">Retours et conditions</a></li></ul>
+        <form class="addr" id="addr" autocomplete="on"><h3>${t('Livraison')}</h3>
+        <input name="nom" placeholder="${t('Nom et prénom')}" required autocomplete="name">
+        <input name="email" type="email" placeholder="${t('E-mail')}" required autocomplete="email">
+        <input name="tel" type="tel" placeholder="${t('Téléphone')}" required autocomplete="tel">
+        <input name="adresse" placeholder="${t('Adresse (numéro et rue)')}" required autocomplete="street-address">
+        <div class="two"><input name="cp" placeholder="${t('Code postal')}" required autocomplete="postal-code"><input name="ville" placeholder="${t('Ville')}" required autocomplete="address-level2"></div>
+        <select name="pays" required><option value="France">${t('France')}</option><option value="Maroc">${t('Maroc')}</option></select></form>
+        <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? t('Acheter') : t('Payer avec PayPal')}</a>
+        <p class="fine" id="buyfine">${single || Object.keys(map).length ? t('Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.') : t('Paiement par PayPal ou carte bancaire. Votre adresse nous est transmise avant le paiement.')}</p>
+      </div>${p.qty <= 3 ? `<p class="stock">${tn('Plus que {n} en stock.', p.qty)}</p>` : ''}` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
+      <ul class="trust"><li>${t('Fait main au Maroc')}</li><li>${t('Livraison offerte au Maroc et en France')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
       <div class="pdesc" id="pdesc">${descHtml(m0.desc)}</div>
       <script type="application/json" id="mdata">${JSON.stringify(mdata).replace(/</g, '\\u003c')}</script>
-      ${p.materials.length ? `<p class="mat"><strong>Matière :</strong> ${esc(p.materials.join(', '))}</p>` : ''}
+      ${p.materials.length ? `<p class="mat"><strong>${t('Matière :')}</strong> ${esc(p.materials.map(t).join(', '))}</p>` : ''}
     </div>
   </div>
-  <section class="more"><h2>Vous aimerez aussi</h2><div class="grid g4">${related.map(card).join('')}</div></section>
+  <section class="more"><h2>${t('Vous aimerez aussi')}</h2><div class="grid g4">${related.map(card).join('')}</div></section>
 </main>`,
   });
 }
 
 // ---- Pages légales (à compléter avant mise en ligne)
-const legal = (file, title, desc, inner) => page({ file, title: `${title} – ${NAME}`, desc, noindex: file !== 'contact.html' && file !== 'livraison-retours.html', body: `<main class="wrap article"><h1>${title}</h1>${inner}</main>` });
+const FRONLY = new Set(['cgv.html', 'mentions-legales.html', 'confidentialite.html']);
+const legal = (file, title, desc, inner) => {
+  const fr = L !== 'fr' && FRONLY.has(file);
+  const ttl = fr ? title : t(title);
+  page({ file, title: `${ttl} – ${NAME}`, desc, noindex: file !== 'contact.html' && file !== 'livraison-retours.html', body: `<main class="wrap article"><h1>${ttl}</h1>${fr ? `<p class="notice-fr">${t('Cette page juridique est disponible en français. La version française est la seule version contractuelle.')}</p>` : ''}${inner}</main>` });
+};
 
-legal('contact.html', 'Contact', `Contactez ${NAME} pour une question sur un produit ou une commande.`, `
-<p>Une question sur un produit, une commande ou une livraison ? Écrivez-nous, nous répondons personnellement.</p>
+legal('contact.html', 'Contact', t('Contactez {name} pour une question sur un produit ou une commande.').replace('{name}', NAME), `
+<p>${t('Une question sur un produit, une commande ou une livraison ? Écrivez-nous, nous répondons personnellement.')}</p>
 <p><a class="btn" href="mailto:${EMAIL}">${EMAIL}</a></p>
-<p>Pour une commande, indiquez le produit, la variante (taille, couleur…) et votre pays de livraison (Maroc ou France).</p>
+<p>${t('Pour une commande, indiquez le produit, la variante (taille, couleur…) et votre pays de livraison (Maroc ou France).')}</p>
 <p>${SELLER}<br>${ADDRESS_HTML}</p>`);
 
-legal('livraison-retours.html', 'Livraison et retours', `Livraison offerte au Maroc et en France, délais et conditions de retour de ${NAME}.`, `
-<h2>Livraison</h2>
-<p><strong>Pays livrés :</strong> Maroc et France.</p>
-<p><strong>Frais de livraison :</strong> offerts. Ils sont inclus dans le prix affiché.</p>
-<p><strong>Délai :</strong> 2 à 3 semaines à compter de la commande.</p>
-<p>Un numéro de suivi vous est envoyé par e-mail dès l'expédition, lorsque le transporteur en propose un.</p>
-<h2>Droit de rétractation</h2>
-<p>Si vous résidez en France, vous disposez de <strong>14 jours</strong> à compter de la réception de votre commande pour exercer votre droit de rétractation, sans avoir à vous justifier. Pour cela, écrivez-nous à <a href="mailto:${EMAIL}">${EMAIL}</a> en indiquant votre numéro de commande.</p>
-<p>Si vous résidez au Maroc, les droits prévus par la loi n° 31-08 édictant des mesures de protection du consommateur s'appliquent.</p>
-<h2>Retours</h2>
-<p>Le produit doit nous être retourné dans les 14 jours suivant votre demande, dans son état d'origine et bien emballé. <strong>Les frais de retour sont à la charge de l'acheteur</strong>. Le remboursement du prix du produit est effectué dans les 14 jours suivant la réception du retour, par le même moyen de paiement.</p>
-<h2>Produit abîmé ou non conforme</h2>
-<p>Si votre colis arrive endommagé ou ne correspond pas à votre commande, contactez-nous avec une photo dans les 48 h suivant la réception. Dans ce cas, les frais de retour sont à notre charge, et nous vous proposons un échange ou un remboursement.</p>
-<h2>Pièces artisanales</h2>
-<p>Chaque pièce étant faite à la main, de légères variations de forme, de couleur ou de motif par rapport aux photos sont normales : elles font le charme de l'artisanat.</p>`);
+const bold = (x) => x.replace(/\{b\}/g, '<strong>').replace(/\{\/b\}/g, '</strong>');
+const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
+legal('livraison-retours.html', 'Livraison et retours', t('Livraison offerte au Maroc et en France, délais et conditions de retour de {name}.').replace('{name}', NAME), `
+<h2>${t('Livraison')}</h2>
+<p><strong>${t('Pays livrés :')}</strong> ${t('Maroc et France.')}</p>
+<p><strong>${t('Frais de livraison :')}</strong> ${t('offerts. Ils sont inclus dans le prix affiché.')}</p>
+<p><strong>${t('Délai :')}</strong> ${t('2 à 3 semaines à compter de la commande.')}</p>
+<p>${t("Un numéro de suivi vous est envoyé par e-mail dès l'expédition, lorsque le transporteur en propose un.")}</p>
+<h2>${t('Droit de rétractation')}</h2>
+<p>${bold(t('Si vous résidez en France, vous disposez de {b}14 jours{/b} à compter de la réception de votre commande pour exercer votre droit de rétractation, sans avoir à vous justifier. Pour cela, écrivez-nous à {mail} en indiquant votre numéro de commande.')).replace('{mail}', mail)}</p>
+<p>${t("Si vous résidez au Maroc, les droits prévus par la loi n° 31-08 édictant des mesures de protection du consommateur s'appliquent.")}</p>
+<h2>${t('Retours')}</h2>
+<p>${bold(t("Le produit doit nous être retourné dans les 14 jours suivant votre demande, dans son état d'origine et bien emballé. {b}Les frais de retour sont à la charge de l'acheteur{/b}. Le remboursement du prix du produit est effectué dans les 14 jours suivant la réception du retour, par le même moyen de paiement."))}</p>
+<h2>${t('Produit abîmé ou non conforme')}</h2>
+<p>${t('Si votre colis arrive endommagé ou ne correspond pas à votre commande, contactez-nous avec une photo dans les 48 h suivant la réception. Dans ce cas, les frais de retour sont à notre charge, et nous vous proposons un échange ou un remboursement.')}</p>
+<h2>${t('Pièces artisanales')}</h2>
+<p>${t("Chaque pièce étant faite à la main, de légères variations de forme, de couleur ou de motif par rapport aux photos sont normales : elles font le charme de l'artisanat.")}</p>`);
 
 legal('cgv.html', 'Conditions générales de vente', `Conditions générales de vente de ${NAME} : commande, paiement, livraison, rétractation, garanties.`, `
 <p>Dernière mise à jour : décembre 2026.</p>
@@ -274,7 +300,7 @@ legal('mentions-legales.html', 'Mentions légales', 'Mentions légales.', `
 
 legal('confidentialite.html', 'Politique de confidentialité', 'Politique de confidentialité.', `
 <h2>Données collectées</h2>
-<p>Lors d'une commande, nous recevons les informations nécessaires à son exécution : nom, adresse de livraison, e-mail et téléphone éventuel. Les données de carte bancaire sont traitées uniquement par Stripe et ne nous sont jamais transmises.</p>
+<p>Lors d'une commande, nous recevons les informations nécessaires à son exécution : nom, adresse de livraison, e-mail et téléphone éventuel. Les données de paiement (carte bancaire ou compte PayPal) sont traitées uniquement par PayPal et ne nous sont jamais transmises.</p>
 <h2>Finalité et durée</h2>
 <p>Ces données servent à traiter et livrer la commande et à respecter nos obligations comptables, et sont conservées le temps légal nécessaire.</p>
 <h2>Mesure d'audience</h2>
@@ -282,11 +308,14 @@ legal('confidentialite.html', 'Politique de confidentialité', 'Politique de con
 <h2>Vos droits</h2>
 <p>Vous pouvez demander l'accès, la rectification ou la suppression de vos données en écrivant à <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`);
 
+}
+for (const L of LANGS) build(L);
+
 // ---- Fichiers techniques
-const urls = ['', ...products.map((p) => p.slug + '.html'), 'livraison-retours.html', 'contact.html'];
-writeFileSync(OUT + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'livraison-retours.html', 'contact.html'];
+writeFileSync(OUT + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${LANGS.flatMap((l) => sitePages.map((f) => `<url><loc>${urlOf(l, f)}</loc>${LANGS.map((m) => `<xhtml:link rel="alternate" hreflang="${m}" href="${urlOf(m, f)}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
 writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-writeFileSync(OUT + 'img/favicon.svg', MARK.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+writeFileSync(OUT + 'img/favicon.svg', globalThis.MARKSVG.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 writeFileSync(OUT + 'wrangler.jsonc', `{\n  "name": "lesoukoriental",\n  "compatibility_date": "2025-01-01",\n  "assets": { "directory": "./" },\n  "workers_dev": true\n}\n`);
 writeFileSync(OUT + '.assetsignore', `wrangler.jsonc\nREADME.md\n.gitignore\n.assetsignore\n.git\nnode_modules\n_originals\ndata\nstripe-produits.md\n`);
 writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n`);
@@ -295,4 +324,5 @@ writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n`);
 let md = `# Liens de paiement Stripe à créer\n\nPour chaque ligne : Stripe → Payment Links → Nouveau lien. Activez « Collecter les adresses de livraison » et ajoutez vos frais de port.\nCollez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.json (ou envoyez-les-moi).\n\n| Produit | Prix | Variante (un lien par variante si le prix change, sinon un seul lien) |\n|---|---|---|\n`;
 for (const p of products) md += `| ${p.display} | ${p.models.map((m) => (m.name ? m.name + ' ' : '') + money(m.price)).join(' ; ')} | ${p.models.length > 1 ? 'un lien par modèle' : p.variants.length ? p.variants.map((v) => v.name + ' : ' + v.values.join(' / ')).join(' ; ') : '—'} |\n`;
 writeFileSync(OUT + 'stripe-produits.md', md);
-console.log('ok', products.length, 'produits');
+console.log('ok', products.length, 'produits', LANGS.length, 'langues');
+if (missing.size) console.log('MANQUANTES:', [...missing].map((m) => m.slice(0, 70)));

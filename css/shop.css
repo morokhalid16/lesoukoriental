@@ -126,3 +126,17 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
 .rev .stars{color:#c9822b;letter-spacing:2px;font-size:1.1rem}
 .rev blockquote{margin:8px 0;font-style:italic}
 .rev figcaption{font-size:.85rem;color:#7a6a58}
+
+/* Sélecteur de langue */
+.lang{position:relative;margin-inline-start:14px}
+.lang summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #d9cdb8;border-radius:999px;font-size:.85rem;font-weight:600;background:#fff}
+.lang summary::-webkit-details-marker{display:none}
+.lang ul{position:absolute;inset-inline-end:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #e6dcc9;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:140px;z-index:50}
+.lang li a{display:block;padding:8px 12px;border-radius:8px;color:inherit;text-decoration:none}
+.lang li a:hover,.lang li a[aria-current]{background:#f6efe2}
+.notice-fr{background:#fff7e0;border:1px solid #ecd9a0;padding:10px 14px;border-radius:8px}
+/* Arabe : lecture de droite à gauche */
+html[dir=rtl] body{font-family:'Inter','Segoe UI','Noto Naskh Arabic',Tahoma,sans-serif}
+html[dir=rtl] .pdesc ul{padding-left:0;padding-right:20px}
+html[dir=rtl] .tag{left:auto;right:10px}
+html[dir=rtl] .addr input,html[dir=rtl] .addr select{text-align:right}

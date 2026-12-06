@@ -1,4 +1,6 @@
 (function () {
+  var I = window.I18N || { buy: 'Acheter', pay: 'Payer avec PayPal', sending: 'Envoi…', err: "Votre adresse n'a pas pu être envoyée. Écrivez-nous à", photo: 'Photo' };
+  document.querySelectorAll('.lang a').forEach(function (a) { a.addEventListener('click', function () { try { localStorage.setItem('lang', a.dataset.lang); } catch (e) {} }); });
   // Filtre par catégorie (accueil)
   var chips = document.querySelectorAll('.chip');
   var cards = document.querySelectorAll('.shop .pcard');
@@ -22,9 +24,9 @@
   function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function thumbs(m) {
     var g = document.querySelector('.gthumbs');
-    document.getElementById('gmain').src = 'img/' + m.imgs[0] + '.jpg';
+    document.getElementById('gmain').src = '/img/' + m.imgs[0] + '.jpg';
     if (!g) return;
-    g.innerHTML = m.imgs.map(function (n, i) { return '<button type="button" class="' + (i ? '' : 'on') + '" data-src="img/' + n + '.jpg" aria-label="Photo ' + (i + 1) + '"><img src="img/' + n + '-s.jpg" alt=""></button>'; }).join('');
+    g.innerHTML = m.imgs.map(function (n, i) { return '<button type="button" class="' + (i ? '' : 'on') + '" data-src="/img/' + n + '.jpg" aria-label="' + I.photo + ' ' + (i + 1) + '"><img src="/img/' + n + '-s.jpg" alt=""></button>'; }).join('');
     g.style.display = m.imgs.length > 1 ? '' : 'none';
     bindThumbs();
   }
@@ -54,13 +56,13 @@
     var vals = Array.prototype.map.call(sels, function (s) { return s.value; });
     var key = msel ? m.name : vals[0];
     var link = links[key] || buy.dataset.link;
-    if (link) { btn.href = link; btn.textContent = 'Acheter'; return; }
+    if (link) { btn.href = link; btn.textContent = I.buy; return; }
     var opts = Array.prototype.map.call(sels, function (s) { return s.dataset.name + ' : ' + s.value; }).join(', ');
     var title = buy.dataset.title + (msel ? ' – ' + m.name : '');
     var subject = 'Commande : ' + title + (opts && !msel ? ' (' + opts + ')' : (opts ? ' (' + opts + ')' : ''));
     var mail = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Bonjour,\n\nJ\'ai payé : ' + title + (opts ? '\n' + opts : '') + '\nQuantité : 1\nNom et adresse de livraison (Maroc ou France) : \nTéléphone : \n\nMerci.');
     buy.dataset.mail = mail; buy.dataset.title2 = title + (opts ? ' (' + opts + ')' : '');
-    btn.href = 'https://www.paypal.me/jdfaded/' + m.price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = 'Payer avec PayPal';
+    btn.href = 'https://www.paypal.me/jdfaded/' + m.price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = I.pay;
     btn.dataset.pp = btn.href;
   }
   var KEY = '';  // clé Web3Forms (voir README)
@@ -75,12 +77,12 @@
     var w = window.open('', '_blank');
     function go() { if (w) w.location = pay; else location.href = pay; }
     if (!KEY) { go(); location.href = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent('Commande : ' + buy.dataset.title2) + '&body=' + encodeURIComponent(txt); return; }
-    btn.textContent = 'Envoi…';
+    btn.textContent = I.sending;
     fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ access_key: KEY, subject: 'Nouvelle commande : ' + buy.dataset.title2, from_name: 'Le Souk Oriental', replyto: d.email, message: txt }) })
       .then(function (r) { return r.json(); })
-      .then(function (r) { btn.textContent = 'Payer avec PayPal'; if (r.success) go(); else { if (w) w.close(); alert("Votre adresse n'a pas pu être envoyée. Écrivez-nous à " + buy.dataset.email); } })
-      .catch(function () { btn.textContent = 'Payer avec PayPal'; if (w) w.close(); alert("Votre adresse n'a pas pu être envoyée. Écrivez-nous à " + buy.dataset.email); });
+      .then(function (r) { btn.textContent = I.pay; if (r.success) go(); else { if (w) w.close(); alert(I.err + ' ' + buy.dataset.email); } })
+      .catch(function () { btn.textContent = I.pay; if (w) w.close(); alert(I.err + ' ' + buy.dataset.email); });
   });
   if (dataEl) {
     bindThumbs();
