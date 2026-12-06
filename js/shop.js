@@ -31,8 +31,11 @@
     if (link) { btn.href = link; btn.textContent = 'Acheter'; return; }
     var opts = Array.prototype.map.call(sels, function (s) { return s.dataset.name + ' : ' + s.value; }).join(', ');
     var subject = 'Commande : ' + buy.dataset.title + (opts ? ' (' + opts + ')' : '');
-    btn.href = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Bonjour,\n\nJe souhaite commander : ' + buy.dataset.title + (opts ? '\n' + opts : '') + '\nQuantité : 1\nPays de livraison : \n\nMerci.');
-    btn.textContent = 'Commander par e-mail';
+    var mail = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Bonjour,\n\nJ\'ai payé : ' + buy.dataset.title + (opts ? '\n' + opts : '') + '\nQuantité : 1\nNom et adresse de livraison (Maroc ou France) : \nTéléphone : \n\nMerci.');
+    var mb = document.getElementById('mailbtn'); if (mb) mb.href = mail;
+    var price = buy.dataset.price;
+    if (price) { btn.href = 'https://www.paypal.me/jdfaded/' + price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = 'Payer avec PayPal'; }
+    else { btn.href = mail; btn.textContent = 'Commander par e-mail'; }
   }
   sels.forEach(function (s) { s.addEventListener('change', update); });
   update();

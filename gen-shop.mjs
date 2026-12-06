@@ -5,7 +5,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 3;
+const CSSV = 4;
 
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
 const stripe = existsSync(OUT + 'data/stripe-links.json') ? JSON.parse(readFileSync(OUT + 'data/stripe-links.json', 'utf8')) : {};
@@ -163,9 +163,9 @@ for (const p of products) {
       <h1>${esc(p.title.length > 70 ? p.display : p.title)}</h1>
       <p class="price">${money(p.price)} <small>livraison incluse</small></p>
       ${p.variants.map((v) => `<label class="vlabel">${esc(v.name)}<select class="vsel" data-name="${esc(v.name)}">${v.values.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>`).join('')}
-      ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
-        <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? 'Acheter' : 'Commander par e-mail'}</a>
-        <p class="fine">${single || Object.keys(map).length ? 'Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.' : "Écrivez-nous pour commander : nous vous envoyons un lien de paiement sécurisé."}</p>
+      ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${p.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
+        <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? 'Acheter' : 'Payer avec PayPal'}</a>
+        <p class="fine" id="buyfine">${single || Object.keys(map).length ? 'Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.' : 'Paiement par PayPal ou carte bancaire. Après le paiement, <a id="mailbtn" href="#">envoyez-nous par e-mail</a> votre adresse de livraison et la variante choisie.'}</p>
       </div>${p.qty <= 3 ? `<p class="stock">Plus que ${p.qty} en stock.</p>` : ''}` : `<p class="stock out">Actuellement indisponible.</p>`}
       <ul class="trust"><li>Fait main au Maroc</li><li>Livraison offerte au Maroc et en France</li><li>Délai de livraison : 2 à 3 semaines</li><li><a href="livraison-retours.html">Retours et conditions</a></li></ul>
       <div class="pdesc">${descHtml(p.desc)}</div>
