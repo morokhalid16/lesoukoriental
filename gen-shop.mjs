@@ -5,7 +5,6 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const ADDRESS = 'Souk Jdid n° 20, place Jemaa el-Fna, 40030 Marrakech, Maroc';
 const CSSV = 3;
 
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
@@ -14,6 +13,9 @@ const stripe = existsSync(OUT + 'data/stripe-links.json') ? JSON.parse(readFileS
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const money = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
 const todo = (t) => `<span class="todo">[À COMPLÉTER : ${esc(t)}]</span>`;
+const ADDRESS_MA = 'Souk Jdid n° 20, place Jemaa el-Fna, 40030 Marrakech, Maroc';
+const ADDRESS = `Maroc : ${ADDRESS_MA} · France : ${todo('adresse en France')}`;
+const ADDRESS_HTML = `<strong>Maroc</strong> : ${ADDRESS_MA}<br><strong>France</strong> : ${todo('adresse en France')}`;
 
 // ---- Nettoyage léger des libellés Etsy (fautes de frappe, anglais)
 const VNAME = { Tille: 'Taille', Size: 'Taille', 'modèle': 'Modèle', 'Couleur principale': 'Couleur', Nombre: 'Nombre de verres' };
@@ -182,7 +184,7 @@ legal('contact.html', 'Contact', `Contactez ${NAME} pour une question sur un pro
 <p>Une question sur un produit, une commande ou une livraison ? Écrivez-nous, nous répondons personnellement.</p>
 <p><a class="btn" href="mailto:${EMAIL}">${EMAIL}</a></p>
 <p>Pour une commande, indiquez le produit, la variante (taille, couleur…) et votre pays de livraison (Maroc ou France).</p>
-<p>${SELLER}<br>${ADDRESS}</p>`);
+<p>${SELLER}<br>${ADDRESS_HTML}</p>`);
 
 legal('livraison-retours.html', 'Livraison et retours', `Livraison offerte au Maroc et en France, délais et conditions de retour de ${NAME}.`, `
 <h2>Livraison</h2>
@@ -190,7 +192,6 @@ legal('livraison-retours.html', 'Livraison et retours', `Livraison offerte au Ma
 <p><strong>Frais de livraison :</strong> offerts. Ils sont inclus dans le prix affiché.</p>
 <p><strong>Délai :</strong> 2 à 3 semaines à compter de la commande.</p>
 <p>Un numéro de suivi vous est envoyé par e-mail dès l'expédition, lorsque le transporteur en propose un.</p>
-<p>Droits de douane et taxes à l'importation éventuels : ${todo("précisez qui les paie (vous ou le client) pour les colis Maroc → France")}</p>
 <h2>Droit de rétractation</h2>
 <p>Si vous résidez en France, vous disposez de <strong>14 jours</strong> à compter de la réception de votre commande pour exercer votre droit de rétractation, sans avoir à vous justifier. Pour cela, écrivez-nous à <a href="mailto:${EMAIL}">${EMAIL}</a> en indiquant votre numéro de commande.</p>
 <p>Si vous résidez au Maroc, les droits prévus par la loi n° 31-08 édictant des mesures de protection du consommateur s'appliquent.</p>
@@ -204,7 +205,7 @@ legal('livraison-retours.html', 'Livraison et retours', `Livraison offerte au Ma
 legal('cgv.html', 'Conditions générales de vente', `Conditions générales de vente de ${NAME} : commande, paiement, livraison, rétractation, garanties.`, `
 <p>Dernière mise à jour : décembre 2026.</p>
 <h2>1. Vendeur</h2>
-<p>Le site ${SITE.replace('https://','')} est exploité par ${SELLER}, ${ADDRESS}. Contact : <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+<p>Le site ${SITE.replace('https://','')} est exploité par ${SELLER}.<br>${ADDRESS_HTML}<br>Contact : <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 <h2>2. Champ d'application</h2>
 <p>Les présentes conditions s'appliquent à toute commande passée sur le site par un acheteur situé au Maroc ou en France. Passer commande implique l'acceptation sans réserve de ces conditions.</p>
 <h2>3. Produits</h2>
@@ -223,21 +224,19 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <p>Si le produit reçu est endommagé ou ne correspond pas à votre commande, contactez-nous avec des photos dans les 48 h suivant la réception. Les frais de retour sont alors à notre charge, et nous vous proposons un échange ou un remboursement.</p>
 <h2>9. Garanties légales</h2>
 <p>Pour les acheteurs résidant en France, les produits bénéficient de la garantie légale de conformité (articles L.217-3 et suivants du Code de la consommation) et de la garantie contre les vices cachés (articles 1641 et suivants du Code civil). Pour les acheteurs résidant au Maroc, la loi n° 31-08 s'applique.</p>
-<h2>10. Droits de douane et taxes</h2>
-<p>${todo("précisez qui paie les droits de douane et taxes d'importation éventuels sur les colis Maroc → France (le vendeur ou l'acheteur)")}</p>
-<h2>11. Responsabilité</h2>
+<h2>10. Responsabilité</h2>
 <p>Notre responsabilité ne saurait être engagée en cas d'inexécution due à un cas de force majeure ou au fait d'un tiers (transporteur, douane). Les couleurs affichées dépendent de votre écran.</p>
-<h2>12. Données personnelles</h2>
+<h2>11. Données personnelles</h2>
 <p>Les données collectées servent uniquement à traiter votre commande. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
-<h2>13. Réclamations et médiation</h2>
+<h2>12. Réclamations et médiation</h2>
 <p>Pour toute réclamation, écrivez-nous d'abord à <a href="mailto:${EMAIL}">${EMAIL}</a>. Pour les acheteurs résidant en France, vous pouvez ensuite recourir gratuitement à un médiateur de la consommation : ${todo("nom et site du médiateur auquel vous adhérez")}</p>
-<h2>14. Droit applicable</h2>
+<h2>13. Droit applicable</h2>
 <p>Sans préjudice des règles de protection du consommateur de votre pays de résidence, qui restent applicables, les présentes conditions sont soumises au droit marocain. En cas de litige, une solution amiable est recherchée avant toute action judiciaire.</p>`);
 
 legal('mentions-legales.html', 'Mentions légales', 'Mentions légales.', `
 <h2>Éditeur du site</h2>
-<p>Raison sociale : ${SELLER}<br>Adresse : ${ADDRESS}<br>E-mail : <a href="mailto:${EMAIL}">${EMAIL}</a></p>
-<p>Responsable de la publication : ${SELLER} SA</p>
+<p>Raison sociale : ${SELLER}<br>${ADDRESS_HTML}<br>E-mail : <a href="mailto:${EMAIL}">${EMAIL}</a></p>
+<p>Responsable de la publication : ${SELLER}</p>
 <h2>Hébergement</h2>
 <p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.</p>
 <h2>Propriété intellectuelle</h2>
