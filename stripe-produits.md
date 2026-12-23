@@ -11,5 +11,5 @@ Collez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.j
 | Plateau à thé oriental | 59 € | — |
 | Assiette marocaine en argile | Marocaine 39 € ; Berbère 39 € ; Taous 39 € ; Céramique orientale 39 € | un lien par modèle |
 | Petit tajine marocain | Petit tajine bleu 24 € ; Mini tajine 24 € | un lien par modèle |
-| Tajine marocain en inox | 70 € | Taille : Moyen / Grand |
+| Tajine marocain en inox | 38 € | Taille : Moyen / Grand |
 | Foulard berbère traditionnel à motifs floraux | 69 € | — |

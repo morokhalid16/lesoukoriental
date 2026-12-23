@@ -305,7 +305,7 @@
   "slug": "tajine-marocain-en-inox",
   "title": "Tajine marocain en inox",
   "desc": "Tajine en inox, simple et pratique, fabriqué au Maroc. Deux tailles au choix : moyen ou grand.",
-  "price": 70.0,
+  "price": 38.0,
   "qty": 7,
   "materials": [
    "Inox"
@@ -323,6 +323,10 @@
     "values": [
      "Moyen",
      "Grand"
+    ],
+    "prices": [
+     38.0,
+     44.0
     ]
    }
   ]
