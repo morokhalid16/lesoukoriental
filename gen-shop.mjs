@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 12;
+const CSSV = 13;
 
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
 const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
@@ -132,7 +132,7 @@ const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
 <link rel="canonical" href="${url}">
 ${alts}
 ${noindex ? '<meta name="robots" content="noindex">' : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:locale" content="${LOCALE[L]}"><meta property="og:site_name" content="${NAME}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon.svg?v=${CSSV}" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/logo-lesoukoriental.png">
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/shop.css?v=${CSSV}">
 <script>(function(){try{var a=${altMap},c=document.documentElement.lang,s=localStorage.getItem('lang');if(/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent))return;var l=s;if(!l){var n=(navigator.language||'fr').slice(0,2).toLowerCase();l=a[n]?n:'en';}if(l!==c&&a[l])location.replace(a[l]+location.search+location.hash);}catch(e){}})();</script>
@@ -166,7 +166,7 @@ page({
   file: 'index.html',
   title: `${NAME} – ${t('Artisanat marocain fait main : théières, tajines, céramiques, tapis')}`,
   desc: t("Boutique d'artisanat marocain fait main : théières, verres à thé, tajines, assiettes en céramique, tapis berbères, foulards et sacs. Paiement sécurisé."),
-  ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/favicon.svg`, email: EMAIL, inLanguage: L }],
+  ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L }],
   body: `<main>
   <section class="hero"><div class="wrap hero-grid">
     <div class="hero-text">
@@ -348,7 +348,9 @@ for (const L of LANGS) build(L);
 const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'livraison-retours.html', 'contact.html'];
 writeFileSync(OUT + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${LANGS.flatMap((l) => sitePages.map((f) => `<url><loc>${urlOf(l, f)}</loc>${LANGS.map((m) => `<xhtml:link rel="alternate" hreflang="${m}" href="${urlOf(m, f)}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
 writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-writeFileSync(OUT + 'img/favicon.svg', globalThis.MARKSVG.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+// Icône d'onglet : le sac jaune du logo du propriétaire (img/logo-lesoukoriental.png, 500x500), sur une pastille blanche arrondie
+const LOGO64 = readFileSync(OUT + 'img/logo-lesoukoriental.png').toString('base64');
+writeFileSync(OUT + 'img/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="132 73 235 235"><defs><clipPath id="r"><rect x="132" y="73" width="235" height="235" rx="44"/></clipPath></defs><g clip-path="url(#r)"><rect x="132" y="73" width="235" height="235" fill="#fff"/><image width="500" height="500" href="data:image/png;base64,${LOGO64}" xlink:href="data:image/png;base64,${LOGO64}"/></g></svg>\n`);
 writeFileSync(OUT + 'wrangler.jsonc', `{\n  "name": "lesoukoriental",\n  "compatibility_date": "2025-01-01",\n  "assets": { "directory": "./" },\n  "workers_dev": true\n}\n`);
 writeFileSync(OUT + '.assetsignore', `wrangler.jsonc\nREADME.md\n.gitignore\n.assetsignore\n.git\nnode_modules\n_originals\ndata\nstripe-produits.md\n`);
 writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n`);
