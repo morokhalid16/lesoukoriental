@@ -11,7 +11,7 @@ Collez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.j
 | Plateau à thé oriental | 129 € | — |
 | Assiette marocaine en argile | Marocaine 79 € ; Berbère 59 € ; Taous 59 € ; Céramique orientale 89 € | un lien par modèle |
 | Petit tajine marocain | Petit tajine bleu 59 € ; Mini tajine 59 € | un lien par modèle |
-| Tajine Marocain en Inox | 70 € | Taille : Moyen / Grand |
-| Foulard berbère traditionnel | 79 € | — |
-| Sac caba Artisanal | 79 € | Modèle : Bijoux Berbères / Rayures Sahariennes / Motifs Nomades / Tribal Élégance / Ethnique Modernité |
+| Tajine marocain en inox | 70 € | Taille : Moyen / Grand |
+| Foulard berbère traditionnel à motifs floraux | 79 € | — |
+| Sac cabas artisanal | 79 € | Modèle : Bijoux Berbères / Rayures Sahariennes / Motifs Nomades / Tribal Élégance / Ethnique Modernité |
 | Tapis marocain berbère fait à la main | 249 € | — |
