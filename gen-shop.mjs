@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 10;
+const CSSV = 11;
 
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
 const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
@@ -33,14 +33,14 @@ const norm = (p) => ({ ...p, variants: p.variants.map((v) => ({ name: VNAME[v.na
 // Prix le plus bas d'un modèle (une variante peut avoir un prix par valeur : « prices »)
 const minPrice = (m) => Math.min(m.price, ...m.variants.flatMap((v) => v.prices || []));
 const hasVarPrices = (m) => m.variants.some((v) => v.prices && v.prices.some((x) => x !== m.price));
-const mkModel = (p, name) => ({ name, price: p.price, qty: p.qty, desc: p.desc, materials: p.materials || [], variants: p.variants, imgs: p.images.map((_, i) => `${p.slug}-${i + 1}`) });
+const mkModel = (p, name, extra = {}) => ({ name, from: p.slug, carte: extra.carte || '', price: p.price, qty: p.qty, desc: p.desc, materials: p.materials || [], variants: p.variants, imgs: p.images.map((_, i) => `${p.slug}-${i + 1}`) });
 const bySlug = Object.fromEntries(products.map((p) => [p.slug, norm(p)]));
 const merges = existsSync(OUT + 'data/merges.json') ? JSON.parse(readFileSync(OUT + 'data/merges.json', 'utf8')) : [];
 const used = new Set(merges.flatMap((g) => g.models.map((m) => m.from)));
 const merged = [];
 for (const g of merges) {
   const src = g.models.map((m) => ({ m, p: bySlug[m.from] }));
-  merged.push({ slug: g.slug, title: g.title, desc: src[0].p.desc, materials: [...new Set(src.flatMap((x) => x.p.materials))], models: src.map((x) => mkModel(x.p, x.m.name)) });
+  merged.push({ slug: g.slug, title: g.title, desc: src[0].p.desc, materials: [...new Set(src.flatMap((x) => x.p.materials))], models: src.map((x) => mkModel(x.p, x.m.name, x.m)) });
 }
 for (const p of products) if (!used.has(p.slug)) merged.push({ slug: p.slug, title: p.title, desc: p.desc, materials: p.materials, models: [mkModel(bySlug[p.slug], '')] });
 products.length = 0; products.push(...merged);
@@ -153,6 +153,12 @@ ${script || ''}
 const card = (p) => `<a class="pcard" href="${p.slug}.html" data-cat="${p.cat.id}">
   <span class="pimg"><img src="/img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(t(p.display))}" loading="lazy" width="560" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', p.qty)}</em>` : ''}</span>
   <span class="pinfo"><span class="pcat">${t(p.cat.label)}</span><b>${esc(t(p.display))}</b><span class="pprice">${p.priceVaries ? t('À partir de') + ' ' : ''}${money(p.price)}</span></span></a>`;
+// Boutique de l'accueil : « Tout » = une carte par page (+ « n modèles ») ; catégorie = une carte par modèle
+const modelCard = (p, m) => `<a class="pcard hide" href="${p.slug}.html?modele=${m.from}" data-cat="${p.cat.id}" data-view="modele">
+  <span class="pimg"><img src="/img/${m.imgs[0]}-s.jpg" alt="${esc(t(m.carte || m.name))}" loading="lazy" width="560" height="560">${m.qty > 0 && m.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', m.qty)}</em>` : ''}</span>
+  <span class="pinfo"><span class="pcat">${t(p.cat.label)}</span><b>${esc(t(m.carte || m.name))}</b><span class="pprice">${hasVarPrices(m) ? t('À partir de') + ' ' : ''}${money(minPrice(m))}</span></span></a>`;
+const shopCards = (p) => p.models.length < 2 ? card(p)
+  : card(p).replace('class="pcard"', 'class="pcard" data-view="groupe"').replace(/<\/span><\/span><\/a>$/, `</span><span class="pmods">${tn('{n} modèles', p.models.length)}</span></span></a>`) + p.models.map((m) => modelCard(p, m)).join('');
 
 // ---- Accueil
 const heroImgs = ['verre-a-the-oriental','assiette-marocaine-en-argile', 'theiere-orientale-en-metal-emaille'].map((s) => products.find((p) => p.slug === s)).filter(Boolean);
@@ -178,8 +184,8 @@ page({
   </div></section>
   <section class="wrap shop" id="boutique">
     <h2>${t('La boutique')}</h2>
-    <div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}">${t(c.label)}</button>`).join('')}</div>
-    <div class="grid">${products.map(card).join('')}</div>
+    <div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
+    <div class="grid">${products.map(shopCards).join('')}</div>
   </section>
   ${reviews.length ? `<section class="wrap reviews"><h2>${t('Avis de nos clients')}</h2><p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
   <section class="wrap story">
@@ -201,7 +207,7 @@ for (const p of products) {
   const m0 = p.models[0];
   const imgs = m0.imgs;
   const allImgs = p.models.flatMap((m) => m.imgs);
-  const mdata = p.models.map((m) => ({ name: m.name, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}) })), ...descParts(m.desc, m.materials) }));
+  const mdata = p.models.map((m) => ({ name: m.name, from: m.from, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}) })), ...descParts(m.desc, m.materials) }));
   const d0 = descParts(m0.desc, m0.materials);
   const disp = t(p.display);
   page({

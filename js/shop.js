@@ -5,8 +5,13 @@
   var chips = document.querySelectorAll('.chip');
   var cards = document.querySelectorAll('.shop .pcard');
   function setFilter(f) {
-    chips.forEach(function (c) { c.classList.toggle('on', c.dataset.filter === f); });
-    cards.forEach(function (c) { c.classList.toggle('hide', f !== 'all' && c.dataset.cat !== f); });
+    chips.forEach(function (c) { var on = c.dataset.filter === f; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    // « Tout » : une carte par page ; catégorie : une carte par modèle
+    cards.forEach(function (c) {
+      var v = c.dataset.view;
+      var show = f === 'all' ? v !== 'modele' : (v !== 'groupe' && c.dataset.cat === f);
+      c.classList.toggle('hide', !show);
+    });
   }
   chips.forEach(function (c) { c.addEventListener('click', function () { setFilter(c.dataset.filter); }); });
   var q = new URLSearchParams(location.search).get('cat');
@@ -99,8 +104,19 @@
   });
   if (dataEl) {
     bindThumbs();
-    if (msel) msel.addEventListener('change', onModel);
+    // Adresse « ?modele=… » : lien partageable et conservé au changement de langue
+    var syncUrl = function () {
+      try {
+        var u = new URL(location.href); u.searchParams.set('modele', cur().from);
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+        document.querySelectorAll('.lang a').forEach(function (a) { a.setAttribute('href', a.getAttribute('href').split('?')[0] + u.search); });
+      } catch (e) {}
+    };
+    if (msel) msel.addEventListener('change', function () { onModel(); syncUrl(); });
     document.querySelectorAll('.vsel').forEach(function (s) { if (s !== msel) s.addEventListener('change', update); });
-    update();
+    var mq = new URLSearchParams(location.search).get('modele');
+    var mi = -1; models.forEach(function (m, i) { if (m.from === mq) mi = i; });
+    if (msel && mi > 0) { msel.value = String(mi); onModel(); syncUrl(); }
+    else { if (msel && mi === 0) syncUrl(); update(); }
   }
 })();

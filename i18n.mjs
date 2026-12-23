@@ -45,6 +45,18 @@ add('Avis reçu sur notre boutique Etsy.', 'Review received on our Etsy shop.', 
 add('Client Apple', 'Apple customer', 'Cliente de Apple', 'زبون آبل');
 add('Fil d\'Ariane', 'Breadcrumb', 'Ruta de navegación', 'مسار التنقل');
 add('Plus que {n}', 'Only {n} left', 'Solo quedan {n}', 'بقي {n} فقط');
+add('{n} modèles', '{n} designs', '{n} modelos', '{n} موديلات');
+// Titres des cartes « un modèle » (accueil, par catégorie)
+add('Théière blanc et bleu', 'Blue and white teapot', 'Tetera blanca y azul', 'إبريق شاي أبيض وأزرق');
+add('Théière décorée', 'Decorated teapot', 'Tetera decorada', 'إبريق شاي مزخرف');
+add('Théière émaillée unie', 'Plain enamelled teapot', 'Tetera esmaltada lisa', 'إبريق شاي مطلي بلون واحد');
+add('Assiette marocaine', 'Moroccan plate', 'Plato marroquí', 'صحن مغربي');
+add('Assiette berbère', 'Berber plate', 'Plato bereber', 'صحن أمازيغي');
+add('Assiette Taous', 'Taous plate', 'Plato Taous', 'صحن طاوس');
+add('Assiette orientale en céramique', 'Oriental ceramic plate', 'Plato oriental de cerámica', 'صحن شرقي من الخزف');
+add('Verres à thé dorés', 'Gold tea glasses', 'Vasos de té dorados', 'كؤوس شاي ذهبية');
+add('Verres à thé orientaux', 'Oriental tea glasses', 'Vasos de té orientales', 'كؤوس شاي شرقية');
+add('Tasse en argile de Safi', 'Safi clay cup', 'Taza de arcilla de Safi', 'كوب من طين آسفي');
 add('Plus que {n} en stock.', 'Only {n} left in stock.', 'Solo quedan {n} en stock.', 'بقي {n} فقط في المخزون.');
 add('À partir de', 'From', 'Desde', 'ابتداءً من');
 add('livraison incluse', 'delivery included', 'envío incluido', 'التوصيل مشمول');
