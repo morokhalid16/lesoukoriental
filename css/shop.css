@@ -19,6 +19,14 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:"Fraunces",serif;font-size:1.25rem}
 .logo svg{width:34px;height:34px}
 .logo b{font-weight:700}
+/* Logo du propriétaire (img/logo-lesoukoriental.png, 500x500) : on n'affiche que le sac jaune, le nom est écrit à côté */
+.logo .lbag{position:relative;display:block;flex:none;width:42px;height:42px;overflow:hidden}
+.logo .lbag img{position:absolute;width:89px;height:89px;max-width:none;left:-23px;top:-13px;mix-blend-mode:multiply}
+.logo .lname{display:flex;flex-direction:column;line-height:1;font-family:"Inter",system-ui,sans-serif}
+.logo .lname b{font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
+.logo .lname small{font-size:.62rem;letter-spacing:.32em;margin-top:4px;text-align:center;color:inherit;opacity:.8}
+.site-footer .logo .lbag{background:#fff;border-radius:10px}
+.site-footer .logo .lbag img{mix-blend-mode:normal}
 .nav{display:flex;gap:26px}
 .nav a{color:var(--ink);text-decoration:none;font-weight:500}
 .nav a:hover{color:var(--brand)}
