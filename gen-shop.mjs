@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 8;
+const CSSV = 9;
 
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
 const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
@@ -29,7 +29,10 @@ const CATS = [
   { id: 'mode', label: 'Foulards & sacs', re: /foulard|sac/ },
   { id: 'tapis', label: 'Tapis', re: /tapis/ },
 ];
-const norm = (p) => ({ ...p, variants: p.variants.map((v) => ({ name: VNAME[v.name] || v.name, values: v.values.map((x) => VVAL[x] || x) })) });
+const norm = (p) => ({ ...p, variants: p.variants.map((v) => ({ name: VNAME[v.name] || v.name, values: v.values.map((x) => VVAL[x] || x), ...(v.prices ? { prices: v.prices } : {}) })) });
+// Prix le plus bas d'un modèle (une variante peut avoir un prix par valeur : « prices »)
+const minPrice = (m) => Math.min(m.price, ...m.variants.flatMap((v) => v.prices || []));
+const hasVarPrices = (m) => m.variants.some((v) => v.prices && v.prices.some((x) => x !== m.price));
 const mkModel = (p, name) => ({ name, price: p.price, qty: p.qty, desc: p.desc, variants: p.variants, imgs: p.images.map((_, i) => `${p.slug}-${i + 1}`) });
 const bySlug = Object.fromEntries(products.map((p) => [p.slug, norm(p)]));
 const merges = existsSync(OUT + 'data/merges.json') ? JSON.parse(readFileSync(OUT + 'data/merges.json', 'utf8')) : [];
@@ -44,11 +47,11 @@ products.length = 0; products.push(...merged);
 for (const p of products) {
   p.display = p.title.split(' - ')[0].trim();
   p.cat = CATS.find((c) => c.re.test(p.slug)) || CATS[0];
-  p.price = Math.min(...p.models.map((m) => m.price));
+  p.price = Math.min(...p.models.map(minPrice));
   p.qty = p.models.reduce((a, m) => a + m.qty, 0);
   p.variants = p.models.length === 1 ? p.models[0].variants : [];
   p.multi = p.models.length > 1 || p.variants.length > 0;
-  p.priceVaries = p.models.some((m) => m.price !== p.price);
+  p.priceVaries = p.models.some((m) => m.price !== p.price || hasVarPrices(m));
 }
 products.sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat));
 
@@ -176,7 +179,7 @@ for (const p of products) {
   const m0 = p.models[0];
   const imgs = m0.imgs;
   const allImgs = p.models.flatMap((m) => m.imgs);
-  const mdata = p.models.map((m) => ({ name: m.name, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t) })), desc: descHtml(m.desc) }));
+  const mdata = p.models.map((m) => ({ name: m.name, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}) })), desc: descHtml(m.desc) }));
   const disp = t(p.display);
   page({
     file: `${p.slug}.html`,

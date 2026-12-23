@@ -38,10 +38,20 @@
       };
     });
   }
+  // Prix du modèle, ou de la valeur choisie si la variante a un prix par valeur
+  function amount() {
+    var m = cur(), p = m.price;
+    var sels = vbox ? vbox.querySelectorAll('.vsel') : [];
+    m.variants.forEach(function (v, i) { if (v.prices && sels[i]) { var k = v.values.indexOf(sels[i].value); if (k >= 0) p = v.prices[k]; } });
+    return p;
+  }
+  function showPrice() {
+    var p = amount();
+    var pr = document.getElementById('pprice'); if (pr) pr.textContent = (p % 1 ? p.toFixed(2).replace('.', ',') : p) + ' €';
+  }
   function onModel() {
     var m = cur();
     thumbs(m);
-    var pr = document.getElementById('pprice'); if (pr) pr.textContent = (m.price % 1 ? m.price.toFixed(2).replace('.', ',') : m.price) + ' €';
     var pd = document.getElementById('pdesc'); if (pd) pd.innerHTML = m.desc;
     if (vbox) {
       vbox.innerHTML = m.variants.map(function (v) { return '<label class="vlabel">' + esc(v.name) + '<select class="vsel" data-name="' + esc(v.name) + '">' + v.values.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></label>'; }).join('');
@@ -50,8 +60,9 @@
     update();
   }
   function update() {
+    showPrice();
     if (!buy) return;
-    var m = cur();
+    var m = cur(), price = amount();
     var sels = document.querySelectorAll('.vsel');
     var vals = Array.prototype.map.call(sels, function (s) { return s.value; });
     var key = msel ? m.name : vals[0];
@@ -62,7 +73,7 @@
     var subject = 'Commande : ' + title + (opts && !msel ? ' (' + opts + ')' : (opts ? ' (' + opts + ')' : ''));
     var mail = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Bonjour,\n\nJ\'ai payé : ' + title + (opts ? '\n' + opts : '') + '\nQuantité : 1\nNom et adresse de livraison (Maroc ou France) : \nTéléphone : \n\nMerci.');
     buy.dataset.mail = mail; buy.dataset.title2 = title + (opts ? ' (' + opts + ')' : '');
-    btn.href = 'https://www.paypal.me/jdfaded/' + m.price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = I.pay;
+    btn.href = 'https://www.paypal.me/jdfaded/' + price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = I.pay;
     btn.dataset.pp = btn.href;
   }
   var KEY = '';  // clé Web3Forms (voir README)
@@ -72,8 +83,8 @@
     var f = document.getElementById('addr');
     if (!f.reportValidity()) return;
     var d = {}; new FormData(f).forEach(function (v, k) { d[k] = v; });
-    var m = cur(), pay = btn.dataset.pp;
-    var txt = 'Produit : ' + buy.dataset.title2 + '\nPrix : ' + m.price + ' €\n\nNom : ' + d.nom + '\nE-mail : ' + d.email + '\nTéléphone : ' + d.tel + '\nAdresse : ' + d.adresse + ', ' + d.cp + ' ' + d.ville + ', ' + d.pays;
+    var pay = btn.dataset.pp;
+    var txt = 'Produit : ' + buy.dataset.title2 + '\nPrix : ' + amount() + ' €\n\nNom : ' + d.nom + '\nE-mail : ' + d.email + '\nTéléphone : ' + d.tel + '\nAdresse : ' + d.adresse + ', ' + d.cp + ' ' + d.ville + ', ' + d.pays;
     var w = window.open('', '_blank');
     function go() { if (w) w.location = pay; else location.href = pay; }
     if (!KEY) { go(); location.href = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent('Commande : ' + buy.dataset.title2) + '&body=' + encodeURIComponent(txt); return; }

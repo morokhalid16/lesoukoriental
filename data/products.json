@@ -3,7 +3,7 @@
   "slug": "theiere-orientale-au-metal-emaille",
   "title": "Théière orientale au métal émaillé",
   "desc": "Théière blanche et bleue, fabriquée à la main par des artisans au Maroc. Elle sert à préparer et à servir le thé à la menthe, et reste un bel objet de décoration entre deux services.",
-  "price": 89.0,
+  "price": 39.0,
   "qty": 10,
   "materials": [],
   "images": [
@@ -17,7 +17,7 @@
   "slug": "theiere-orientale-decoree-de-metal-emaille",
   "title": "Théière orientale décorée de métal émaillé",
   "desc": "Théière fabriquée à la main par des artisans au Maroc. Elle sert à préparer et à servir le thé à la menthe, et décore joliment une table ou une étagère.",
-  "price": 89.0,
+  "price": 39.0,
   "qty": 2,
   "materials": [
    "Laiton",
@@ -48,7 +48,7 @@
   "slug": "assiette-marocaine-en-argile",
   "title": "Assiette marocaine en argile",
   "desc": "Assiette fabriquée à la main au Maroc, aux motifs traditionnels et aux finitions soignées. Elle se prête au service du couscous ou des tajines, pour les repas en famille comme pour les tables de fête. Deux couleurs au choix : bleu ou vert.",
-  "price": 79.0,
+  "price": 39.0,
   "qty": 8,
   "materials": [
    "Céramique"
@@ -77,7 +77,7 @@
   "slug": "assiette-berbere-en-argile",
   "title": "Assiette Berbère en argile",
   "desc": "Assiette berbère fabriquée au Maroc, disponible en deux tailles : 15 cm ou 30 cm de diamètre.",
-  "price": 59.0,
+  "price": 39.0,
   "qty": 10,
   "materials": [
    "Céramique"
@@ -93,6 +93,10 @@
     "values": [
      "30 cm de diamètre",
      "15 cm de diamètre"
+    ],
+    "prices": [
+     39.0,
+     19.0
     ]
    }
   ]
@@ -101,7 +105,7 @@
   "slug": "petit-tajine-bleu",
   "title": "Petit tajine bleu",
   "desc": "Petit tajine bleu en argile, fabriqué au Maroc. Son format réduit en fait une jolie pièce pour la table ou la décoration.",
-  "price": 59.0,
+  "price": 24.0,
   "qty": 2,
   "materials": [
    "Argile"
@@ -118,7 +122,7 @@
   "slug": "assiette-marocaine-en-argile-2",
   "title": "Assiette marocaine en argile",
   "desc": "Assiette marocaine du modèle Taous, fabriquée au Maroc, disponible en deux tailles : 15 cm ou 30 cm de diamètre.",
-  "price": 59.0,
+  "price": 39.0,
   "qty": 10,
   "materials": [
    "Céramique"
@@ -137,6 +141,10 @@
     "values": [
      "30 cm de diamètre",
      "15 cm de diamètre"
+    ],
+    "prices": [
+     39.0,
+     19.0
     ]
    }
   ]
@@ -145,7 +153,7 @@
   "slug": "foulard-berbere-traditionnel",
   "title": "Foulard berbère traditionnel à motifs floraux",
   "desc": "Foulard berbère tissé avec soin et fait main à Oujda, au Maroc.\nSes motifs floraux aux couleurs vives apportent une touche d'artisanat marocain à toutes vos tenues.",
-  "price": 79.0,
+  "price": 69.0,
   "qty": 10,
   "materials": [
    "Soie",
@@ -166,7 +174,7 @@
   "slug": "sac-caba-artisanal",
   "title": "Sac cabas artisanal",
   "desc": "Sac cabas fait main aux motifs orientaux, à porter au quotidien.\nAssez grand pour vos essentiels tout en restant léger, il accompagne le shopping, les sorties ou la plage.\nDimensions : 50 cm de long x 40 cm de haut x 15 cm de profondeur.\nUne jolie idée de cadeau, pour un anniversaire ou la fête des mères.",
-  "price": 79.0,
+  "price": 37.0,
   "qty": 20,
   "materials": [],
   "images": [
@@ -194,7 +202,7 @@
   "slug": "assiette-orientale-en-ceramique",
   "title": "Assiette orientale en céramique",
   "desc": "Assiette en céramique faite main, inspirée des motifs orientaux traditionnels et rehaussée de détails dorés. Avec ses 24 cm de diamètre, elle sert aussi bien à présenter vos plats qu'à décorer la table, et fait un joli cadeau. Quatre couleurs au choix : turquoise, rose, bleu marine ou bordeaux.",
-  "price": 89.0,
+  "price": 39.0,
   "qty": 12,
   "materials": [
    "Céramique"
@@ -222,7 +230,7 @@
   "slug": "tasse-orientale-marocaine-en-argile",
   "title": "Tasse orientale marocaine en argile",
   "desc": "Tasse unique en argile, fabriquée à la main par des artisans de la région de Safi, au Maroc.",
-  "price": 49.0,
+  "price": 18.0,
   "qty": 20,
   "materials": [
    "Argile"
@@ -239,7 +247,7 @@
   "slug": "plateau-a-the-oriental",
   "title": "Plateau à thé oriental",
   "desc": "Plateau marocain artisanal aux finitions en métal gravé. Il accueille la théière et les verres pour servir le thé avec élégance, dans la tradition de l'artisanat oriental.",
-  "price": 129.0,
+  "price": 59.0,
   "qty": 2,
   "materials": [
    "Métal"
@@ -257,7 +265,7 @@
   "slug": "theiere-orientale-de-metal-emaille",
   "title": "Théière orientale de métal émaillé",
   "desc": "Théière fabriquée à la main par des artisans au Maroc. Elle sert à préparer et à servir le thé à la menthe, et décore joliment une table ou une étagère.",
-  "price": 89.0,
+  "price": 39.0,
   "qty": 2,
   "materials": [
    "Laiton",
@@ -293,7 +301,7 @@
   "slug": "verre-a-the-dore",
   "title": "Verre à thé doré",
   "desc": "Ensemble de 3 verres à thé artisanale. \nStyle vintage, verre de collection \n100% fabriqué au Maroc",
-  "price": 79.0,
+  "price": 18.0,
   "qty": 21,
   "materials": [
    "Verre"
@@ -312,6 +320,11 @@
      "3 verres",
      "6 verres",
      "12 verres"
+    ],
+    "prices": [
+     18.0,
+     32.0,
+     49.0
     ]
    }
   ]
@@ -346,7 +359,7 @@
   "slug": "tapis-marocain-berbere-fait-a-la-main",
   "title": "Tapis marocain berbère fait à la main",
   "desc": "Ce tapis berbère a été tissé à la main dans la région de Khémisset, au Maroc, selon le savoir-faire local du tissage de la laine. Les motifs et les techniques varient d'une pièce à l'autre : chaque tapis est unique.\nMatière : 100% Laine\nLongueur : 190cm\nLargeur : 82cm\nÉpaisseur : 5mm",
-  "price": 249.0,
+  "price": 179.0,
   "qty": 10,
   "materials": [
    "Laine"
@@ -363,7 +376,7 @@
   "slug": "verre-a-the-oriental",
   "title": "Verre à thé oriental",
   "desc": "Ensemble de 3 verres à thé artisanaux.\nStyle vintage, verres de collection.\n100% fabriqué au Maroc",
-  "price": 79.0,
+  "price": 18.0,
   "qty": 10,
   "materials": [
    "Verre"
@@ -382,7 +395,7 @@
   "slug": "verre-a-boire-en-argile-traditionnel",
   "title": "Verre à boire en argile traditionnel",
   "desc": "Verre unique en argile, fabriqué à la main par des artisans de la région de Safi, au Maroc.",
-  "price": 49.0,
+  "price": 18.0,
   "qty": 20,
   "materials": [
    "Argile"
@@ -400,7 +413,7 @@
   "slug": "mini-tagine",
   "title": "Mini tajine",
   "desc": "Mini tajine en argile, fabriqué au Maroc. Son format réduit en fait une jolie pièce pour la table ou la décoration.",
-  "price": 59.0,
+  "price": 24.0,
   "qty": 2,
   "materials": [
    "Argile"
