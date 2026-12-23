@@ -13,5 +13,3 @@ Collez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.j
 | Petit tajine marocain | Petit tajine bleu 24 € ; Mini tajine 24 € | un lien par modèle |
 | Tajine marocain en inox | 70 € | Taille : Moyen / Grand |
 | Foulard berbère traditionnel à motifs floraux | 69 € | — |
-| Sac cabas artisanal | 37 € | Modèle : Bijoux Berbères / Rayures Sahariennes / Motifs Nomades / Tribal Élégance / Ethnique Modernité |
-| Tapis marocain berbère fait à la main | 179 € | — |

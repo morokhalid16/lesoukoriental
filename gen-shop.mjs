@@ -90,7 +90,7 @@ const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Lang
 const header = (file) => `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a>${langMenu(file)}</nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat marocain fait main : théières, tajines, céramiques, tapis et textiles.')}</p></div>
-  <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>
+  <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>
   <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
   <p class="copy">© ${new Date().getFullYear()} ${NAME} · ${t('Paiement sécurisé')} (PayPal)</p>
 </div></footer>`;
@@ -133,7 +133,7 @@ const card = (p) => `<a class="pcard" href="${p.slug}.html" data-cat="${p.cat.id
   <span class="pinfo"><span class="pcat">${t(p.cat.label)}</span><b>${esc(t(p.display))}</b><span class="pprice">${p.priceVaries ? t('À partir de') + ' ' : ''}${money(p.price)}</span></span></a>`;
 
 // ---- Accueil
-const heroImgs = ['tapis-marocain-berbere-fait-a-la-main', 'assiette-marocaine-en-argile', 'theiere-orientale-en-metal-emaille'].map((s) => products.find((p) => p.slug === s)).filter(Boolean);
+const heroImgs = ['verre-a-the-oriental','assiette-marocaine-en-argile', 'theiere-orientale-en-metal-emaille'].map((s) => products.find((p) => p.slug === s)).filter(Boolean);
 page({
   file: 'index.html',
   title: `${NAME} – ${t('Artisanat marocain fait main : théières, tajines, céramiques, tapis')}`,

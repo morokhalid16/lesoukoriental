@@ -171,34 +171,6 @@
   "variants": []
  },
  {
-  "slug": "sac-caba-artisanal",
-  "title": "Sac cabas artisanal",
-  "desc": "Sac cabas fait main aux motifs orientaux, à porter au quotidien.\nAssez grand pour vos essentiels tout en restant léger, il accompagne le shopping, les sorties ou la plage.\nDimensions : 50 cm de long x 40 cm de haut x 15 cm de profondeur.\nUne jolie idée de cadeau, pour un anniversaire ou la fête des mères.",
-  "price": 37.0,
-  "qty": 20,
-  "materials": [],
-  "images": [
-   "https://i.etsystatic.com/43400965/r/il/e092ab/6589483122/il_fullxfull.6589483122_chbb.jpg",
-   "https://i.etsystatic.com/43400965/r/il/c47407/6637590973/il_fullxfull.6637590973_cwk7.jpg",
-   "https://i.etsystatic.com/43400965/r/il/8147ce/6589483116/il_fullxfull.6589483116_klp6.jpg",
-   "https://i.etsystatic.com/43400965/r/il/7578c5/6589483114/il_fullxfull.6589483114_tq3a.jpg",
-   "https://i.etsystatic.com/43400965/r/il/9ac33f/6637590975/il_fullxfull.6637590975_ii6e.jpg",
-   "https://i.etsystatic.com/43400965/r/il/901223/6637618051/il_fullxfull.6637618051_6mpd.jpg"
-  ],
-  "variants": [
-   {
-    "name": "Modèle",
-    "values": [
-     "Bijoux Berbères",
-     "Rayures Sahariennes",
-     "Motifs Nomades",
-     "Tribal Élégance",
-     "Ethnique Modernité"
-    ]
-   }
-  ]
- },
- {
   "slug": "assiette-orientale-en-ceramique",
   "title": "Assiette orientale en céramique",
   "desc": "Assiette en céramique faite main, inspirée des motifs orientaux traditionnels et rehaussée de détails dorés. Avec ses 24 cm de diamètre, elle sert aussi bien à présenter vos plats qu'à décorer la table, et fait un joli cadeau. Quatre couleurs au choix : turquoise, rose, bleu marine ou bordeaux.",
@@ -354,23 +326,6 @@
     ]
    }
   ]
- },
- {
-  "slug": "tapis-marocain-berbere-fait-a-la-main",
-  "title": "Tapis marocain berbère fait à la main",
-  "desc": "Ce tapis berbère a été tissé à la main dans la région de Khémisset, au Maroc, selon le savoir-faire local du tissage de la laine. Les motifs et les techniques varient d'une pièce à l'autre : chaque tapis est unique.\nMatière : 100% Laine\nLongueur : 190cm\nLargeur : 82cm\nÉpaisseur : 5mm",
-  "price": 179.0,
-  "qty": 10,
-  "materials": [
-   "Laine"
-  ],
-  "images": [
-   "https://i.etsystatic.com/43400965/r/il/9f3150/5755963769/il_fullxfull.5755963769_67zd.jpg",
-   "https://i.etsystatic.com/43400965/r/il/501652/6535709806/il_fullxfull.6535709806_sqao.jpg",
-   "https://i.etsystatic.com/43400965/r/il/398694/5755963673/il_fullxfull.5755963673_mux0.jpg",
-   "https://i.etsystatic.com/43400965/r/il/cdf99f/5755963699/il_fullxfull.5755963699_ri9t.jpg"
-  ],
-  "variants": []
  },
  {
   "slug": "verre-a-the-oriental",
