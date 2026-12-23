@@ -68,6 +68,7 @@ add('Livraison offerte au Maroc et en France', 'Free delivery to Morocco and Fra
 add('Délai de livraison : 2 à 3 semaines', 'Delivery time: 2 to 3 weeks', 'Plazo de entrega: de 2 a 3 semanas', 'مدة التوصيل: من أسبوعين إلى 3 أسابيع');
 add('Retours et conditions', 'Returns and conditions', 'Devoluciones y condiciones', 'الإرجاع والشروط');
 add('Matière :', 'Material:', 'Material:', 'الخامة:');
+add('Caractéristiques', 'Specifications', 'Características', 'المواصفات');
 add('Vous aimerez aussi', 'You may also like', 'También te puede gustar', 'قد يعجبكم أيضًا');
 add('artisanat marocain', 'Moroccan craft', 'artesanía marroquí', 'حِرفة مغربية');
 add('Tapis marocain berbère fait à la main', 'Handmade Moroccan Berber rug', 'Alfombra bereber marroquí hecha a mano', 'زربية أمازيغية مغربية يدوية');

@@ -52,7 +52,9 @@
   function onModel() {
     var m = cur();
     thumbs(m);
-    var pd = document.getElementById('pdesc'); if (pd) pd.innerHTML = m.desc;
+    var pd = document.getElementById('pdesc'); if (pd) { pd.innerHTML = m.rest || ''; pd.hidden = !m.rest; }
+    var pl = document.getElementById('plead'); if (pl) { pl.innerHTML = m.lead || ''; pl.hidden = !m.lead; }
+    var ps = document.getElementById('pspecs'), psl = document.getElementById('pspecsl'); if (ps && psl) { psl.innerHTML = m.specs || ''; ps.hidden = !m.specs; }
     if (vbox) {
       vbox.innerHTML = m.variants.map(function (v) { return '<label class="vlabel">' + esc(v.name) + '<select class="vsel" data-name="' + esc(v.name) + '">' + v.values.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></label>'; }).join('');
       vbox.querySelectorAll('.vsel').forEach(function (s) { s.addEventListener('change', update); });

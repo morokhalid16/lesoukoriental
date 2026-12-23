@@ -87,6 +87,15 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
 .pdesc ul{padding-left:20px}
 .pdesc h3{font-size:1.1rem;margin-top:1.2em}
 .mat{color:#4a3b30}
+.plead{color:#4a3b30;font-size:1.02rem;line-height:1.6;margin:-6px 0 20px}
+.pspecs{margin:22px 0 8px}
+.pspecs h2{font-size:1.1rem;margin:0 0 10px}
+.pspecs dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:0;font-size:.95rem}
+.pspecs dt{font-weight:600;color:var(--ink)}
+.pspecs dd{margin:0;color:#4a3b30}
+.pdesc{margin-top:18px}
+.pdesc p{line-height:1.7;margin:0 0 1em}
+[hidden]{display:none!important}
 .more{margin-top:56px}
 /* pages */
 .article{max-width:780px;padding-block:44px 70px}
