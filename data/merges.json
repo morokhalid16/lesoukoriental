@@ -16,5 +16,8 @@
   {"from":"verre-a-the-oriental","name":"Oriental","carte":"Verres à thé orientaux"}]},
  {"slug":"verre-a-boire-en-argile-traditionnel","title":"Verre en argile de Safi","models":[
   {"from":"tasse-orientale-marocaine-en-argile","name":"Tasse","carte":"Tasse en argile de Safi"},
-  {"from":"verre-a-boire-en-argile-traditionnel","name":"Verre à boire","carte":"Verre en argile de Safi"}]}
+  {"from":"verre-a-boire-en-argile-traditionnel","name":"Verre à boire","carte":"Verre en argile de Safi"}]},
+ {"slug":"tapis-beni-ourain","title":"Tapis Beni Ouarain","models":[
+  {"from":"tapis-beni-ourain-creme","name":"Crème","carte":"Tapis Beni Ouarain crème"},
+  {"from":"tapis-beni-ourain-carreaux-orange","name":"Carreaux orange","carte":"Tapis Beni Ouarain à carreaux orange"}]}
 ]

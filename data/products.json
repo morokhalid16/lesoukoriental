@@ -399,5 +399,45 @@
    "https://i.etsystatic.com/43400965/r/il/9cd8b0/6583797253/il_fullxfull.6583797253_9z96.jpg"
   ],
   "variants": []
+ },
+ {
+  "slug": "service-a-the-marocain-dore",
+  "title": "Service à thé marocain — théière, plateau et 6 verres",
+  "desc": "Un service complet pour préparer et servir le thé à la menthe : une théière, un plateau et six verres assortis. Il habille une table de fête comme le salon au quotidien, et fait un cadeau remarqué pour une crémaillère, un mariage ou l'Aïd.\nLavez les pièces à la main et séchez-les aussitôt pour préserver leur éclat.",
+  "price": 119,
+  "qty": 10,
+  "materials": [],
+  "images": ["fournisseur SHIPPAY : service-a-the-marocain-dore/1"],
+  "variants": []
+ },
+ {
+  "slug": "tapis-beni-ourain-creme",
+  "title": "Tapis Beni Ouarain crème",
+  "desc": "Un tapis Beni Ouarain en laine, au fond crème, dans le style des tapis berbères du Moyen Atlas. Sa teinte douce s'accorde avec un intérieur épuré comme avec une déco bohème, au salon ou dans une chambre.\nChaque pièce étant faite à la main, ses motifs varient légèrement d'un tapis à l'autre.\nPassez l'aspirateur sans brosse rotative, secouez-le régulièrement et confiez-le à un professionnel pour un nettoyage en profondeur.",
+  "price": 249,
+  "qty": 10,
+  "materials": ["Laine"],
+  "images": ["fournisseur SHIPPAY : tapis-beni-ourain-creme/1"],
+  "variants": [{"name": "Taille", "values": ["120 x 180 cm", "150 x 240 cm"], "prices": [249, 349]}]
+ },
+ {
+  "slug": "tapis-beni-ourain-carreaux-orange",
+  "title": "Tapis Beni Ouarain à carreaux orange",
+  "desc": "Un tapis Beni Ouarain en laine à motif de carreaux orange, une version colorée et graphique du tapis berbère traditionnel. Il réchauffe un salon, une chambre ou une entrée, et donne du caractère à une pièce aux tons neutres.\nChaque pièce étant faite à la main, ses motifs varient légèrement d'un tapis à l'autre.\nPassez l'aspirateur sans brosse rotative, secouez-le régulièrement et confiez-le à un professionnel pour un nettoyage en profondeur.",
+  "price": 249,
+  "qty": 10,
+  "materials": ["Laine"],
+  "images": ["fournisseur SHIPPAY : tapis-beni-ourain-carreaux-orange/1"],
+  "variants": [{"name": "Taille", "values": ["120 x 180 cm", "150 x 240 cm"], "prices": [249, 349]}]
+ },
+ {
+  "slug": "tajine-de-cuisson-traditionnel",
+  "title": "Tajine marocain traditionnel de cuisson — fait main",
+  "desc": "Un tajine façonné à la main pour mijoter doucement viandes, légumes et épices, comme au Maroc. Son couvercle conique renvoie la vapeur vers le plat et garde les aliments fondants.\nAvant la première utilisation, culottez-le : faites-le tremper dans l'eau quelques heures, laissez-le sécher, puis badigeonnez l'intérieur d'huile.\nSur le feu, utilisez toujours un diffuseur de chaleur et une flamme douce, et évitez les écarts de température brusques.\nLavez-le à la main, jamais au lave-vaisselle.",
+  "price": 59,
+  "qty": 10,
+  "materials": [],
+  "images": ["fournisseur SHIPPAY : tajine-de-cuisson-traditionnel/1", "fournisseur SHIPPAY : tajine-de-cuisson-traditionnel/2", "fournisseur SHIPPAY : tajine-de-cuisson-traditionnel/3", "fournisseur SHIPPAY : tajine-de-cuisson-traditionnel/4"],
+  "variants": []
  }
 ]

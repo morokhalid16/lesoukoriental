@@ -29,9 +29,11 @@
   function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function thumbs(m) {
     var g = document.querySelector('.gthumbs');
-    document.getElementById('gmain').src = '/img/' + m.imgs[0] + '.jpg';
+    var big = m.big || m.imgs.map(function (n) { return '/img/' + n + '.jpg'; });
+    var small = m.small || m.imgs.map(function (n) { return '/img/' + n + '-s.jpg'; });
+    document.getElementById('gmain').src = big[0];
     if (!g) return;
-    g.innerHTML = m.imgs.map(function (n, i) { return '<button type="button" class="' + (i ? '' : 'on') + '" data-src="/img/' + n + '.jpg" aria-label="' + I.photo + ' ' + (i + 1) + '"><img src="/img/' + n + '-s.jpg" alt=""></button>'; }).join('');
+    g.innerHTML = m.imgs.map(function (n, i) { return '<button type="button" class="' + (i ? '' : 'on') + '" data-src="' + big[i] + '" aria-label="' + I.photo + ' ' + (i + 1) + '"><img src="' + small[i] + '" alt=""></button>'; }).join('');
     g.style.display = m.imgs.length > 1 ? '' : 'none';
     bindThumbs();
   }

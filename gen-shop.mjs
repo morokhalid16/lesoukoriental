@@ -6,8 +6,10 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 14;
+const CSSV = 15;
 
+// Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
+const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
 // Un produit avec "masque": true reste dans les données mais n'apparaît pas sur le site
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8')).filter((p) => !p.masque);
 const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
@@ -121,7 +123,7 @@ const footer = `<footer class="site-footer"><div class="wrap">
 
 const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
   const url = urlOf(L, file);
-  const image = og ? `${SITE}/img/${og}` : products.length ? `${SITE}/img/${products[0].models[0].imgs[0]}.jpg` : `${SITE}/img/logo-lesoukoriental.png`;
+  const image = og ? `${SITE}/img/${og}` : products.length ? `${SITE}${IMG(products[0].models[0].imgs[0])}` : `${SITE}/img/logo-lesoukoriental.png`;
   const alts = file === 'index.html' || PAGES.includes(file) ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${urlOf(l, file)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${urlOf('fr', file)}">` : '';
   const altMap = JSON.stringify(Object.fromEntries(LANGS.map((l) => [l, `${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}`])));
   writeFileSync(OUT + dir + file, `<!DOCTYPE html>
@@ -153,11 +155,11 @@ ${script || ''}
 };
 
 const card = (p) => `<a class="pcard" href="${p.slug}.html" data-cat="${p.cat.id}">
-  <span class="pimg"><img src="/img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(t(p.display))}" loading="lazy" width="560" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', p.qty)}</em>` : ''}</span>
+  <span class="pimg"><img src="${IMG(p.models[0].imgs[0], 1)}" alt="${esc(t(p.display))}" loading="lazy" width="560" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', p.qty)}</em>` : ''}</span>
   <span class="pinfo"><span class="pcat">${t(p.cat.label)}</span><b>${esc(t(p.display))}</b><span class="pprice">${p.priceVaries ? t('À partir de') + ' ' : ''}${money(p.price)}</span></span></a>`;
 // Boutique de l'accueil : « Tout » = une carte par page (+ « n modèles ») ; catégorie = une carte par modèle
 const modelCard = (p, m) => `<a class="pcard hide" href="${p.slug}.html?modele=${m.from}" data-cat="${p.cat.id}" data-view="modele">
-  <span class="pimg"><img src="/img/${m.imgs[0]}-s.jpg" alt="${esc(t(m.carte || m.name))}" loading="lazy" width="560" height="560">${m.qty > 0 && m.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', m.qty)}</em>` : ''}</span>
+  <span class="pimg"><img src="${IMG(m.imgs[0], 1)}" alt="${esc(t(m.carte || m.name))}" loading="lazy" width="560" height="560">${m.qty > 0 && m.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', m.qty)}</em>` : ''}</span>
   <span class="pinfo"><span class="pcat">${t(p.cat.label)}</span><b>${esc(t(m.carte || m.name))}</b><span class="pprice">${hasVarPrices(m) ? t('À partir de') + ' ' : ''}${money(minPrice(m))}</span></span></a>`;
 const shopCards = (p) => p.models.length < 2 ? card(p)
   : card(p).replace('class="pcard"', 'class="pcard" data-view="groupe"').replace(/<\/span><\/span><\/a>$/, `</span><span class="pmods">${tn('{n} modèles', p.models.length)}</span></span></a>`) + p.models.map((m) => modelCard(p, m)).join('');
@@ -177,7 +179,7 @@ page({
       <p class="lead">${t('Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.')}</p>
       <p><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a></p>
     </div>
-    <div class="hero-pics"${heroImgs.length ? '' : ' hidden'}>${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="/img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(t(p.display))}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
+    <div class="hero-pics"${heroImgs.length ? '' : ' hidden'}>${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="${IMG(p.models[0].imgs[0], 1)}" alt="${esc(t(p.display))}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
   </div></section>
   <section class="values"><div class="wrap">
     <div><b>${t('Fait main au Maroc')}</b><span>${t('Des pièces artisanales, jamais deux tout à fait identiques.')}</span></div>
@@ -209,17 +211,17 @@ for (const p of products) {
   const m0 = p.models[0];
   const imgs = m0.imgs;
   const allImgs = p.models.flatMap((m) => m.imgs);
-  const mdata = p.models.map((m) => ({ name: m.name, from: m.from, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}) })), ...descParts(m.desc, m.materials) }));
+  const mdata = p.models.map((m) => ({ name: m.name, from: m.from, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, big: m.imgs.map((n) => IMG(n)), small: m.imgs.map((n) => IMG(n, 1)), variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}) })), ...descParts(m.desc, m.materials) }));
   const d0 = descParts(m0.desc, m0.materials);
   const disp = t(p.display);
   page({
     file: `${p.slug}.html`,
     title: `${disp} – ${t('artisanat marocain')} | ${NAME}`,
     desc: short(p.desc),
-    og: `${m0.imgs[0]}.jpg`,
+    og: IMG(m0.imgs[0]).replace('/img/', ''),
     ld: [{
       '@context': 'https://schema.org', '@type': 'Product', name: disp, description: plain(p.desc),
-      image: allImgs.map((n) => `${SITE}/img/${n}.jpg`), sku: p.slug,
+      image: allImgs.map((n) => `${SITE}${IMG(n)}`), sku: p.slug,
       ...(p.materials.length ? { material: p.materials.join(', ') } : {}),
       brand: { '@type': 'Brand', name: NAME },
       offers: { '@type': 'Offer', url: urlOf(L, p.slug + '.html'), priceCurrency: 'EUR', price: p.price.toFixed(2), availability: avail ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition' },
@@ -229,8 +231,8 @@ for (const p of products) {
   <nav class="crumbs" aria-label="${t("Fil d'Ariane")}"><a href="index.html">${t('Boutique')}</a> › <a href="index.html?cat=${p.cat.id}#boutique">${t(p.cat.label)}</a> › <span>${esc(disp)}</span></nav>
   <div class="pgrid">
     <div class="gallery">
-      <div class="gmain"><img id="gmain" src="/img/${imgs[0]}.jpg" alt="${esc(disp)}" width="1200" height="1200"></div>
-      ${imgs.length > 1 ? `<div class="gthumbs">${imgs.map((n, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="/img/${n}.jpg" aria-label="${t('Photo')} ${i + 1}"><img src="/img/${n}-s.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      <div class="gmain"><img id="gmain" src="${IMG(imgs[0])}" alt="${esc(disp)}" width="1200" height="1200"></div>
+      ${imgs.length > 1 ? `<div class="gthumbs">${imgs.map((n, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${IMG(n)}" aria-label="${t('Photo')} ${i + 1}"><img src="${IMG(n, 1)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
     <div class="pdetail">
       <p class="pcat">${t(p.cat.label)}</p>
