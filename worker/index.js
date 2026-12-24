@@ -1,0 +1,94 @@
+// Worker du site Le Souk Oriental
+// - sert les pages statiques (binding ASSETS) ;
+// - POST /api/commande : enregistre les coordonnées saisies avant le paiement PayPal dans la base D1 (binding DB) ;
+// - GET /admin/commandes (et .csv) : consultation par le propriétaire, protégée par mot de passe (secret ADMIN_PASSWORD).
+// Aucune donnée de paiement n'est reçue ici : le paiement se fait uniquement chez PayPal.
+
+const LIMITES = { nom: 120, email: 160, tel: 40, adresse: 200, cp: 20, ville: 100, pays: 40, produit: 200, options: 300, langue: 5, page: 200 };
+const PAYS = ['France', 'Maroc'];
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/commande') return commande(request, env, url);
+    if (url.pathname === '/admin/commandes' || url.pathname === '/admin/commandes.csv') return admin(request, env, url);
+    return env.ASSETS.fetch(request);
+  },
+  // Tâche planifiée (une fois par jour) : durées de conservation annoncées dans la politique de confidentialité
+  async scheduled(event, env) {
+    if (!env.DB) return;
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM commandes WHERE payee = 0 AND cree_le < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 days')"),
+      env.DB.prepare("DELETE FROM commandes WHERE payee = 1 AND cree_le < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-3 years')"),
+    ]);
+  },
+};
+
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+async function commande(request, env, url) {
+  if (request.method !== 'POST') return json({ ok: false, erreur: 'méthode' }, 405);
+  // Uniquement depuis le site lui-même
+  const origin = request.headers.get('origin');
+  if (!origin || new URL(origin).host !== url.host) return json({ ok: false, erreur: 'origine' }, 403);
+  if (!env.DB) return json({ ok: false, erreur: 'base non configurée' }, 503);
+  const brut = await request.text();
+  if (brut.length > 4000) return json({ ok: false, erreur: 'trop long' }, 413);
+  let d;
+  try { d = JSON.parse(brut); } catch { return json({ ok: false, erreur: 'format' }, 400); }
+  if (d.site) return json({ ok: true }); // champ piège anti-robots : on ne garde rien
+  const v = {};
+  for (const [k, max] of Object.entries(LIMITES)) v[k] = String(d[k] ?? '').trim().slice(0, max);
+  const montant = Number(d.montant);
+  if (!v.nom || !v.adresse || !v.cp || !v.ville || !v.produit || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return json({ ok: false, erreur: 'champs' }, 400);
+  if (!PAYS.includes(v.pays)) return json({ ok: false, erreur: 'pays' }, 400);
+  if (!Number.isFinite(montant) || montant <= 0 || montant > 10000) return json({ ok: false, erreur: 'montant' }, 400);
+  const r = await env.DB.prepare(
+    'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  ).bind(new Date().toISOString(), v.produit, v.options, montant, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, v.pays, v.langue, v.page).run();
+  return json({ ok: true, numero: r.meta && r.meta.last_row_id });
+}
+
+// Comparaison à temps constant du mot de passe
+function egal(a, b) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] || 0) ^ (y[i] || 0);
+  return diff === 0;
+}
+
+const PRIVE = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' };
+
+async function admin(request, env, url) {
+  if (!env.ADMIN_PASSWORD || !env.DB) return new Response('Introuvable', { status: 404, headers: PRIVE });
+  const auth = request.headers.get('authorization') || '';
+  let mdp = '';
+  try { mdp = atob(auth.replace(/^Basic\s+/i, '')).split(':').slice(1).join(':'); } catch {}
+  if (!auth.startsWith('Basic ') || !egal(mdp, env.ADMIN_PASSWORD)) {
+    return new Response('Accès réservé', { status: 401, headers: { ...PRIVE, 'www-authenticate': 'Basic realm="Commandes", charset="UTF-8"' } });
+  }
+  // Marquer une commande comme payée (après vérification dans PayPal) : formulaire de cette page, même site uniquement
+  if (request.method === 'POST') {
+    const origin = request.headers.get('origin');
+    if (!origin || new URL(origin).host !== url.host) return new Response('Origine refusée', { status: 403, headers: PRIVE });
+    const f = await request.formData();
+    const id = Number(f.get('id'));
+    if (Number.isInteger(id) && id > 0) {
+      await env.DB.prepare('UPDATE commandes SET payee = 1, payee_le = ? WHERE id = ? AND payee = 0').bind(new Date().toISOString(), id).run();
+    }
+    return new Response(null, { status: 303, headers: { ...PRIVE, location: '/admin/commandes' } });
+  }
+  const { results } = await env.DB.prepare('SELECT * FROM commandes ORDER BY id DESC LIMIT 1000').all();
+  const cols = ['id', 'cree_le', 'payee', 'produit', 'options', 'montant', 'nom', 'email', 'tel', 'adresse', 'cp', 'ville', 'pays', 'langue'];
+  if (url.pathname.endsWith('.csv')) {
+    const cell = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
+    const csv = '﻿' + [cols.join(';'), ...results.map((r) => cols.map((c) => cell(r[c])).join(';'))].join('\r\n');
+    return new Response(csv, { headers: { ...PRIVE, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="commandes.csv"' } });
+  }
+  const e = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Commandes</title>
+<style>body{font:14px system-ui,sans-serif;margin:20px;color:#2b1d14}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eee;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f6efe2}a{color:#1f4e79}</style></head><body>
+<h1>Commandes (${results.length})</h1><p>Coordonnées saisies avant le paiement : vérifiez dans PayPal que le paiement a bien été reçu avant d'expédier, puis cliquez sur « Payée ». <strong>Une commande non marquée « Payée » est effacée automatiquement 30 jours après</strong> (commandes payées : 3 ans). <a href="/admin/commandes.csv">Télécharger en CSV</a></p>
+<table><tr>${cols.map((c) => `<th>${e(c)}</th>`).join('')}</tr>${results.map((r) => `<tr>${cols.map((c) => `<td>${c === 'payee' ? (r.payee ? 'oui' : `<form method="post"><input type="hidden" name="id" value="${e(r.id)}"><button>Payée</button></form>`) : e(r[c])}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+  return new Response(html, { headers: { ...PRIVE, 'content-type': 'text/html; charset=utf-8' } });
+}

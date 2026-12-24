@@ -3,7 +3,10 @@ README.md
 .gitignore
 .assetsignore
 .git
+.wrangler
 node_modules
 _originals
 data
+worker
+migrations
 stripe-produits.md
