@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 18;
+const CSSV = 19;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -114,7 +114,10 @@ const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slic
 const MARK = globalThis.MARKSVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
 const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – ${t('accueil')}"><span class="lbag"><img src="/img/logo-lesoukoriental.png" alt="" width="500" height="500"></span><span class="lname"><b>LeSoukOriental</b><small>online store</small></span></a>`;
 const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
-const header = (file) => `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a>${langMenu(file)}</nav></div></header>`;
+// Règle de livraison (Omar, 24/12) : offerte dès 99 € d'achat, 9,90 € en dessous
+const FREE_FROM = 99;
+const ANNONCE = () => `<div class="annonce">${t("Livraison {b}offerte dès 99 €{/b} d'achat · Artisanat marocain").replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
+const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a>${langMenu(file)}</nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat marocain fait main : théières, tajines, céramiques, tapis et textiles.')}</p></div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>
@@ -171,10 +174,9 @@ const heroFind = (page, img) => { const p = products.find((x) => x.slug === page
 const heroBig = heroFind('service-a-the-marocain-dore', 'service-a-the-marocain-dore-1');
 const heroSmall = [heroFind('tajine-de-cuisson-traditionnel', 'tajine-de-cuisson-traditionnel-1'), heroFind('tapis-beni-ourain', 'tapis-beni-ourain-carreaux-orange-3')].filter(Boolean);
 // Bandeau de réassurance : icône au trait (étoile, colis, cadenas, bulle), titre, ligne
-// « Livraison offerte / En France et au Maroc » : à passer à « Dès 99 € d'achat » quand la règle des 99 € sera en ligne
 const VALUES = [
   ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Fait main au Maroc', 'Des pièces artisanales'],
-  ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison offerte', 'En France et au Maroc'],
+  ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison offerte', "Dès 99 € d'achat"],
   ['<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>', 'Paiement sécurisé', 'PayPal ou carte bancaire'],
   ['<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>', 'Une question ?', 'Réponse personnelle'],
 ];
@@ -251,10 +253,10 @@ for (const p of products) {
     <div class="pdetail">
       <p class="pcat">${t(p.cat.label)}</p>
       <h1>${esc(disp)}</h1>
-      <p class="price"><span id="pprice">${money(m0.price)}</span> <small>${t('livraison incluse')}</small></p>
+      <p class="price"><span id="pprice">${money(m0.price)}</span> <small>${minPrice(m0) >= FREE_FROM ? t('livraison offerte') : t('+ 9,90 € de livraison (offerte dès 99 €)')}</small></p>
       <p class="plead" id="plead"${d0.lead ? '' : ' hidden'}>${d0.lead}</p>
       <div class="pdesc" id="pdesc"${d0.rest ? '' : ' hidden'}>${d0.rest}</div>
-      <p class="pnote">${t('Livraison incluse · Paiement sécurisé')}</p>
+      <p class="pnote">${t('Livraison offerte dès 99 € · Paiement sécurisé')}</p>
       ${p.models.length > 1 ? `<label class="vlabel">${t('Modèle')}<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select></label>` : ''}
       <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel" data-name="${esc(t(v.name))}">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</div>
       ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
@@ -268,7 +270,7 @@ for (const p of products) {
         <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? t('Acheter') : t('Payer avec PayPal')}</a>
         <p class="fine" id="buyfine">${single || Object.keys(map).length ? t('Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.') : t('Paiement par PayPal ou carte bancaire. Votre adresse nous est transmise avant le paiement.')}</p>
       </div>${p.qty <= 3 ? `<p class="stock">${tn('Plus que {n} en stock.', p.qty)}</p>` : ''}` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
-      <ul class="trust"><li>${t('Fait main au Maroc')}</li><li>${t('Livraison offerte au Maroc et en France')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
+      <ul class="trust"><li>${t('Fait main au Maroc')}</li><li>${t('Livraison offerte dès 99 € au Maroc et en France')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
       <section class="pspecs" id="pspecs"${d0.specs ? '' : ' hidden'}><h2>${t('Caractéristiques')}</h2><dl id="pspecsl">${d0.specs}</dl></section>
       <script type="application/json" id="mdata">${JSON.stringify(mdata).replace(/</g, '\\u003c')}</script>
     </div>
@@ -294,10 +296,10 @@ legal('contact.html', 'Contact', t('Contactez {name} pour une question sur un pr
 
 const bold = (x) => x.replace(/\{b\}/g, '<strong>').replace(/\{\/b\}/g, '</strong>');
 const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
-legal('livraison-retours.html', 'Livraison et retours', t('Livraison offerte au Maroc et en France, délais et conditions de retour de {name}.').replace('{name}', NAME), `
+legal('livraison-retours.html', 'Livraison et retours', t('Livraison offerte dès 99 € au Maroc et en France, délais et conditions de retour de {name}.').replace('{name}', NAME), `
 <h2>${t('Livraison')}</h2>
 <p><strong>${t('Pays livrés :')}</strong> ${t('Maroc et France.')}</p>
-<p><strong>${t('Frais de livraison :')}</strong> ${t('offerts. Ils sont inclus dans le prix affiché.')}</p>
+<p><strong>${t('Frais de livraison :')}</strong> ${t("offerts dès 99 € d'achat. En dessous, 9,90 € par commande, ajoutés au prix affiché au moment du paiement.")}</p>
 <p><strong>${t('Délai :')}</strong> ${t('2 à 3 semaines à compter de la commande.')}</p>
 <p>${t("Un numéro de suivi vous est envoyé par e-mail dès l'expédition, lorsque le transporteur en propose un.")}</p>
 <h2>${t('Droit de rétractation')}</h2>
@@ -319,7 +321,7 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <h2>3. Produits</h2>
 <p>Nos produits sont des pièces artisanales faites à la main au Maroc. De légères variations de forme, de couleur ou de motif par rapport aux photos sont normales et ne constituent pas un défaut. Les stocks étant limités, un produit peut devenir indisponible ; nous vous en informons alors rapidement et vous remboursons intégralement si vous avez déjà payé.</p>
 <h2>4. Prix</h2>
-<p>Les prix sont indiqués en euros et <strong>livraison incluse</strong> au Maroc et en France : aucun frais de port ne s'ajoute au prix affiché. Nous pouvons modifier nos prix à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
+<p>Les prix sont indiqués en euros. La livraison au Maroc et en France est <strong>offerte pour toute commande d'au moins 99 €</strong>. En dessous de ce montant, des frais de livraison de <strong>9,90 €</strong> par commande s'ajoutent au prix affiché ; ils sont indiqués avant le paiement. Nous pouvons modifier nos prix à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
 <h2>5. Commande et paiement</h2>
 <p>Pour commander, choisissez le produit (et la variante éventuelle), puis réglez en ligne par carte bancaire via un prestataire de paiement sécurisé. La commande est confirmée à réception du paiement ; un e-mail de confirmation vous est envoyé. Nous n'avons jamais accès aux données de votre carte bancaire. Nous nous réservons le droit d'annuler toute commande en cas de paiement incomplet ou frauduleux.</p>
 <h2>6. Livraison</h2>

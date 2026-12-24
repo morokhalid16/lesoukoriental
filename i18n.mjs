@@ -25,6 +25,15 @@ add('En France et au Maroc', 'To France and Morocco', 'A Francia y Marruecos', '
 add('PayPal ou carte bancaire', 'PayPal or bank card', 'PayPal o tarjeta bancaria', 'باي بال أو بطاقة بنكية');
 add('Réponse personnelle', 'A personal reply', 'Respuesta personal', 'رد شخصي');
 add('Voir les tapis', 'See the rugs', 'Ver las alfombras', 'شاهدوا الزرابي');
+// Livraison offerte dès 99 €, 9,90 € en dessous (règle d'Omar)
+add("Livraison {b}offerte dès 99 €{/b} d'achat · Artisanat marocain", 'Delivery {b}free from €99{/b} · Moroccan craftsmanship', 'Envío {b}gratuito desde 99 €{/b} · Artesanía marroquí', 'التوصيل {b}مجاني ابتداءً من 99 €{/b} · صناعة تقليدية مغربية');
+add('livraison offerte', 'free delivery', 'envío gratuito', 'توصيل مجاني');
+add('+ 9,90 € de livraison (offerte dès 99 €)', '+ €9.90 delivery (free from €99)', '+ 9,90 € de envío (gratuito desde 99 €)', '+ 9,90 € للتوصيل (مجاني ابتداءً من 99 €)');
+add('Livraison offerte dès 99 € · Paiement sécurisé', 'Free delivery from €99 · Secure payment', 'Envío gratuito desde 99 € · Pago seguro', 'توصيل مجاني ابتداءً من 99 € · دفع آمن');
+add('Livraison offerte dès 99 € au Maroc et en France', 'Free delivery from €99 to Morocco and France', 'Envío gratuito desde 99 € a Marruecos y Francia', 'توصيل مجاني ابتداءً من 99 € إلى المغرب وفرنسا');
+add("Dès 99 € d'achat", 'On orders from €99', 'En pedidos desde 99 €', 'للطلبات ابتداءً من 99 €');
+add('Livraison offerte dès 99 € au Maroc et en France, délais et conditions de retour de {name}.', 'Free delivery from €99 to Morocco and France, delivery times and return conditions at {name}.', 'Envío gratuito desde 99 € a Marruecos y Francia, plazos y condiciones de devolución de {name}.', 'توصيل مجاني ابتداءً من 99 € إلى المغرب وفرنسا، آجال التوصيل وشروط الإرجاع لدى {name}.');
+add("offerts dès 99 € d'achat. En dessous, 9,90 € par commande, ajoutés au prix affiché au moment du paiement.", 'free on orders from €99. Below that, €9.90 per order, added to the displayed price at checkout.', 'gratuitos en pedidos desde 99 €. Por debajo, 9,90 € por pedido, que se suman al precio mostrado en el momento del pago.', 'مجانية للطلبات ابتداءً من 99 €. وما دون ذلك، 9,90 € لكل طلب تضاف إلى السعر المعروض عند الدفع.');
 add('Livraison incluse · Paiement sécurisé','Delivery included · Secure payment', 'Envío incluido · Pago seguro', 'التوصيل مشمول · دفع آمن');
 add('Langue', 'Language', 'Idioma', 'اللغة');
 add('Thé & théières', 'Tea & teapots', 'Té y teteras', 'الشاي وأباريقه');
