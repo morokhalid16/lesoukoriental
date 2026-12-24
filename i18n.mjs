@@ -39,6 +39,7 @@ add('sur votre table.', 'on your table.', 'en tu mesa.', 'على مائدتكم.
 add('Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.', 'Teapots, tagines, ceramics, Berber rugs and textiles: handcrafted pieces chosen one by one to bring the warmth of the souk to your home.', 'Teteras, tajines, cerámica, alfombras bereberes y textiles: piezas artesanales elegidas una a una para llevar la calidez del zoco a tu casa.', 'أباريق شاي وطواجن وخزف وزرابي أمازيغية ومنسوجات: قطع يدوية مختارة بعناية لتجلب دفء السوق إلى بيتكم.');
 add('Découvrir la boutique', 'Browse the shop', 'Ver la tienda', 'اكتشفوا المتجر');
 add('Fait main au Maroc', 'Handmade in Morocco', 'Hecho a mano en Marruecos', 'صنع يدوي في المغرب');
+add('Artisanat du Maroc', 'Moroccan craftsmanship', 'Artesanía de Marruecos', 'صناعة تقليدية مغربية');
 add('Des pièces artisanales, jamais deux tout à fait identiques.', 'Handcrafted pieces, no two exactly alike.', 'Piezas artesanales, nunca dos exactamente iguales.', 'قطع يدوية، لا تتطابق قطعتان تمامًا.');
 add('Paiement par PayPal', 'Pay with PayPal', 'Pago con PayPal', 'الدفع عبر باي بال');
 add('Par PayPal ou carte bancaire. Nous ne voyons jamais vos données bancaires.', 'By PayPal or bank card. We never see your card details.', 'Con PayPal o tarjeta bancaria. Nunca vemos tus datos bancarios.', 'عبر باي بال أو البطاقة البنكية. لا نطّلع أبدًا على بياناتكم البنكية.');
