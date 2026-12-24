@@ -407,7 +407,7 @@
   "price": 119,
   "qty": 10,
   "materials": [],
-  "images": ["fournisseur SHIPPAY : service-a-the-marocain-dore/1"],
+  "images": ["fournisseur SHIPPAY : service-a-the-marocain-dore/1", "fournisseur SHIPPAY : service-a-the-marocain-dore/3", "fournisseur SHIPPAY : service-a-the-marocain-dore/6", "fournisseur SHIPPAY : service-a-the-marocain-dore/8", "fournisseur SHIPPAY : service-a-the-marocain-dore/4"],
   "variants": []
  },
  {
@@ -417,7 +417,7 @@
   "price": 249,
   "qty": 10,
   "materials": ["Laine"],
-  "images": ["fournisseur SHIPPAY : tapis-beni-ourain-creme/1"],
+  "images": ["fournisseur SHIPPAY : tapis-beni-ourain-creme/1", "fournisseur SHIPPAY : tapis-beni-ourain-creme/3", "fournisseur SHIPPAY : tapis-beni-ourain-creme/5", "fournisseur SHIPPAY : tapis-beni-ourain-creme/4"],
   "variants": [{"name": "Taille", "values": ["120 x 180 cm", "150 x 240 cm"], "prices": [249, 349]}]
  },
  {
@@ -427,7 +427,7 @@
   "price": 249,
   "qty": 10,
   "materials": ["Laine"],
-  "images": ["fournisseur SHIPPAY : tapis-beni-ourain-carreaux-orange/1"],
+  "images": ["fournisseur SHIPPAY : tapis-beni-ourain-carreaux-orange/1", "fournisseur SHIPPAY : tapis-beni-ourain-carreaux-orange/3", "fournisseur SHIPPAY : tapis-beni-ourain-carreaux-orange/6", "fournisseur SHIPPAY : tapis-beni-ourain-carreaux-orange/4", "fournisseur SHIPPAY : tapis-beni-ourain-carreaux-orange/8", "fournisseur SHIPPAY : tapis-beni-ourain-carreaux-orange/9"],
   "variants": [{"name": "Taille", "values": ["120 x 180 cm", "150 x 240 cm"], "prices": [249, 349]}]
  },
  {
