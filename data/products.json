@@ -439,5 +439,15 @@
   "materials": [],
   "images": ["fournisseur SHIPPAY : tajine-de-cuisson-traditionnel/1", "fournisseur SHIPPAY : tajine-de-cuisson-traditionnel/2", "fournisseur SHIPPAY : tajine-de-cuisson-traditionnel/3", "fournisseur SHIPPAY : tajine-de-cuisson-traditionnel/4"],
   "variants": []
+ },
+ {
+  "slug": "tajine-emaille-classique",
+  "title": "Tajine marocain émaillé rose — modèle classique",
+  "desc": "Un tajine en céramique émaillée au dessin classique, pour présenter et servir couscous, tajines et plats mijotés à table. Sa forme traditionnelle, avec son couvercle conique, en fait aussi une belle pièce de décoration.\nLavez-le à la main, jamais au lave-vaisselle.",
+  "price": 55,
+  "qty": 10,
+  "materials": ["Céramique"],
+  "images": ["fournisseur SHIPPAY : tajine-emaille-classique/1", "fournisseur SHIPPAY : tajine-emaille-classique/2", "fournisseur SHIPPAY : tajine-emaille-classique/4", "fournisseur SHIPPAY : tajine-emaille-classique/5", "fournisseur SHIPPAY : tajine-emaille-classique/7"],
+  "variants": []
  }
 ]
