@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 17;
+const CSSV = 18;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -169,7 +169,14 @@ const shopCards = (p) => p.models.length < 2 ? card(p)
 const heroFind = (page, img) => { const p = products.find((x) => x.slug === page); const m = p && p.models.find((y) => y.imgs.includes(img)); return m ? { href: `${p.slug}.html${p.models.length > 1 ? '?modele=' + m.from : ''}`, src: IMG(img), alt: t(m.carte || p.display) } : null; };
 const heroBig = heroFind('service-a-the-marocain-dore', 'service-a-the-marocain-dore-1');
 const heroSmall = [heroFind('tajine-de-cuisson-traditionnel', 'tajine-de-cuisson-traditionnel-1'), heroFind('tapis-beni-ourain', 'tapis-beni-ourain-carreaux-orange-3')].filter(Boolean);
-const ZELLIGE = `<svg class="zellige" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="zl" width="55" height="55" patternUnits="userSpaceOnUse"><path d="M27.5 4 L33 22 L51 27.5 L33 33 L27.5 51 L22 33 L4 27.5 L22 22 Z" fill="none" stroke="#c59a3c" stroke-width="1.6"/><circle cx="27.5" cy="27.5" r="4" fill="#b5532f"/></pattern></defs><rect width="100%" height="100%" fill="url(#zl)"/></svg>`;
+// Bandeau de réassurance : icône au trait (étoile, colis, cadenas, bulle), titre, ligne
+// « Livraison offerte / En France et au Maroc » : à passer à « Dès 99 € d'achat » quand la règle des 99 € sera en ligne
+const VALUES = [
+  ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Fait main au Maroc', 'Des pièces artisanales'],
+  ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison offerte', 'En France et au Maroc'],
+  ['<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>', 'Paiement sécurisé', 'PayPal ou carte bancaire'],
+  ['<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>', 'Une question ?', 'Réponse personnelle'],
+];
 // Tuiles de catégories (photo du premier produit de la catégorie)
 const tiles = ['the', 'tajines', 'tapis'].map((id) => { const c = CATS.find((x) => x.id === id); const p = products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean);
 page({
@@ -183,15 +190,13 @@ page({
       <p class="eyebrow">${t('Artisanat marocain fait main')}</p>
       <h1>${t('Le Maroc,')} <em>${t('sur votre table.')}</em></h1>
       <p class="lead">${t('Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.')}</p>
-      <p><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a></p>
+      <p class="hero-cta"><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a>${tiles.some((x) => x.c.id === 'tapis') ? `<a class="btn2" href="index.html?cat=tapis#boutique">${t('Voir les tapis')}</a>` : ''}</p>
       <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
     </div>
     ${heroBig ? `<div class="hero-pics"><a class="harc" href="${heroBig.href}"><img src="${heroBig.src}" alt="${esc(heroBig.alt)}" width="900" height="1200"></a>${heroSmall.length ? `<div class="hcol">${heroSmall.map((h) => `<a class="hsmall" href="${h.href}"><img src="${h.src}" alt="${esc(h.alt)}" loading="lazy" width="900" height="1200"></a>`).join('')}</div>` : ''}</div>` : ''}
-  </div>${ZELLIGE}</section>
+  </div></section>
   <section class="values"><div class="wrap">
-    <div><b>${t('Fait main au Maroc')}</b><span>${t('Des pièces artisanales, jamais deux tout à fait identiques.')}</span></div>
-    <div><b>${t('Paiement par PayPal')}</b><span>${t('Par PayPal ou carte bancaire. Nous ne voyons jamais vos données bancaires.')}</span></div>
-    <div><b>${t('Une question ?')}</b><span>${t('Écrivez-nous, nous répondons personnellement.')}</span></div>
+    ${VALUES.map(([ic, b, s]) => `<div class="val"><span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span><span class="vtx"><b>${t(b)}</b><span>${t(s)}</span></span></div>`).join('')}
   </div></section>
   ${tiles.length ? `<section class="wrap cats"><h2>${t('Nos catégories')}</h2><div class="tiles">${tiles.map((x) => `<a class="tile" href="index.html?cat=${x.c.id}#boutique"><img src="${x.src}" alt="" loading="lazy" width="420" height="560"><span>${t(x.c.label)}</span></a>`).join('')}</div></section>` : ''}
   <section class="wrap shop" id="boutique">

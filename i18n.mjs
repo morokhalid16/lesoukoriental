@@ -18,7 +18,14 @@ add('Mentions légales', 'Legal notice', 'Aviso legal', 'الإشعار القا
 add('Confidentialité', 'Privacy', 'Privacidad', 'الخصوصية');
 add('Paiement sécurisé', 'Secure payment', 'Pago seguro', 'دفع آمن');
 add('Nos catégories', 'Our categories', 'Nuestras categorías', 'أقسامنا');
-add('Livraison incluse · Paiement sécurisé', 'Delivery included · Secure payment', 'Envío incluido · Pago seguro', 'التوصيل مشمول · دفع آمن');
+// Bandeau de réassurance (4 colonnes) et lien secondaire du haut de l'accueil
+add('Des pièces artisanales', 'Handcrafted pieces', 'Piezas artesanales', 'قطع حرفية');
+add('Livraison offerte', 'Free delivery', 'Envío gratuito', 'توصيل مجاني');
+add('En France et au Maroc', 'To France and Morocco', 'A Francia y Marruecos', 'إلى فرنسا والمغرب');
+add('PayPal ou carte bancaire', 'PayPal or bank card', 'PayPal o tarjeta bancaria', 'باي بال أو بطاقة بنكية');
+add('Réponse personnelle', 'A personal reply', 'Respuesta personal', 'رد شخصي');
+add('Voir les tapis', 'See the rugs', 'Ver las alfombras', 'شاهدوا الزرابي');
+add('Livraison incluse · Paiement sécurisé','Delivery included · Secure payment', 'Envío incluido · Pago seguro', 'التوصيل مشمول · دفع آمن');
 add('Langue', 'Language', 'Idioma', 'اللغة');
 add('Thé & théières', 'Tea & teapots', 'Té y teteras', 'الشاي وأباريقه');
 add('Assiettes', 'Plates', 'Platos', 'صحون');
