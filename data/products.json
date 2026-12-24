@@ -459,5 +459,35 @@
   "materials": [],
   "images": ["photos pro Salma : theiere-marocaine-argentee-majester/site/1", "photos pro Salma : theiere-marocaine-argentee-majester/site/2", "photos pro Salma : theiere-marocaine-argentee-majester/site/3"],
   "variants": []
+ },
+ {
+  "slug": "theiere-marocaine-argentee-charaf",
+  "title": "Théière marocaine argentée — modèle Charaf",
+  "desc": "Une théière argentée et ornée, du modèle Charaf, posée sur quatre petits pieds. Elle sert à préparer et à servir le thé à la menthe, et apporte une touche chaleureuse à une table de fête ou à une étagère.\nLavez-la à la main et séchez-la aussitôt pour garder son éclat.",
+  "price": 69,
+  "qty": 10,
+  "materials": [],
+  "images": ["photos pro Salma : theiere-marocaine-argentee-charaf/site/1", "photos pro Salma : theiere-marocaine-argentee-charaf/site/2", "photos pro Salma : theiere-marocaine-argentee-charaf/site/3"],
+  "variants": []
+ },
+ {
+  "slug": "babouches-femme-cuir-suede-pompon",
+  "title": "Babouches marocaines femme en cuir suédé à pompon",
+  "desc": "Des babouches en cuir suédé, ornées d'un pompon, à enfiler à la maison pour un confort tout en douceur. Leur forme traditionnelle, sans talon, se porte aussi bien avec une tenue d'intérieur qu'avec une robe d'été.\nPour l'entretien, brossez le cuir avec une brosse douce et évitez l'eau.",
+  "price": 59,
+  "qty": 10,
+  "materials": ["Cuir suédé"],
+  "images": ["photos pro Salma : babouches-femme-cuir-suede-pompon/site/1 (noir)", "photos pro Salma : babouches-femme-cuir-suede-pompon/site/2 (bleu)", "photos pro Salma : babouches-femme-cuir-suede-pompon/site/3 (bordeaux)", "photos pro Salma : babouches-femme-cuir-suede-pompon/site/4 (marron)", "photos pro Salma : babouches-femme-cuir-suede-pompon/site/5 (vieux rose)"],
+  "variants": [{"name": "Couleur", "values": ["Noir", "Bleu", "Bordeaux", "Marron", "Vieux rose"]}, {"name": "Pointure", "values": ["36", "37", "38", "39", "40", "41"]}]
+ },
+ {
+  "slug": "babouches-homme-cuir-bleu",
+  "title": "Babouches berbères homme en cuir bleu",
+  "desc": "Des babouches berbères en cuir bleu, à porter comme des mocassins à la maison. Leur couleur franche apporte une touche d'originalité à une tenue simple, et elles font un joli cadeau pour un homme.\nPour l'entretien, brossez le cuir avec une brosse douce et évitez l'eau.",
+  "price": 65,
+  "qty": 10,
+  "materials": ["Cuir"],
+  "images": ["photos pro Salma : babouches-homme-cuir-bleu/site/1", "photos pro Salma : babouches-homme-cuir-bleu/site/2", "photos pro Salma : babouches-homme-cuir-bleu/site/3"],
+  "variants": [{"name": "Pointure", "values": ["40", "41", "42", "43", "44", "45"]}]
  }
 ]

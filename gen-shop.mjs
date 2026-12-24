@@ -29,6 +29,7 @@ const CATS = [
   { id: 'the', label: 'Thé & théières', re: /theiere|plateau|verre|tasse/ },
   { id: 'vaisselle', label: 'Assiettes', re: /assiette/ },
   { id: 'tajines', label: 'Tajines', re: /tajine|tagine/ },
+  { id: 'babouches', label: 'Babouches', re: /babouche/ },
   { id: 'mode', label: 'Foulards & sacs', re: /foulard|sac/ },
   { id: 'tapis', label: 'Tapis', re: /tapis/ },
 ];
