@@ -25,6 +25,36 @@ add('En France et au Maroc', 'To France and Morocco', 'A Francia y Marruecos', '
 add('PayPal ou carte bancaire', 'PayPal or bank card', 'PayPal o tarjeta bancaria', 'باي بال أو بطاقة بنكية');
 add('Réponse personnelle', 'A personal reply', 'Respuesta personal', 'رد شخصي');
 add('Voir les tapis', 'See the rugs', 'Ver las alfombras', 'شاهدوا الزرابي');
+// Accueil : nouveaux textes, « Vos questions » et « Qui sommes-nous » (Salma, 25/12)
+[
+ ["Le thé, le tajine, le tapis.", "Tea, tagine, rugs.", "El té, el tayín, la alfombra.", "الشاي، الطاجين، الزربية."],
+ ["À la marocaine, chez vous.", "The Moroccan way, at home.", "A la marroquí, en su casa.", "على الطريقة المغربية، في بيتك."],
+ ["Services à thé, tajines et tapis berbères : des pièces du Maroc pour recevoir, cuisiner et réchauffer votre intérieur.", "Tea sets, tagines and Berber rugs: pieces from Morocco to entertain, cook and warm up your home.", "Juegos de té, tayines y alfombras bereberes: piezas de Marruecos para recibir, cocinar y dar calidez a su hogar.", "أطقم الشاي والطواجن والزرابي الأمازيغية: قطع من المغرب لاستقبال الضيوف والطبخ وإضفاء الدفء على بيتك."],
+ ["Des pièces choisies une à une", "Pieces chosen one by one", "Piezas elegidas una a una", "قطع مختارة واحدة تلو الأخرى"],
+ ["Colis abîmé ?", "Damaged parcel?", "¿Paquete dañado?", "طرد متضرر؟"],
+ ["Échange ou remboursement", "Exchange or refund", "Cambio o reembolso", "استبدال أو استرجاع المبلغ"],
+ ["Par où commencer ?", "Where to start?", "¿Por dónde empezar?", "من أين تبدأ؟"],
+ ["Toutes nos pièces", "All our pieces", "Todas nuestras piezas", "كل قطعنا"],
+ ["Ce que disent nos clients", "What our customers say", "Lo que dicen nuestros clientes", "ماذا يقول زبائننا"],
+ ["Qui sommes-nous", "About us", "Quiénes somos", "من نحن"],
+ ["Le Souk Oriental est une boutique en ligne d'artisanat marocain, installée entre Marrakech et Antony, près de Paris. Nous choisissons des pièces pour la table et la maison : services à thé, tajines et tapis berbères.", "Le Souk Oriental is an online shop of Moroccan craftsmanship, based between Marrakech and Antony, near Paris. We choose pieces for the table and the home: tea sets, tagines and Berber rugs.", "Le Souk Oriental es una tienda en línea de artesanía marroquí, situada entre Marrakech y Antony, cerca de París. Elegimos piezas para la mesa y el hogar: juegos de té, tayines y alfombras bereberes.", "لو سوق أورينتال متجر إلكتروني للصناعة التقليدية المغربية، بين مراكش وأنطوني قرب باريس. نختار قطعًا للمائدة والبيت: أطقم الشاي والطواجن والزرابي الأمازيغية."],
+ ["Ce sont des pièces artisanales : de légères différences d'une pièce à l'autre font partie de leur charme. Une question sur un produit, une taille ou une livraison ? Écrivez-nous, nous vous répondons personnellement.", "These are artisan pieces: slight differences from one piece to another are part of their charm. A question about a product, a size or a delivery? Write to us and we will answer you personally.", "Son piezas artesanales: las ligeras diferencias entre una pieza y otra forman parte de su encanto. ¿Tiene una pregunta sobre un producto, una talla o un envío? Escríbanos y le responderemos personalmente.", "إنها قطع حرفية: الاختلافات الطفيفة بين قطعة وأخرى جزء من سحرها. هل لديك سؤال عن منتج أو مقاس أو توصيل؟ راسلنا وسنجيبك شخصيًا."],
+ ["Vos questions", "Your questions", "Sus preguntas", "أسئلتكم"],
+ ["Quel est le délai de livraison ?", "How long does delivery take?", "¿Cuál es el plazo de entrega?", "ما هي مدة التوصيل؟"],
+ ["Comptez 2 à 3 semaines à partir de la commande. Vous recevez un numéro de suivi par e-mail dès l'expédition, quand le transporteur en propose un.", "Allow 2 to 3 weeks from your order. You receive a tracking number by email as soon as it ships, when the carrier provides one.", "Cuente de 2 a 3 semanas desde el pedido. Recibirá un número de seguimiento por correo electrónico en cuanto se envíe, cuando el transportista lo ofrezca.", "احسب من أسبوعين إلى ثلاثة أسابيع من تاريخ الطلب. تتلقى رقم تتبع بالبريد الإلكتروني فور الشحن، عندما توفره شركة النقل."],
+ ["Où livrez-vous ?", "Where do you deliver?", "¿A dónde envían?", "إلى أين توصلون؟"],
+ ["En France et au Maroc, avec la livraison offerte.", "To France and Morocco, with free delivery.", "A Francia y Marruecos, con envío gratuito.", "إلى فرنسا والمغرب، مع توصيل مجاني."],
+ ["Comment payer ?", "How can I pay?", "¿Cómo pagar?", "كيف أدفع؟"],
+ ["Par PayPal ou par carte bancaire, sur une page de paiement sécurisée. Nous ne voyons jamais vos données bancaires.", "By PayPal or bank card, on a secure payment page. We never see your bank details.", "Con PayPal o tarjeta bancaria, en una página de pago segura. Nunca vemos sus datos bancarios.", "عبر PayPal أو بالبطاقة البنكية، على صفحة دفع آمنة. لا نطّلع أبدًا على بياناتك البنكية."],
+ ["Et si mon colis arrive abîmé ?", "What if my parcel arrives damaged?", "¿Y si mi paquete llega dañado?", "وماذا لو وصل طردي متضررًا؟"],
+ ["Envoyez-nous une photo dans les 48 h suivant la réception : nous vous proposons un échange ou un remboursement, et les frais de retour sont à notre charge.", "Send us a photo within 48 hours of receipt: we will offer you an exchange or a refund, and the return costs are on us.", "Envíenos una foto en las 48 horas siguientes a la recepción: le ofreceremos un cambio o un reembolso, y los gastos de devolución corren de nuestra cuenta.", "أرسل لنا صورة خلال 48 ساعة من الاستلام: نقترح عليك استبدالًا أو استرجاعًا للمبلغ، ونتحمل نحن مصاريف الإرجاع."],
+ ["Les pièces sont-elles toutes identiques ?", "Are all the pieces identical?", "¿Son todas las piezas idénticas?", "هل كل القطع متطابقة؟"],
+ ["Ce sont des pièces artisanales : de légères différences de forme, de couleur ou de motif sont normales et font leur charme.", "These are artisan pieces: slight differences in shape, colour or pattern are normal and part of their charm.", "Son piezas artesanales: las ligeras diferencias de forma, color o motivo son normales y forman parte de su encanto.", "إنها قطع حرفية: الاختلافات الطفيفة في الشكل أو اللون أو النقش أمر طبيعي وجزء من سحرها."],
+ ["Une autre question ?", "Another question?", "¿Otra pregunta?", "سؤال آخر؟"],
+ ["Sur une pièce, une taille ou une commande : écrivez-nous, nous vous répondons personnellement.", "About a piece, a size or an order: write to us and we will answer you personally.", "Sobre una pieza, una talla o un pedido: escríbanos y le responderemos personalmente.", "عن قطعة أو مقاس أو طلب: راسلنا وسنجيبك شخصيًا."],
+ ["Nous écrire", "Write to us", "Escríbanos", "راسلنا"],
+ ["Réponse par e-mail", "Reply by email", "Respuesta por correo electrónico", "الرد عبر البريد الإلكتروني"],
+].forEach((r) => add(...r));
 add('Livraison incluse · Paiement sécurisé','Delivery included · Secure payment', 'Envío incluido · Pago seguro', 'التوصيل مشمول · دفع آمن');
 add('Langue', 'Language', 'Idioma', 'اللغة');
 add('Thé & théières', 'Tea & teapots', 'Té y teteras', 'الشاي وأباريقه');

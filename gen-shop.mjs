@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 19;
+const CSSV = 20;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -173,10 +173,18 @@ const heroSmall = [heroFind('tajine-de-cuisson-traditionnel', 'tajine-de-cuisson
 // Bandeau de réassurance : icône au trait (étoile, colis, cadenas, bulle), titre, ligne
 // « Livraison offerte / En France et au Maroc » : à passer à « Dès 99 € d'achat » quand la règle des 99 € sera en ligne
 const VALUES = [
-  ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Fait main au Maroc', 'Des pièces artisanales'],
+  ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Artisanat du Maroc', 'Des pièces choisies une à une'],
   ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison offerte', 'En France et au Maroc'],
   ['<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>', 'Paiement sécurisé', 'PayPal ou carte bancaire'],
-  ['<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>', 'Une question ?', 'Réponse personnelle'],
+  ['<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5v4h-4"/>', 'Colis abîmé ?', 'Échange ou remboursement'],
+];
+// « Vos questions » : réponses tirées des conditions déjà publiées (livraison-retours, CGV)
+const FAQ = [
+  ['Quel est le délai de livraison ?', "Comptez 2 à 3 semaines à partir de la commande. Vous recevez un numéro de suivi par e-mail dès l'expédition, quand le transporteur en propose un."],
+  ['Où livrez-vous ?', 'En France et au Maroc, avec la livraison offerte.'],
+  ['Comment payer ?', 'Par PayPal ou par carte bancaire, sur une page de paiement sécurisée. Nous ne voyons jamais vos données bancaires.'],
+  ['Et si mon colis arrive abîmé ?', 'Envoyez-nous une photo dans les 48 h suivant la réception : nous vous proposons un échange ou un remboursement, et les frais de retour sont à notre charge.'],
+  ['Les pièces sont-elles toutes identiques ?', 'Ce sont des pièces artisanales : de légères différences de forme, de couleur ou de motif sont normales et font leur charme.'],
 ];
 // Tuiles de catégories (photo du premier produit de la catégorie)
 const tiles = ['the', 'tajines', 'tapis'].map((id) => { const c = CATS.find((x) => x.id === id); const p = products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean);
@@ -184,13 +192,14 @@ page({
   file: 'index.html',
   title: `${NAME} – ${t('Artisanat du Maroc : services à thé, tajines, tapis')}`,
   desc: t("Boutique d'artisanat du Maroc : services à thé, théières, tajines, tapis berbères et babouches. Paiement sécurisé."),
-  ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L }],
+  ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })) }],
   body: `<main>
   <section class="hero"><div class="wrap hero-grid${heroBig ? '' : ' solo'}">
     <div class="hero-text">
-      <p class="eyebrow">${t('Artisanat marocain fait main')}</p>
-      <h1>${t('Le Maroc,')} <em>${t('sur votre table.')}</em></h1>
-      <p class="lead">${t('Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.')}</p>
+      <p class="eyebrow">${t('Artisanat du Maroc')}</p>
+      <h1>${t('Le thé, le tajine, le tapis.')}<br><em>${t('À la marocaine, chez vous.')}</em></h1>
+      <p class="lead">${t('Services à thé, tajines et tapis berbères : des pièces du Maroc pour recevoir, cuisiner et réchauffer votre intérieur.')}</p>
       <p class="hero-cta"><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a>${tiles.some((x) => x.c.id === 'tapis') ? `<a class="btn2" href="index.html?cat=tapis#boutique">${t('Voir les tapis')}</a>` : ''}</p>
       <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
     </div>
@@ -199,17 +208,30 @@ page({
   <section class="values"><div class="wrap">
     ${VALUES.map(([ic, b, s]) => `<div class="val"><span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span><span class="vtx"><b>${t(b)}</b><span>${t(s)}</span></span></div>`).join('')}
   </div></section>
-  ${tiles.length ? `<section class="wrap cats"><h2>${t('Nos catégories')}</h2><div class="tiles">${tiles.map((x) => `<a class="tile" href="index.html?cat=${x.c.id}#boutique"><img src="${x.src}" alt="" loading="lazy" width="420" height="560"><span>${t(x.c.label)}</span></a>`).join('')}</div></section>` : ''}
+  ${tiles.length ? `<section class="wrap cats"><h2>${t('Par où commencer ?')}</h2><div class="tiles">${tiles.map((x) => `<a class="tile" href="index.html?cat=${x.c.id}#boutique"><img src="${x.src}" alt="" loading="lazy" width="420" height="560"><span>${t(x.c.label)}</span></a>`).join('')}</div></section>` : ''}
   <section class="wrap shop" id="boutique">
-    <h2>${t('La boutique')}</h2>
+    <h2>${t('Toutes nos pièces')}</h2>
     ${products.length ? `<div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
     <div class="grid">${products.map(shopCards).join('')}</div>` : `<p class="empty">${t("Aucun produit n'est disponible pour le moment.")} <a href="contact.html">${t('Une question ? Écrivez-nous.')}</a></p>`}
   </section>
-  ${reviews.length ? `<section class="wrap reviews"><h2>${t('Avis de nos clients')}</h2><p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
+  ${reviews.length ? `<section class="wrap reviews"><h2>${t('Ce que disent nos clients')}</h2><p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
+  <section class="wrap faq" id="questions">
+    <div class="faq-list">
+      <h2>${t('Vos questions')}</h2>
+      ${FAQ.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}
+    </div>
+    <aside class="faq-card">
+      <span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+      <h3>${t('Une autre question ?')}</h3>
+      <p>${t('Sur une pièce, une taille ou une commande : écrivez-nous, nous vous répondons personnellement.')}</p>
+      <a class="btn" href="contact.html">${t('Nous écrire')}</a>
+      <small>${t('Réponse par e-mail')}</small>
+    </aside>
+  </section>
   <section class="wrap story">
-    <h2>${t('Notre histoire')}</h2>
-    <p>${NAME} ${t("fait découvrir l'artisanat marocain fait main. Nos pièces viennent de plusieurs régions du Maroc : la poterie et les verres en argile de Safi, les tapis de laine tissés à Khémisset, les foulards d'Oujda, ainsi que des théières, des plateaux et des verres à thé traditionnels.")}</p>
-    <p>${t("Chaque objet est fabriqué à la main, ce qui le rend unique : de légères différences de forme, de couleur ou de motif sont la marque d'un travail artisanal. Une question sur une pièce ou sur sa taille ? Écrivez-nous, nous vous répondons personnellement.")}</p>
+    <h2>${t('Qui sommes-nous')}</h2>
+    <p>${t("Le Souk Oriental est une boutique en ligne d'artisanat marocain, installée entre Marrakech et Antony, près de Paris. Nous choisissons des pièces pour la table et la maison : services à thé, tajines et tapis berbères.")}</p>
+    <p>${t("Ce sont des pièces artisanales : de légères différences d'une pièce à l'autre font partie de leur charme. Une question sur un produit, une taille ou une livraison ? Écrivez-nous, nous vous répondons personnellement.")}</p>
   </section>
 </main>`,
 });
