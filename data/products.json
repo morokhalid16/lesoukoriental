@@ -449,5 +449,15 @@
   "materials": ["Céramique"],
   "images": ["photos pro Salma : tajine-emaille-classique/site/1", "photos pro Salma : tajine-emaille-classique/site/2", "photos pro Salma : tajine-emaille-classique/site/3", "photos pro Salma : tajine-emaille-classique/site/4", "photos pro Salma : tajine-emaille-classique/site/5"],
   "variants": []
+ },
+ {
+  "slug": "theiere-marocaine-argentee-majester",
+  "title": "Théière marocaine argentée — modèle Majester",
+  "desc": "Une théière argentée au dessin classique, pour préparer et servir le thé à la menthe à la marocaine. Posée sur un plateau, elle reste un bel objet de décoration entre deux services.\nLavez-la à la main et séchez-la aussitôt pour garder son éclat.",
+  "price": 69,
+  "qty": 10,
+  "materials": [],
+  "images": ["photos pro Salma : theiere-marocaine-argentee-majester/site/1", "photos pro Salma : theiere-marocaine-argentee-majester/site/2", "photos pro Salma : theiere-marocaine-argentee-majester/site/3"],
+  "variants": []
  }
 ]

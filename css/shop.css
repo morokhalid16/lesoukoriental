@@ -82,6 +82,9 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
 .pimg{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;background:#f1e8da}
 .pimg img{width:100%;height:100%;object-fit:cover;transform:scale(1.22);transition:transform .4s}
 .pcard:hover .pimg img{transform:scale(1.26)}
+/* Photos sans marge crème (théières) : pas de zoom, pour garder le bec et l'anse entiers */
+.pimg img[src*="/theiere-"],.tile img[src*="/theiere-"],.harc img[src*="/theiere-"],.hsmall img[src*="/theiere-"]{transform:none}
+.pcard:hover .pimg img[src*="/theiere-"],.tile:hover img[src*="/theiere-"]{transform:scale(1.04)}
 .tag{position:absolute;left:10px;top:10px;background:var(--brand-d);color:#fff;border-radius:999px;font-style:normal;font-size:.74rem;font-weight:600;padding:3px 10px}
 .pinfo{display:block;padding:14px 16px 16px}
 .pinfo b{display:block;font-family:"Fraunces",serif;font-weight:600;font-size:1.08rem;line-height:1.25;margin:2px 0 6px}
