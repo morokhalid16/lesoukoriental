@@ -17,6 +17,8 @@ add('Conditions de vente', 'Terms of sale', 'Condiciones de venta', 'شروط ا
 add('Mentions légales', 'Legal notice', 'Aviso legal', 'الإشعار القانوني');
 add('Confidentialité', 'Privacy', 'Privacidad', 'الخصوصية');
 add('Paiement sécurisé', 'Secure payment', 'Pago seguro', 'دفع آمن');
+add('Nos catégories', 'Our categories', 'Nuestras categorías', 'أقسامنا');
+add('Livraison incluse · Paiement sécurisé', 'Delivery included · Secure payment', 'Envío incluido · Pago seguro', 'التوصيل مشمول · دفع آمن');
 add('Langue', 'Language', 'Idioma', 'اللغة');
 add('Thé & théières', 'Tea & teapots', 'Té y teteras', 'الشاي وأباريقه');
 add('Assiettes', 'Plates', 'Platos', 'صحون');

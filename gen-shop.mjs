@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 15;
+const CSSV = 16;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -155,37 +155,45 @@ ${script || ''}
 };
 
 const card = (p) => `<a class="pcard" href="${p.slug}.html" data-cat="${p.cat.id}">
-  <span class="pimg"><img src="${IMG(p.models[0].imgs[0], 1)}" alt="${esc(t(p.display))}" loading="lazy" width="560" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', p.qty)}</em>` : ''}</span>
+  <span class="pimg"><img src="${IMG(p.models[0].imgs[0], 1)}" alt="${esc(t(p.display))}" loading="lazy" width="420" height="560">${p.qty > 0 && p.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', p.qty)}</em>` : ''}</span>
   <span class="pinfo"><span class="pcat">${t(p.cat.label)}</span><b>${esc(t(p.display))}</b><span class="pprice">${p.priceVaries ? t('À partir de') + ' ' : ''}${money(p.price)}</span></span></a>`;
 // Boutique de l'accueil : « Tout » = une carte par page (+ « n modèles ») ; catégorie = une carte par modèle
 const modelCard = (p, m) => `<a class="pcard hide" href="${p.slug}.html?modele=${m.from}" data-cat="${p.cat.id}" data-view="modele">
-  <span class="pimg"><img src="${IMG(m.imgs[0], 1)}" alt="${esc(t(m.carte || m.name))}" loading="lazy" width="560" height="560">${m.qty > 0 && m.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', m.qty)}</em>` : ''}</span>
+  <span class="pimg"><img src="${IMG(m.imgs[0], 1)}" alt="${esc(t(m.carte || m.name))}" loading="lazy" width="420" height="560">${m.qty > 0 && m.qty <= 3 ? `<em class="tag">${tn('Plus que {n}', m.qty)}</em>` : ''}</span>
   <span class="pinfo"><span class="pcat">${t(p.cat.label)}</span><b>${esc(t(m.carte || m.name))}</b><span class="pprice">${hasVarPrices(m) ? t('À partir de') + ' ' : ''}${money(minPrice(m))}</span></span></a>`;
 const shopCards = (p) => p.models.length < 2 ? card(p)
   : card(p).replace('class="pcard"', 'class="pcard" data-view="groupe"').replace(/<\/span><\/span><\/a>$/, `</span><span class="pmods">${tn('{n} modèles', p.models.length)}</span></span></a>`) + p.models.map((m) => modelCard(p, m)).join('');
 
 // ---- Accueil
-const heroImgs = ['verre-a-the-oriental','assiette-marocaine-en-argile', 'theiere-orientale-en-metal-emaille'].map((s) => products.find((p) => p.slug === s)).filter(Boolean);
+// Hero : grande photo en arc (service à thé) + deux petites (tajine, tapis à carreaux) — maquette rapports/design/2026-12-24-nouveau-design
+const heroFind = (page, img) => { const p = products.find((x) => x.slug === page); const m = p && p.models.find((y) => y.imgs.includes(img)); return m ? { href: `${p.slug}.html${p.models.length > 1 ? '?modele=' + m.from : ''}`, src: IMG(img), alt: t(m.carte || p.display) } : null; };
+const heroBig = heroFind('service-a-the-marocain-dore', 'service-a-the-marocain-dore-1');
+const heroSmall = [heroFind('tajine-de-cuisson-traditionnel', 'tajine-de-cuisson-traditionnel-1'), heroFind('tapis-beni-ourain', 'tapis-beni-ourain-carreaux-orange-3')].filter(Boolean);
+const ZELLIGE = `<svg class="zellige" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="zl" width="55" height="55" patternUnits="userSpaceOnUse"><path d="M27.5 4 L33 22 L51 27.5 L33 33 L27.5 51 L22 33 L4 27.5 L22 22 Z" fill="none" stroke="#c59a3c" stroke-width="1.6"/><circle cx="27.5" cy="27.5" r="4" fill="#b5532f"/></pattern></defs><rect width="100%" height="100%" fill="url(#zl)"/></svg>`;
+// Tuiles de catégories (photo du premier produit de la catégorie)
+const tiles = ['the', 'tajines', 'tapis'].map((id) => { const c = CATS.find((x) => x.id === id); const p = products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean);
 page({
   file: 'index.html',
   title: `${NAME} – ${t('Artisanat marocain fait main : théières, tajines, céramiques, tapis')}`,
   desc: t("Boutique d'artisanat marocain fait main : théières, verres à thé, tajines, assiettes en céramique, tapis berbères, foulards et sacs. Paiement sécurisé."),
   ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L }],
   body: `<main>
-  <section class="hero"><div class="wrap hero-grid${heroImgs.length ? '' : ' solo'}">
+  <section class="hero"><div class="wrap hero-grid${heroBig ? '' : ' solo'}">
     <div class="hero-text">
       <p class="eyebrow">${t('Artisanat marocain fait main')}</p>
       <h1>${t('Le Maroc,')} <em>${t('sur votre table.')}</em></h1>
       <p class="lead">${t('Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.')}</p>
       <p><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a></p>
+      <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
     </div>
-    <div class="hero-pics"${heroImgs.length ? '' : ' hidden'}>${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="${IMG(p.models[0].imgs[0], 1)}" alt="${esc(t(p.display))}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
-  </div></section>
+    ${heroBig ? `<div class="hero-pics"><a class="harc" href="${heroBig.href}"><img src="${heroBig.src}" alt="${esc(heroBig.alt)}" width="900" height="1200"></a>${heroSmall.length ? `<div class="hcol">${heroSmall.map((h) => `<a class="hsmall" href="${h.href}"><img src="${h.src}" alt="${esc(h.alt)}" loading="lazy" width="900" height="1200"></a>`).join('')}</div>` : ''}</div>` : ''}
+  </div>${ZELLIGE}</section>
   <section class="values"><div class="wrap">
     <div><b>${t('Fait main au Maroc')}</b><span>${t('Des pièces artisanales, jamais deux tout à fait identiques.')}</span></div>
     <div><b>${t('Paiement par PayPal')}</b><span>${t('Par PayPal ou carte bancaire. Nous ne voyons jamais vos données bancaires.')}</span></div>
     <div><b>${t('Une question ?')}</b><span>${t('Écrivez-nous, nous répondons personnellement.')}</span></div>
   </div></section>
+  ${tiles.length ? `<section class="wrap cats"><h2>${t('Nos catégories')}</h2><div class="tiles">${tiles.map((x) => `<a class="tile" href="index.html?cat=${x.c.id}#boutique"><img src="${x.src}" alt="" loading="lazy" width="420" height="560"><span>${t(x.c.label)}</span></a>`).join('')}</div></section>` : ''}
   <section class="wrap shop" id="boutique">
     <h2>${t('La boutique')}</h2>
     ${products.length ? `<div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
@@ -231,7 +239,7 @@ for (const p of products) {
   <nav class="crumbs" aria-label="${t("Fil d'Ariane")}"><a href="index.html">${t('Boutique')}</a> › <a href="index.html?cat=${p.cat.id}#boutique">${t(p.cat.label)}</a> › <span>${esc(disp)}</span></nav>
   <div class="pgrid">
     <div class="gallery">
-      <div class="gmain"><img id="gmain" src="${IMG(imgs[0])}" alt="${esc(disp)}" width="1200" height="1200"></div>
+      <div class="gmain"><img id="gmain" src="${IMG(imgs[0])}" alt="${esc(disp)}" width="900" height="1200"></div>
       ${imgs.length > 1 ? `<div class="gthumbs">${imgs.map((n, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${IMG(n)}" aria-label="${t('Photo')} ${i + 1}"><img src="${IMG(n, 1)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
     <div class="pdetail">
@@ -239,6 +247,8 @@ for (const p of products) {
       <h1>${esc(disp)}</h1>
       <p class="price"><span id="pprice">${money(m0.price)}</span> <small>${t('livraison incluse')}</small></p>
       <p class="plead" id="plead"${d0.lead ? '' : ' hidden'}>${d0.lead}</p>
+      <div class="pdesc" id="pdesc"${d0.rest ? '' : ' hidden'}>${d0.rest}</div>
+      <p class="pnote">${t('Livraison incluse · Paiement sécurisé')}</p>
       ${p.models.length > 1 ? `<label class="vlabel">${t('Modèle')}<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select></label>` : ''}
       <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel" data-name="${esc(t(v.name))}">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</div>
       ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
@@ -254,7 +264,6 @@ for (const p of products) {
       </div>${p.qty <= 3 ? `<p class="stock">${tn('Plus que {n} en stock.', p.qty)}</p>` : ''}` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
       <ul class="trust"><li>${t('Fait main au Maroc')}</li><li>${t('Livraison offerte au Maroc et en France')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
       <section class="pspecs" id="pspecs"${d0.specs ? '' : ' hidden'}><h2>${t('Caractéristiques')}</h2><dl id="pspecsl">${d0.specs}</dl></section>
-      <div class="pdesc" id="pdesc"${d0.rest ? '' : ' hidden'}>${d0.rest}</div>
       <script type="application/json" id="mdata">${JSON.stringify(mdata).replace(/</g, '\\u003c')}</script>
     </div>
   </div>
