@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 19;
+const CSSV = 21;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -119,7 +119,7 @@ const FREE_FROM = 99;
 const ANNONCE = () => `<div class="annonce">${t("Livraison {b}offerte dès 99 €{/b} d'achat · Artisanat marocain").replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
 const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a>${langMenu(file)}</nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
-  <div class="foot-brand">${logo()}<p>${t('Artisanat marocain fait main : théières, tajines, céramiques, tapis et textiles.')}</p></div>
+  <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p></div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>
   <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
   <p class="copy">© ${new Date().getFullYear()} ${NAME} · ${t('Paiement sécurisé')} (PayPal)</p>
@@ -150,7 +150,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 ${header(file)}
 ${body}
 ${footer}
-<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), lang: L })}</script>
+<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), lang: L })}</script>
 <script src="/js/shop.js?v=${CSSV}" defer></script>
 ${script || ''}
 </body>
@@ -175,24 +175,33 @@ const heroBig = heroFind('service-a-the-marocain-dore', 'service-a-the-marocain-
 const heroSmall = [heroFind('tajine-de-cuisson-traditionnel', 'tajine-de-cuisson-traditionnel-1'), heroFind('tapis-beni-ourain', 'tapis-beni-ourain-carreaux-orange-3')].filter(Boolean);
 // Bandeau de réassurance : icône au trait (étoile, colis, cadenas, bulle), titre, ligne
 const VALUES = [
-  ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Fait main au Maroc', 'Des pièces artisanales'],
+  ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Artisanat du Maroc', 'Des pièces choisies une à une'],
   ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison offerte', "Dès 99 € d'achat"],
   ['<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>', 'Paiement sécurisé', 'PayPal ou carte bancaire'],
-  ['<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>', 'Une question ?', 'Réponse personnelle'],
+  ['<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5v4h-4"/>', 'Colis abîmé ?', 'Échange ou remboursement'],
+];
+// « Vos questions » : réponses tirées des conditions déjà publiées (livraison-retours, CGV)
+const FAQ = [
+  ['Quel est le délai de livraison ?', "Comptez 2 à 3 semaines à partir de la commande. Vous recevez un numéro de suivi par e-mail dès l'expédition, quand le transporteur en propose un."],
+  ['Où livrez-vous ?', "En France et au Maroc. La livraison est offerte dès 99 € d'achat."],
+  ['Comment payer ?', 'Par PayPal ou par carte bancaire, sur une page de paiement sécurisée. Nous ne voyons jamais vos données bancaires.'],
+  ['Et si mon colis arrive abîmé ?', 'Envoyez-nous une photo dans les 48 h suivant la réception : nous vous proposons un échange ou un remboursement, et les frais de retour sont à notre charge.'],
+  ['Les pièces sont-elles toutes identiques ?', 'Ce sont des pièces artisanales : de légères différences de forme, de couleur ou de motif sont normales et font leur charme.'],
 ];
 // Tuiles de catégories (photo du premier produit de la catégorie)
 const tiles = ['the', 'tajines', 'tapis'].map((id) => { const c = CATS.find((x) => x.id === id); const p = products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean);
 page({
   file: 'index.html',
-  title: `${NAME} – ${t('Artisanat marocain fait main : théières, tajines, céramiques, tapis')}`,
-  desc: t("Boutique d'artisanat marocain fait main : théières, verres à thé, tajines, assiettes en céramique, tapis berbères, foulards et sacs. Paiement sécurisé."),
-  ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L }],
+  title: `${NAME} – ${t('Artisanat du Maroc : services à thé, tajines, tapis')}`,
+  desc: t("Boutique d'artisanat du Maroc : services à thé, théières, tajines, tapis berbères et babouches. Paiement sécurisé."),
+  ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })) }],
   body: `<main>
   <section class="hero"><div class="wrap hero-grid${heroBig ? '' : ' solo'}">
     <div class="hero-text">
-      <p class="eyebrow">${t('Artisanat marocain fait main')}</p>
-      <h1>${t('Le Maroc,')} <em>${t('sur votre table.')}</em></h1>
-      <p class="lead">${t('Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.')}</p>
+      <p class="eyebrow">${t('Artisanat du Maroc')}</p>
+      <h1>${t('Le thé, le tajine, le tapis.')}<br><em>${t('À la marocaine, chez vous.')}</em></h1>
+      <p class="lead">${t('Services à thé, tajines et tapis berbères : des pièces du Maroc pour recevoir, cuisiner et réchauffer votre intérieur.')}</p>
       <p class="hero-cta"><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a>${tiles.some((x) => x.c.id === 'tapis') ? `<a class="btn2" href="index.html?cat=tapis#boutique">${t('Voir les tapis')}</a>` : ''}</p>
       <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
     </div>
@@ -201,17 +210,30 @@ page({
   <section class="values"><div class="wrap">
     ${VALUES.map(([ic, b, s]) => `<div class="val"><span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span><span class="vtx"><b>${t(b)}</b><span>${t(s)}</span></span></div>`).join('')}
   </div></section>
-  ${tiles.length ? `<section class="wrap cats"><h2>${t('Nos catégories')}</h2><div class="tiles">${tiles.map((x) => `<a class="tile" href="index.html?cat=${x.c.id}#boutique"><img src="${x.src}" alt="" loading="lazy" width="420" height="560"><span>${t(x.c.label)}</span></a>`).join('')}</div></section>` : ''}
+  ${tiles.length ? `<section class="wrap cats"><h2>${t('Par où commencer ?')}</h2><div class="tiles">${tiles.map((x) => `<a class="tile" href="index.html?cat=${x.c.id}#boutique"><img src="${x.src}" alt="" loading="lazy" width="420" height="560"><span>${t(x.c.label)}</span></a>`).join('')}</div></section>` : ''}
   <section class="wrap shop" id="boutique">
-    <h2>${t('La boutique')}</h2>
+    <h2>${t('Toutes nos pièces')}</h2>
     ${products.length ? `<div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
     <div class="grid">${products.map(shopCards).join('')}</div>` : `<p class="empty">${t("Aucun produit n'est disponible pour le moment.")} <a href="contact.html">${t('Une question ? Écrivez-nous.')}</a></p>`}
   </section>
-  ${reviews.length ? `<section class="wrap reviews"><h2>${t('Avis de nos clients')}</h2><p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
+  ${reviews.length ? `<section class="wrap reviews"><h2>${t('Ce que disent nos clients')}</h2><p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
+  <section class="wrap faq" id="questions">
+    <div class="faq-list">
+      <h2>${t('Vos questions')}</h2>
+      ${FAQ.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}
+    </div>
+    <aside class="faq-card">
+      <span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+      <h3>${t('Une autre question ?')}</h3>
+      <p>${t('Sur une pièce, une taille ou une commande : écrivez-nous, nous vous répondons personnellement.')}</p>
+      <a class="btn" href="contact.html">${t('Nous écrire')}</a>
+      <small>${t('Réponse par e-mail')}</small>
+    </aside>
+  </section>
   <section class="wrap story">
-    <h2>${t('Notre histoire')}</h2>
-    <p>${NAME} ${t("fait découvrir l'artisanat marocain fait main. Nos pièces viennent de plusieurs régions du Maroc : la poterie et les verres en argile de Safi, les tapis de laine tissés à Khémisset, les foulards d'Oujda, ainsi que des théières, des plateaux et des verres à thé traditionnels.")}</p>
-    <p>${t("Chaque objet est fabriqué à la main, ce qui le rend unique : de légères différences de forme, de couleur ou de motif sont la marque d'un travail artisanal. Une question sur une pièce ou sur sa taille ? Écrivez-nous, nous vous répondons personnellement.")}</p>
+    <h2>${t('Qui sommes-nous')}</h2>
+    <p>${t("Le Souk Oriental est une boutique en ligne d'artisanat marocain, installée entre Marrakech et Antony, près de Paris. Nous choisissons des pièces pour la table et la maison : services à thé, tajines et tapis berbères.")}</p>
+    <p>${t("Ce sont des pièces artisanales : de légères différences d'une pièce à l'autre font partie de leur charme. Une question sur un produit, une taille ou une livraison ? Écrivez-nous, nous vous répondons personnellement.")}</p>
   </section>
 </main>`,
 });
@@ -260,7 +282,7 @@ for (const p of products) {
       ${p.models.length > 1 ? `<label class="vlabel">${t('Modèle')}<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select></label>` : ''}
       <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel" data-name="${esc(t(v.name))}">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</div>
       ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
-        <form class="addr" id="addr" autocomplete="on"><h3>${t('Livraison')}</h3>
+        <form class="addr" id="addr" autocomplete="on"><h3>${t('Livraison')}</h3><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <input name="nom" placeholder="${t('Nom et prénom')}" required autocomplete="name">
         <input name="email" type="email" placeholder="${t('E-mail')}" required autocomplete="email">
         <input name="tel" type="tel" placeholder="${t('Téléphone')}" required autocomplete="tel">
@@ -270,7 +292,7 @@ for (const p of products) {
         <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? t('Acheter') : t('Payer avec PayPal')}</a>
         <p class="fine" id="buyfine">${single || Object.keys(map).length ? t('Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.') : t('Paiement par PayPal ou carte bancaire. Votre adresse nous est transmise avant le paiement.')}</p>
       </div>${p.qty <= 3 ? `<p class="stock">${tn('Plus que {n} en stock.', p.qty)}</p>` : ''}` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
-      <ul class="trust"><li>${t('Fait main au Maroc')}</li><li>${t('Livraison offerte dès 99 € au Maroc et en France')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
+      <ul class="trust"><li>${t('Artisanat du Maroc')}</li><li>${t('Livraison offerte dès 99 € au Maroc et en France')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
       <section class="pspecs" id="pspecs"${d0.specs ? '' : ' hidden'}><h2>${t('Caractéristiques')}</h2><dl id="pspecsl">${d0.specs}</dl></section>
       <script type="application/json" id="mdata">${JSON.stringify(mdata).replace(/</g, '\\u003c')}</script>
     </div>
@@ -355,8 +377,10 @@ legal('mentions-legales.html', 'Mentions légales', 'Mentions légales.', `
 legal('confidentialite.html', 'Politique de confidentialité', 'Politique de confidentialité.', `
 <h2>Données collectées</h2>
 <p>Lors d'une commande, nous recevons les informations nécessaires à son exécution : nom, adresse de livraison, e-mail et téléphone éventuel. Les données de paiement (carte bancaire ou compte PayPal) sont traitées uniquement par PayPal et ne nous sont jamais transmises.</p>
+<p>Les informations saisies dans le formulaire de livraison (nom, adresse, e-mail, téléphone, produit choisi et montant) sont enregistrées au moment où vous cliquez sur « Payer avec PayPal », y compris si le paiement n'est pas finalisé ensuite. Elles sont stockées dans une base de données hébergée par Cloudflare, Inc. (voir les mentions légales), accessible uniquement par nous.</p>
 <h2>Finalité et durée</h2>
-<p>Ces données servent à traiter et livrer la commande et à respecter nos obligations comptables, et sont conservées le temps légal nécessaire.</p>
+<p>Ces données servent à traiter et livrer la commande et à respecter nos obligations comptables. Elles ne sont pas utilisées à des fins de prospection.</p>
+<p>Les coordonnées d'une commande dont le paiement n'a pas été reçu sont effacées automatiquement au bout de 30 jours. Celles d'une commande payée sont conservées 3 ans après la commande (suivi, retours, garanties). Les pièces comptables sont conservées séparément pendant la durée légale.</p>
 <h2>Mesure d'audience</h2>
 <p>Le site utilise Cloudflare Web Analytics, qui mesure la fréquentation sans cookies et sans suivi individuel.</p>
 <h2>Vos droits</h2>
@@ -372,9 +396,13 @@ writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/s
 // Icône d'onglet : le sac jaune du logo du propriétaire (img/logo-lesoukoriental.png, 500x500), sur une pastille blanche arrondie
 const LOGO64 = readFileSync(OUT + 'img/logo-lesoukoriental.png').toString('base64');
 writeFileSync(OUT + 'img/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="132 73 235 235"><defs><clipPath id="r"><rect x="132" y="73" width="235" height="235" rx="44"/></clipPath></defs><g clip-path="url(#r)"><rect x="132" y="73" width="235" height="235" fill="#fff"/><image width="500" height="500" href="data:image/png;base64,${LOGO64}" xlink:href="data:image/png;base64,${LOGO64}"/></g></svg>\n`);
-writeFileSync(OUT + 'wrangler.jsonc', `{\n  "name": "lesoukoriental",\n  "compatibility_date": "2025-01-01",\n  "assets": { "directory": "./" },\n  "workers_dev": true\n}\n`);
-writeFileSync(OUT + '.assetsignore', `wrangler.jsonc\nREADME.md\n.gitignore\n.assetsignore\n.git\nnode_modules\n_originals\ndata\nstripe-produits.md\n`);
-writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n`);
+// Base D1 des commandes : ajoutée seulement quand son identifiant est renseigné dans data/cloudflare.json
+// ({"d1_database_id": "..."}), pour que la publication ne casse pas tant que la base n'existe pas.
+const CF = existsSync(OUT + 'data/cloudflare.json') ? JSON.parse(readFileSync(OUT + 'data/cloudflare.json', 'utf8')) : {};
+const d1 = CF.d1_database_id ? `,\n  "d1_databases": [{ "binding": "DB", "database_name": "lesoukoriental-commandes", "database_id": "${CF.d1_database_id}", "migrations_dir": "migrations" }],\n  "triggers": { "crons": ["0 3 * * *"] }` : '';
+writeFileSync(OUT + 'wrangler.jsonc', `{\n  "name": "lesoukoriental",\n  "main": "worker/index.js",\n  "compatibility_date": "2025-01-01",\n  "assets": { "directory": "./", "binding": "ASSETS" },\n  "workers_dev": true${d1}\n}\n`);
+writeFileSync(OUT + '.assetsignore', `wrangler.jsonc\nREADME.md\n.gitignore\n.assetsignore\n.git\n.wrangler\nnode_modules\n_originals\ndata\nworker\nmigrations\nstripe-produits.md\n`);
+writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n.wrangler/\n.dev.vars\n`);
 
 // Liste des liens Stripe à créer
 let md = `# Liens de paiement Stripe à créer\n\nPour chaque ligne : Stripe → Payment Links → Nouveau lien. Activez « Collecter les adresses de livraison » et ajoutez vos frais de port.\nCollez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.json (ou envoyez-les-moi).\n\n| Produit | Prix | Variante (un lien par variante si le prix change, sinon un seul lien) |\n|---|---|---|\n`;

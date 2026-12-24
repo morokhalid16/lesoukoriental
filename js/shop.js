@@ -85,24 +85,34 @@
     btn.href = 'https://www.paypal.me/jdfaded/' + price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = I.pay;
     btn.dataset.pp = btn.href;
   }
-  var KEY = '';  // clé Web3Forms (voir README)
+  // Message sous le bouton (sans fenêtre d'alerte)
+  function note(html) {
+    var p = document.getElementById('after') || document.createElement('p');
+    p.id = 'after'; p.className = 'fine after'; p.innerHTML = html;
+    btn.parentNode.insertBefore(p, btn.nextSibling);
+  }
   if (buy) btn.addEventListener('click', function (e) {
     if (!btn.dataset.pp) return;           // lien Stripe : comportement normal
     e.preventDefault();
     var f = document.getElementById('addr');
     if (!f.reportValidity()) return;
     var d = {}; new FormData(f).forEach(function (v, k) { d[k] = v; });
-    var pay = btn.dataset.pp;
-    var txt = 'Produit : ' + buy.dataset.title2 + '\nPrix : ' + amount() + ' €\n\nNom : ' + d.nom + '\nE-mail : ' + d.email + '\nTéléphone : ' + d.tel + '\nAdresse : ' + d.adresse + ', ' + d.cp + ' ' + d.ville + ', ' + d.pays;
-    var w = window.open('', '_blank');
+    var pay = btn.dataset.pp, price = amount();
+    var w = window.open('', '_blank');     // ouvert tout de suite pour ne pas être bloqué par le navigateur
     function go() { if (w) w.location = pay; else location.href = pay; }
-    if (!KEY) { go(); location.href = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent('Commande : ' + buy.dataset.title2) + '&body=' + encodeURIComponent(txt); return; }
+    // Si l'enregistrement échoue : PayPal s'ouvre quand même, et un simple message (texte, sans lien ni messagerie) donne l'adresse de la boutique
+    function secours() { note(esc(I.err) + ' ' + esc(buy.dataset.email)); }
+    var sels = document.querySelectorAll('.vsel');
+    var order = { nom: d.nom, email: d.email, tel: d.tel, adresse: d.adresse, cp: d.cp, ville: d.ville, pays: d.pays, site: d.site || '',
+      produit: buy.dataset.title2, options: Array.prototype.map.call(sels, function (s) { return s.dataset.name + ' : ' + s.value; }).join(', '),
+      montant: price, langue: I.lang || '', page: location.pathname };
     btn.textContent = I.sending;
-    fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ access_key: KEY, subject: 'Nouvelle commande : ' + buy.dataset.title2, from_name: 'Le Souk Oriental', replyto: d.email, message: txt }) })
+    var fini = false;
+    var minuteur = setTimeout(function () { if (!fini) { fini = true; btn.textContent = I.pay; go(); secours(); } }, 6000);
+    fetch('/api/commande', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) })
       .then(function (r) { return r.json(); })
-      .then(function (r) { btn.textContent = I.pay; if (r.success) go(); else { if (w) w.close(); alert(I.err + ' ' + buy.dataset.email); } })
-      .catch(function () { btn.textContent = I.pay; if (w) w.close(); alert(I.err + ' ' + buy.dataset.email); });
+      .then(function (r) { if (fini) return; fini = true; clearTimeout(minuteur); btn.textContent = I.pay; go(); if (r && r.ok) note(esc(I.saved)); else secours(); })
+      .catch(function () { if (fini) return; fini = true; clearTimeout(minuteur); btn.textContent = I.pay; go(); secours(); });
   });
   if (dataEl) {
     bindThumbs();
