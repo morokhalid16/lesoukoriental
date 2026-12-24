@@ -72,6 +72,7 @@ add('Plus que {n} en stock.', 'Only {n} left in stock.', 'Solo quedan {n} en sto
 add('À partir de', 'From', 'Desde', 'ابتداءً من');
 add('livraison incluse', 'delivery included', 'envío incluido', 'التوصيل مشمول');
 add('Modèle', 'Model', 'Modelo', 'الطراز');
+add('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.', 'Thank you! Your details have been saved. Please complete the payment in the PayPal tab.', '¡Gracias! Tus datos se han guardado. Finaliza el pago en la pestaña de PayPal.', 'شكرًا! تم حفظ معلوماتك. أكمل الدفع في علامة تبويب PayPal.');
 add("Aucun produit n'est disponible pour le moment.", 'No products are available at the moment.', 'No hay productos disponibles por el momento.', 'لا توجد منتجات متاحة حاليًا.');
 add('Une question ? Écrivez-nous.', 'Any questions? Write to us.', '¿Alguna pregunta? Escríbenos.', 'لديك سؤال؟ راسلنا.');
 add('Livraison', 'Delivery', 'Envío', 'التوصيل');

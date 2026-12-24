@@ -1,3 +1,5 @@
 .DS_Store
 _originals/
 node_modules/
+.wrangler/
+.dev.vars

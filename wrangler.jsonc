@@ -1,6 +1,9 @@
 {
   "name": "lesoukoriental",
+  "main": "worker/index.js",
   "compatibility_date": "2025-01-01",
-  "assets": { "directory": "./" },
-  "workers_dev": true
+  "assets": { "directory": "./", "binding": "ASSETS" },
+  "workers_dev": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "lesoukoriental-commandes", "database_id": "a1e008ca-8d08-42e8-817f-89de27682f38", "migrations_dir": "migrations" }],
+  "triggers": { "crons": ["0 3 * * *"] }
 }

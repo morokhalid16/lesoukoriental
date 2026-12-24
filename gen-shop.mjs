@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 18;
+const CSSV = 19;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -147,7 +147,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 ${header(file)}
 ${body}
 ${footer}
-<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), lang: L })}</script>
+<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), lang: L })}</script>
 <script src="/js/shop.js?v=${CSSV}" defer></script>
 ${script || ''}
 </body>
@@ -258,7 +258,7 @@ for (const p of products) {
       ${p.models.length > 1 ? `<label class="vlabel">${t('Modèle')}<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select></label>` : ''}
       <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel" data-name="${esc(t(v.name))}">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</div>
       ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
-        <form class="addr" id="addr" autocomplete="on"><h3>${t('Livraison')}</h3>
+        <form class="addr" id="addr" autocomplete="on"><h3>${t('Livraison')}</h3><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <input name="nom" placeholder="${t('Nom et prénom')}" required autocomplete="name">
         <input name="email" type="email" placeholder="${t('E-mail')}" required autocomplete="email">
         <input name="tel" type="tel" placeholder="${t('Téléphone')}" required autocomplete="tel">
@@ -353,8 +353,10 @@ legal('mentions-legales.html', 'Mentions légales', 'Mentions légales.', `
 legal('confidentialite.html', 'Politique de confidentialité', 'Politique de confidentialité.', `
 <h2>Données collectées</h2>
 <p>Lors d'une commande, nous recevons les informations nécessaires à son exécution : nom, adresse de livraison, e-mail et téléphone éventuel. Les données de paiement (carte bancaire ou compte PayPal) sont traitées uniquement par PayPal et ne nous sont jamais transmises.</p>
+<p>Les informations saisies dans le formulaire de livraison (nom, adresse, e-mail, téléphone, produit choisi et montant) sont enregistrées au moment où vous cliquez sur « Payer avec PayPal », y compris si le paiement n'est pas finalisé ensuite. Elles sont stockées dans une base de données hébergée par Cloudflare, Inc. (voir les mentions légales), accessible uniquement par nous.</p>
 <h2>Finalité et durée</h2>
-<p>Ces données servent à traiter et livrer la commande et à respecter nos obligations comptables, et sont conservées le temps légal nécessaire.</p>
+<p>Ces données servent à traiter et livrer la commande et à respecter nos obligations comptables. Elles ne sont pas utilisées à des fins de prospection.</p>
+<p>Les coordonnées d'une commande dont le paiement n'a pas été reçu sont effacées automatiquement au bout de 30 jours. Celles d'une commande payée sont conservées 3 ans après la commande (suivi, retours, garanties). Les pièces comptables sont conservées séparément pendant la durée légale.</p>
 <h2>Mesure d'audience</h2>
 <p>Le site utilise Cloudflare Web Analytics, qui mesure la fréquentation sans cookies et sans suivi individuel.</p>
 <h2>Vos droits</h2>
@@ -370,9 +372,13 @@ writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/s
 // Icône d'onglet : le sac jaune du logo du propriétaire (img/logo-lesoukoriental.png, 500x500), sur une pastille blanche arrondie
 const LOGO64 = readFileSync(OUT + 'img/logo-lesoukoriental.png').toString('base64');
 writeFileSync(OUT + 'img/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="132 73 235 235"><defs><clipPath id="r"><rect x="132" y="73" width="235" height="235" rx="44"/></clipPath></defs><g clip-path="url(#r)"><rect x="132" y="73" width="235" height="235" fill="#fff"/><image width="500" height="500" href="data:image/png;base64,${LOGO64}" xlink:href="data:image/png;base64,${LOGO64}"/></g></svg>\n`);
-writeFileSync(OUT + 'wrangler.jsonc', `{\n  "name": "lesoukoriental",\n  "compatibility_date": "2025-01-01",\n  "assets": { "directory": "./" },\n  "workers_dev": true\n}\n`);
-writeFileSync(OUT + '.assetsignore', `wrangler.jsonc\nREADME.md\n.gitignore\n.assetsignore\n.git\nnode_modules\n_originals\ndata\nstripe-produits.md\n`);
-writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n`);
+// Base D1 des commandes : ajoutée seulement quand son identifiant est renseigné dans data/cloudflare.json
+// ({"d1_database_id": "..."}), pour que la publication ne casse pas tant que la base n'existe pas.
+const CF = existsSync(OUT + 'data/cloudflare.json') ? JSON.parse(readFileSync(OUT + 'data/cloudflare.json', 'utf8')) : {};
+const d1 = CF.d1_database_id ? `,\n  "d1_databases": [{ "binding": "DB", "database_name": "lesoukoriental-commandes", "database_id": "${CF.d1_database_id}", "migrations_dir": "migrations" }],\n  "triggers": { "crons": ["0 3 * * *"] }` : '';
+writeFileSync(OUT + 'wrangler.jsonc', `{\n  "name": "lesoukoriental",\n  "main": "worker/index.js",\n  "compatibility_date": "2025-01-01",\n  "assets": { "directory": "./", "binding": "ASSETS" },\n  "workers_dev": true${d1}\n}\n`);
+writeFileSync(OUT + '.assetsignore', `wrangler.jsonc\nREADME.md\n.gitignore\n.assetsignore\n.git\n.wrangler\nnode_modules\n_originals\ndata\nworker\nmigrations\nstripe-produits.md\n`);
+writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n.wrangler/\n.dev.vars\n`);
 
 // Liste des liens Stripe à créer
 let md = `# Liens de paiement Stripe à créer\n\nPour chaque ligne : Stripe → Payment Links → Nouveau lien. Activez « Collecter les adresses de livraison » et ajoutez vos frais de port.\nCollez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.json (ou envoyez-les-moi).\n\n| Produit | Prix | Variante (un lien par variante si le prix change, sinon un seul lien) |\n|---|---|---|\n`;
