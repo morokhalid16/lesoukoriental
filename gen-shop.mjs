@@ -6,9 +6,10 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 13;
+const CSSV = 14;
 
-const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
+// Un produit avec "masque": true reste dans les données mais n'apparaît pas sur le site
+const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8')).filter((p) => !p.masque);
 const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
 const stripe = existsSync(OUT + 'data/stripe-links.json') ? JSON.parse(readFileSync(OUT + 'data/stripe-links.json', 'utf8')) : {};
 
@@ -39,7 +40,8 @@ const merges = existsSync(OUT + 'data/merges.json') ? JSON.parse(readFileSync(OU
 const used = new Set(merges.flatMap((g) => g.models.map((m) => m.from)));
 const merged = [];
 for (const g of merges) {
-  const src = g.models.map((m) => ({ m, p: bySlug[m.from] }));
+  const src = g.models.map((m) => ({ m, p: bySlug[m.from] })).filter((x) => x.p);
+  if (!src.length) continue;
   merged.push({ slug: g.slug, title: g.title, desc: src[0].p.desc, materials: [...new Set(src.flatMap((x) => x.p.materials))], models: src.map((x) => mkModel(x.p, x.m.name, x.m)) });
 }
 for (const p of products) if (!used.has(p.slug)) merged.push({ slug: p.slug, title: p.title, desc: p.desc, materials: p.materials, models: [mkModel(bySlug[p.slug], '')] });
@@ -119,7 +121,7 @@ const footer = `<footer class="site-footer"><div class="wrap">
 
 const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
   const url = urlOf(L, file);
-  const image = og ? `${SITE}/img/${og}` : `${SITE}/img/${products[0].models[0].imgs[0]}.jpg`;
+  const image = og ? `${SITE}/img/${og}` : products.length ? `${SITE}/img/${products[0].models[0].imgs[0]}.jpg` : `${SITE}/img/logo-lesoukoriental.png`;
   const alts = file === 'index.html' || PAGES.includes(file) ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${urlOf(l, file)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${urlOf('fr', file)}">` : '';
   const altMap = JSON.stringify(Object.fromEntries(LANGS.map((l) => [l, `${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}`])));
   writeFileSync(OUT + dir + file, `<!DOCTYPE html>
@@ -168,14 +170,14 @@ page({
   desc: t("Boutique d'artisanat marocain fait main : théières, verres à thé, tajines, assiettes en céramique, tapis berbères, foulards et sacs. Paiement sécurisé."),
   ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L }],
   body: `<main>
-  <section class="hero"><div class="wrap hero-grid">
+  <section class="hero"><div class="wrap hero-grid${heroImgs.length ? '' : ' solo'}">
     <div class="hero-text">
       <p class="eyebrow">${t('Artisanat marocain fait main')}</p>
       <h1>${t('Le Maroc,')} <em>${t('sur votre table.')}</em></h1>
       <p class="lead">${t('Théières, tajines, céramiques, tapis berbères et textiles : des pièces artisanales choisies une à une pour apporter la chaleur du souk chez vous.')}</p>
       <p><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a></p>
     </div>
-    <div class="hero-pics">${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="/img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(t(p.display))}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
+    <div class="hero-pics"${heroImgs.length ? '' : ' hidden'}>${heroImgs.map((p, i) => `<a class="hp hp${i + 1}" href="${p.slug}.html"><img src="/img/${p.models[0].imgs[0]}-s.jpg" alt="${esc(t(p.display))}" ${i ? 'loading="lazy"' : ''}></a>`).join('')}</div>
   </div></section>
   <section class="values"><div class="wrap">
     <div><b>${t('Fait main au Maroc')}</b><span>${t('Des pièces artisanales, jamais deux tout à fait identiques.')}</span></div>
@@ -184,8 +186,8 @@ page({
   </div></section>
   <section class="wrap shop" id="boutique">
     <h2>${t('La boutique')}</h2>
-    <div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
-    <div class="grid">${products.map(shopCards).join('')}</div>
+    ${products.length ? `<div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
+    <div class="grid">${products.map(shopCards).join('')}</div>` : `<p class="empty">${t("Aucun produit n'est disponible pour le moment.")} <a href="contact.html">${t('Une question ? Écrivez-nous.')}</a></p>`}
   </section>
   ${reviews.length ? `<section class="wrap reviews"><h2>${t('Avis de nos clients')}</h2><p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
   <section class="wrap story">

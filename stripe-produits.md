@@ -5,11 +5,3 @@ Collez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.j
 
 | Produit | Prix | Variante (un lien par variante si le prix change, sinon un seul lien) |
 |---|---|---|
-| Théière orientale en métal émaillé | Blanc et bleu 39 € ; Décorée 39 € ; Émaillée unie 39 € | un lien par modèle |
-| Verres à thé artisanaux | Doré 18 € ; Oriental 18 € | un lien par modèle |
-| Verre en argile de Safi | Tasse 18 € ; Verre à boire 18 € | un lien par modèle |
-| Plateau à thé oriental | 59 € | — |
-| Assiette marocaine en argile | Marocaine 39 € ; Berbère 39 € ; Taous 39 € ; Céramique orientale 39 € | un lien par modèle |
-| Petit tajine marocain | Petit tajine bleu 24 € ; Mini tajine 24 € | un lien par modèle |
-| Tajine marocain en inox | 38 € | Taille : Moyen / Grand |
-| Foulard berbère traditionnel à motifs floraux | 69 € | — |

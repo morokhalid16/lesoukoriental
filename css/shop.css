@@ -42,6 +42,8 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
 .hp img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .hp:hover img{transform:scale(1.04)}
 .hp1{grid-row:1/3}
+.hero-grid.solo{grid-template-columns:1fr}
+.empty{padding:28px 0 10px;color:var(--muted);font-size:1.05rem}
 .values{border-block:1px solid var(--line);background:#fff7ea}
 .values .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-block:22px}
 .values b{display:block;font-family:"Fraunces",serif;font-size:1.05rem}

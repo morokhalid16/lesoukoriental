@@ -61,6 +61,8 @@ add('Plus que {n} en stock.', 'Only {n} left in stock.', 'Solo quedan {n} en sto
 add('À partir de', 'From', 'Desde', 'ابتداءً من');
 add('livraison incluse', 'delivery included', 'envío incluido', 'التوصيل مشمول');
 add('Modèle', 'Model', 'Modelo', 'الطراز');
+add("Aucun produit n'est disponible pour le moment.", 'No products are available at the moment.', 'No hay productos disponibles por el momento.', 'لا توجد منتجات متاحة حاليًا.');
+add('Une question ? Écrivez-nous.', 'Any questions? Write to us.', '¿Alguna pregunta? Escríbenos.', 'لديك سؤال؟ راسلنا.');
 add('Livraison', 'Delivery', 'Envío', 'التوصيل');
 add('Nom et prénom', 'Full name', 'Nombre y apellidos', 'الاسم الكامل');
 add('E-mail', 'Email', 'Correo electrónico', 'البريد الإلكتروني');

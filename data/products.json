@@ -1,5 +1,6 @@
 [
  {
+  "masque": true,
   "slug": "theiere-orientale-au-metal-emaille",
   "title": "Théière orientale au métal émaillé",
   "desc": "Théière blanche et bleue, fabriquée à la main par des artisans au Maroc. Elle sert à préparer et à servir le thé à la menthe, et reste un bel objet de décoration entre deux services.",
@@ -14,6 +15,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "theiere-orientale-decoree-de-metal-emaille",
   "title": "Théière orientale décorée de métal émaillé",
   "desc": "Théière fabriquée à la main par des artisans au Maroc. Elle sert à préparer et à servir le thé à la menthe, et décore joliment une table ou une étagère.",
@@ -45,6 +47,7 @@
   ]
  },
  {
+  "masque": true,
   "slug": "assiette-marocaine-en-argile",
   "title": "Assiette marocaine en argile",
   "desc": "Assiette fabriquée à la main au Maroc, aux motifs traditionnels et aux finitions soignées. Elle se prête au service du couscous ou des tajines, pour les repas en famille comme pour les tables de fête. Deux couleurs au choix : bleu ou vert.",
@@ -74,6 +77,7 @@
   ]
  },
  {
+  "masque": true,
   "slug": "assiette-berbere-en-argile",
   "title": "Assiette Berbère en argile",
   "desc": "Assiette berbère fabriquée au Maroc, disponible en deux tailles : 15 cm ou 30 cm de diamètre.",
@@ -102,6 +106,7 @@
   ]
  },
  {
+  "masque": true,
   "slug": "petit-tajine-bleu",
   "title": "Petit tajine bleu",
   "desc": "Petit tajine bleu en argile, fabriqué au Maroc. Son format réduit en fait une jolie pièce pour la table ou la décoration.",
@@ -119,6 +124,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "assiette-marocaine-en-argile-2",
   "title": "Assiette marocaine en argile",
   "desc": "Assiette marocaine du modèle Taous, fabriquée au Maroc, disponible en deux tailles : 15 cm ou 30 cm de diamètre.",
@@ -150,6 +156,7 @@
   ]
  },
  {
+  "masque": true,
   "slug": "foulard-berbere-traditionnel",
   "title": "Foulard berbère traditionnel à motifs floraux",
   "desc": "Foulard berbère tissé avec soin et fait main à Oujda, au Maroc.\nSes motifs floraux aux couleurs vives apportent une touche d'artisanat marocain à toutes vos tenues.",
@@ -171,6 +178,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "assiette-orientale-en-ceramique",
   "title": "Assiette orientale en céramique",
   "desc": "Assiette en céramique faite main, inspirée des motifs orientaux traditionnels et rehaussée de détails dorés. Avec ses 24 cm de diamètre, elle sert aussi bien à présenter vos plats qu'à décorer la table, et fait un joli cadeau. Quatre couleurs au choix : turquoise, rose, bleu marine ou bordeaux.",
@@ -199,6 +207,7 @@
   ]
  },
  {
+  "masque": true,
   "slug": "tasse-orientale-marocaine-en-argile",
   "title": "Tasse orientale marocaine en argile",
   "desc": "Tasse unique en argile, fabriquée à la main par des artisans de la région de Safi, au Maroc.",
@@ -216,6 +225,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "plateau-a-the-oriental",
   "title": "Plateau à thé oriental",
   "desc": "Plateau marocain artisanal aux finitions en métal gravé. Il accueille la théière et les verres pour servir le thé avec élégance, dans la tradition de l'artisanat oriental.",
@@ -234,6 +244,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "theiere-orientale-de-metal-emaille",
   "title": "Théière orientale de métal émaillé",
   "desc": "Théière fabriquée à la main par des artisans au Maroc. Elle sert à préparer et à servir le thé à la menthe, et décore joliment une table ou une étagère.",
@@ -270,6 +281,7 @@
   ]
  },
  {
+  "masque": true,
   "slug": "verre-a-the-dore",
   "title": "Verre à thé doré",
   "desc": "Ensemble de 3 verres à thé artisanale. \nStyle vintage, verre de collection \n100% fabriqué au Maroc",
@@ -302,6 +314,7 @@
   ]
  },
  {
+  "masque": true,
   "slug": "tajine-marocain-en-inox",
   "title": "Tajine marocain en inox",
   "desc": "Tajine en inox, simple et pratique, fabriqué au Maroc. Deux tailles au choix : moyen ou grand.",
@@ -332,6 +345,7 @@
   ]
  },
  {
+  "masque": true,
   "slug": "verre-a-the-oriental",
   "title": "Verre à thé oriental",
   "desc": "Ensemble de 3 verres à thé artisanaux.\nStyle vintage, verres de collection.\n100% fabriqué au Maroc",
@@ -351,6 +365,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "verre-a-boire-en-argile-traditionnel",
   "title": "Verre à boire en argile traditionnel",
   "desc": "Verre unique en argile, fabriqué à la main par des artisans de la région de Safi, au Maroc.",
@@ -369,6 +384,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "mini-tagine",
   "title": "Mini tajine",
   "desc": "Mini tajine en argile, fabriqué au Maroc. Son format réduit en fait une jolie pièce pour la table ou la décoration.",
