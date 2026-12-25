@@ -160,25 +160,6 @@ add("En précommande : expédition prévue {d}. Vous payez aujourd'hui avec 15 %
 add('Ajouter le coffret au panier', 'Add the gift set to basket', 'Añadir el cofre a la cesta', 'أضف العلبة إلى السلة');
 add('{p} au lieu de {s} pour les deux articles achetés séparément', '{p} instead of {s} for the two items bought separately', '{p} en lugar de {s} por los dos artículos por separado', '{p} بدلاً من {s} للقطعتين عند شرائهما منفصلتين');
 add('Coffret ajouté au panier.', 'Gift set added to your basket.', 'Cofre añadido a la cesta.', 'تمت إضافة العلبة إلى السلة.');
-// Accueil en scènes (refonte « style 3D », 25/12) : textes tirés des fiches vérifiées
-add('Le thé', 'Tea', 'El té', 'الشاي');
-add('La théière', 'The teapot', 'La tetera', 'الإبريق');
-add('Le tajine', 'The tagine', 'El tayín', 'الطاجين');
-add('Le tapis', 'The rug', 'La alfombra', 'الزربية');
-add('Les babouches', 'Babouches', 'Las babuchas', 'البلاغي');
-add('Une théière, un plateau et six verres assortis : tout pour servir le thé à la menthe.', 'A teapot, a tray and six matching glasses: everything you need to serve mint tea.', 'Una tetera, una bandeja y seis vasos a juego: todo para servir el té a la menta.', 'إبريق وصينية وستة كؤوس متناسقة: كل ما يلزم لتقديم الشاي بالنعناع.');
-add('Argentée, au dessin classique : pour préparer le thé, puis belle sur un plateau entre deux services.', 'Silver-finish, with a classic design: for brewing tea, and lovely on a tray between servings.', 'Plateada, de diseño clásico: para preparar el té y lucir en una bandeja entre servicio y servicio.', 'فضية بتصميم كلاسيكي: لتحضير الشاي، وتبقى جميلة على الصينية بين جلسة وأخرى.');
-add('En céramique émaillée, pour présenter et servir couscous et plats mijotés à table.', 'In glazed ceramic, for presenting and serving couscous and slow-cooked dishes at the table.', 'De cerámica esmaltada, para presentar y servir cuscús y guisos en la mesa.', 'من الخزف المزجج، لتقديم الكسكس والأطباق المطهوة على مهل على المائدة.');
-add("Un tapis Beni Ourain en laine, dans l'esprit des tapis berbères du Moyen Atlas.", 'A wool Beni Ourain rug, in the spirit of the Berber rugs of the Middle Atlas.', 'Una alfombra Beni Ourain de lana, en el espíritu de las alfombras bereberes del Atlas Medio.', 'زربية بني ورين من الصوف، على طريقة الزرابي الأمازيغية في الأطلس المتوسط.');
-add('En cuir suédé à pompon pour elle, en cuir bleu pour lui : à enfiler à la maison.', 'Suede with a tassel for her, blue leather for him: to slip on at home.', 'De ante con borla para ella, de piel azul para él: para ponérselas en casa.', 'من الجلد المخملي بشرابة لها، ومن الجلد الأزرق له: لارتدائها في البيت.');
-add('Faites défiler', 'Scroll', 'Desliza', 'مرّر للأسفل');
-add('Découvrir', 'Discover', 'Descubrir', 'اكتشف');
-add('La table marocaine', 'The Moroccan table', 'La mesa marroquí', 'المائدة المغربية');
-add('Le service à thé doré et le tajine émaillé rose, réunis pour recevoir comme au Maroc.', 'The gold tea set and the pink glazed tagine, brought together to entertain the Moroccan way.', 'El juego de té dorado y el tayín esmaltado rosa, juntos para recibir como en Marruecos.', 'طقم الشاي الذهبي والطاجين المزجج الوردي، معًا لاستقبال الضيوف على الطريقة المغربية.');
-add('Dans ce set', 'In this set', 'En este conjunto', 'في هذا الطقم');
-add('Faites glisser pour voir la table', 'Swipe to see the table', 'Desliza para ver la mesa', 'اسحب لرؤية المائدة');
-add('Marhaba.', 'Marhaba.', 'Marhaba.', 'مرحبًا.');
-add('« Bienvenue », en arabe : la porte du souk est ouverte.', '“Welcome” in Arabic: the door to the souk is open.', '«Bienvenido» en árabe: la puerta del zoco está abierta.', 'أهلًا بكم: باب السوق مفتوح.');
 add('1 avis', '1 review', '1 opinión', 'تقييم واحد');
 add('{n} avis', '{n} reviews', '{n} opiniones', '{n} تقييمات');
 add('{n} sur 5', '{n} out of 5', '{n} de 5', '{n} من 5');
