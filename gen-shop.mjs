@@ -91,8 +91,9 @@ function descParts(d, materials = []) {
   const lines = d.replace(/\p{Extended_Pictographic}/gu, '').split(/\n+/).map((l) => t(l.trim())).filter(Boolean);
   const specs = [], rest = [];
   for (const l of lines) {
-    const m = l.match(/^([^:.]{2,28}) : (.+)$/);
-    if (m) specs.push([m[1], m[2]]); else rest.push(l);
+    // « Clé : valeur » en français, « Key: value » dans les traductions (clé courte, sans point)
+    const m = l.match(/^([^:.：]{2,28})\s?[:：]\s(.+)$/);
+    if (m) specs.push([m[1].trim(), m[2]]); else rest.push(l);
   }
   let lead = '';
   if (rest.length) {
