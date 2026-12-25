@@ -108,6 +108,29 @@ const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-ca
 const DEF = 'en';
 const pfx = (l) => (l === DEF ? '' : '/' + l);
 const urlOf = (l, file) => `${SITE}${pfx(l)}/${file === 'index.html' ? '' : file}`;
+// Titres et descriptions pour les moteurs de recherche, version anglaise uniquement (ticket de Karim, 25/12) : mots que tapent
+// les acheteurs, tirés des fiches vérifiées (donnees/produits/fiches/caracteristiques-2026-12-25.json). Jamais « authentic »,
+// « handmade », « hand-knotted », « 100% wool », « lead-free », « oven safe » (non vérifiés). Les autres langues gardent le titre de la fiche.
+const SEO_EN = {
+  'index.html': ['Moroccan Tea Sets, Tagines, Berber Rugs & Babouche Slippers | Le Souk Oriental',
+    'Moroccan-inspired home decor: tea sets, teapots, tagines, Berber rugs and babouche slippers. Worldwide delivery, free in France from €99. Secure payment.'],
+  'service-a-the-marocain-dore': ['Gold Moroccan Tea Set – Teapot, Tray & 6 Glasses | Le Souk Oriental',
+    'A complete gold Moroccan tea set: 1 teapot, 1 tray and 6 matching glasses to make and serve mint tea. A lovely gift for a wedding, Eid or a housewarming.'],
+  'theiere-marocaine-argentee-charaf': ['Silver-Finish Moroccan Teapot – Charaf, Ornate on Four Feet | Le Souk Oriental',
+    'Charaf Moroccan teapot with an ornate silver finish, standing on four small feet. Made for brewing and serving mint tea, and a warm touch on a festive table.'],
+  'theiere-marocaine-argentee-majester': ['Silver-Finish Moroccan Teapot – Majester, Classic Design | Le Souk Oriental',
+    'Majester Moroccan teapot with a silver finish and a classic design, for brewing and serving mint tea the Moroccan way. A fine decorative piece on a tray.'],
+  'tajine-de-cuisson-traditionnel': ['Traditional Moroccan Cooking Tagine – Slow-Cook on the Stovetop | Le Souk Oriental',
+    'Traditional tagine for slow-cooking meat, vegetables and spices on the stove, with a heat diffuser and a low flame. Its conical lid keeps food tender.'],
+  'tajine-emaille-classique': ['Pink Glazed Ceramic Moroccan Tagine – Serving Dish | Le Souk Oriental',
+    'Pink glazed ceramic tagine with a classic design and a conical lid, for serving couscous and slow-cooked dishes at the table. Also a lovely decorative piece.'],
+  'babouches-femme-cuir-suede-pompon': ["Women's Moroccan Babouche Slippers – Suede Leather with Tassel (EU 36–41) | Le Souk Oriental",
+    "Women's suede leather babouche slippers with a tassel and a traditional backless shape. In black, blue, burgundy, brown or dusty pink, EU sizes 36 to 41."],
+  'babouches-homme-cuir-bleu': ["Men's Blue Leather Moroccan Babouche Slippers (EU 40–45) | Le Souk Oriental",
+    "Men's Berber babouche slippers in blue leather, worn like loafers at home. A bold colour for a simple outfit and a nice gift for a man. EU sizes 40 to 45."],
+  'tapis-beni-ourain': ['Beni Ourain Style Moroccan Wool Rug – Cream or Orange Check, 120x180 / 150x240 cm | Le Souk Oriental',
+    'Beni Ourain style wool rug, inspired by the Berber rugs of the Middle Atlas: cream background or orange checks. Two sizes: 120 x 180 cm or 150 x 240 cm.'],
+};
 function build(L) {
 const nk = (x) => x.replace(/[’‘]/g, "'").replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 const NDICT = L === 'fr' ? {} : Object.fromEntries(Object.entries(DICT[L]).map(([k, v]) => [nk(k), v]));
@@ -284,8 +307,8 @@ const SHIELD = '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d=
 const tiles = ['the', 'tajines', 'tapis'].map((id) => { const c = CATS.find((x) => x.id === id); const p = products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean);
 page({
   file: 'index.html',
-  title: `${NAME} – ${t("Décoration d'inspiration marocaine : services à thé, tajines, tapis")}`,
-  desc: t("Boutique de décoration d'inspiration marocaine : services à thé, théières, tajines, tapis berbères et babouches. Paiement sécurisé."),
+  title: L === 'en' ? SEO_EN['index.html'][0] : `${NAME} – ${t("Décoration d'inspiration marocaine : services à thé, tajines, tapis")}`,
+  desc: L === 'en' ? SEO_EN['index.html'][1] : t("Boutique de décoration d'inspiration marocaine : services à thé, théières, tajines, tapis berbères et babouches. Paiement sécurisé."),
   ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L },
     { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })) }],
   body: `<main>
@@ -464,8 +487,8 @@ for (const p of products) {
   const moy = showAv ? Math.round((pav.reduce((s, r) => s + r.stars, 0) / pav.length) * 10) / 10 : 0;
   page({
     file: `${p.slug}.html`,
-    title: `${disp} | ${NAME}`,
-    desc: short(p.desc),
+    title: L === 'en' && SEO_EN[p.slug] ? SEO_EN[p.slug][0] : `${disp} | ${NAME}`,
+    desc: L === 'en' && SEO_EN[p.slug] ? SEO_EN[p.slug][1] : short(p.desc),
     og: IMG(m0.imgs[0]).replace('/img/', ''),
     ld: [{
       '@context': 'https://schema.org', '@type': 'Product', name: disp, description: plain(p.desc),
