@@ -270,6 +270,8 @@
           // Lien privé de suivi (code aléatoire créé par le serveur), gardé dans ce navigateur
           var ok = typeof r.suivi === 'string' && /^[A-Za-z0-9_-]{43}$/.test(r.suivi);
           if (ok) suiviAjout(r.suivi);
+          // Case newsletter cochée : inscription APRÈS l'enregistrement de la commande (la bienvenue ne vaut pas pour cette commande)
+          if (d.newsletter) nlEnvoi(d.email, 'panier');
           note(esc(I.saved) + (ok ? ' <a href="/commande/' + r.suivi + '" target="_blank" rel="noopener">' + esc(I.track) + '</a>' : ''));
         })
         .catch(function () { if (fini) return; fini = true; clearTimeout(minuteur); payBtn.textContent = I.pay; go(); secours(); });
@@ -294,6 +296,28 @@
     if (msel && mi > 0) { msel.value = String(mi); onModel(); syncUrl(); }
     else { if (msel && mi === 0) syncUrl(); update(); }
   }
+
+  // Newsletter : inscription (pied de page, ou case du panier). Seuls l'e-mail, la langue et l'endroit sont envoyés.
+  function nlEnvoi(email, source, site) {
+    return fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, langue: I.lang || document.documentElement.lang || 'fr', source: source, site: site || '' }) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); });
+  }
+  var nlForm = document.getElementById('nlform');
+  if (nlForm) nlForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = document.getElementById('nlmsg'), em = nlForm.email.value.trim(), btn = nlForm.querySelector('button');
+    function dire(t, err) { msg.textContent = t; msg.classList.toggle('err', !!err); msg.hidden = false; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { dire(nlForm.dataset.invalide, true); return; }
+    btn.disabled = true;
+    nlEnvoi(em, 'pied_de_page', nlForm.site.value)
+      .then(function (r) {
+        if (r && r.ok) { dire(nlForm.dataset.ok); nlForm.email.value = ''; }
+        else dire(r && r.erreur === 'email' ? nlForm.dataset.invalide : nlForm.dataset.erreur, true);
+      })
+      .catch(function () { dire(nlForm.dataset.erreur, true); })
+      .then(function () { btn.disabled = false; });
+  });
 
   // Favoris : liste de pages produits gardée dans le navigateur (aucun compte, aucune donnée personnelle)
   var FKEY = 'souk_favoris';

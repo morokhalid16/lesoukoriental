@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 33;
+const CSSV = 34;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -173,6 +173,12 @@ const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p>${SOCIAL_HTML}</div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}<a href="idees-cadeaux.html">${t('Idées cadeaux')}</a></div>
   <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="professionnels.html">${t('Professionnels')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
+  <form class="nlform" id="nlform" novalidate data-ok="${t('Merci ! Votre inscription est enregistrée. Vos 5 € de bienvenue seront déduits automatiquement de votre première commande dès 50 €, passée avec cette adresse e-mail.')}" data-invalide="${t('Cette adresse e-mail ne semble pas valide.')}" data-erreur="${t("L'inscription n'a pas pu être enregistrée. Réessayez dans un instant.")}">
+    <div class="nltx"><strong>${t('Recevez nos nouveautés')}</strong><p>${t('Inscrivez-vous et profitez de 5 € offerts sur votre première commande dès 50 €.')}</p></div>
+    <div class="nlrow"><input type="email" name="email" placeholder="${t('Votre e-mail')}" aria-label="${t('Votre e-mail')}" autocomplete="email" maxlength="160" required><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button type="submit" class="btn">${t("Je m'inscris")}</button></div>
+    <p class="nlfine">${t('Désinscription en un clic dans chaque e-mail.')} <a href="confidentialite.html">${t('Confidentialité')}</a></p>
+    <p class="nlmsg" id="nlmsg" role="status" hidden></p>
+  </form>
   <p class="copy">© ${new Date().getFullYear()} ${NAME} · ${t('Paiement sécurisé')} (PayPal)</p>
 </div></footer>`;
 
@@ -463,6 +469,7 @@ page({
         <input name="tel" type="tel" placeholder="${t('Téléphone')}" required autocomplete="tel">
         <input name="adresse" placeholder="${t('Adresse (numéro et rue)')}" required autocomplete="street-address">
         <div class="two"><input name="cp" placeholder="${t('Code postal')}" required autocomplete="postal-code"><input name="ville" placeholder="${t('Ville')}" required autocomplete="address-level2"></div>
+        <label class="nlcase"><input type="checkbox" name="newsletter" value="1"> <span>${t('Je souhaite recevoir les nouveautés et offres du Souk Oriental par e-mail (désinscription en un clic).')}</span></label>
       </form>
       <a class="btn big" id="paybtn" href="#">${t('Payer avec PayPal')}</a>
       <p class="fine">${t('Paiement par PayPal ou carte bancaire. Votre adresse nous est transmise avant le paiement.')}</p>
@@ -554,11 +561,14 @@ legal('confidentialite.html', 'Politique de confidentialité', 'Politique de con
 <p>Lors d'une commande, nous recevons les informations nécessaires à son exécution : nom, adresse de livraison, e-mail et téléphone éventuel. Les données de paiement (carte bancaire ou compte PayPal) sont traitées uniquement par PayPal et ne nous sont jamais transmises.</p>
 <p>Les informations saisies dans le formulaire de livraison (nom, adresse, e-mail, téléphone, produit choisi et montant) sont enregistrées au moment où vous cliquez sur « Payer avec PayPal », y compris si le paiement n'est pas finalisé ensuite. Elles sont stockées dans une base de données hébergée par Cloudflare, Inc. (voir les mentions légales), accessible uniquement par nous.</p>
 <h2>Finalité et durée</h2>
-<p>Ces données servent à traiter et livrer la commande et à respecter nos obligations comptables. Elles ne sont pas utilisées à des fins de prospection.</p>
+<p>Ces données servent à traiter et livrer la commande et à respecter nos obligations comptables. Elles ne sont pas utilisées à des fins de prospection, sauf si vous cochez la case d'inscription à la newsletter (voir ci-dessous).</p>
 <p>Les coordonnées d'une commande dont le paiement n'a pas été reçu sont effacées automatiquement au bout de 30 jours. Celles d'une commande payée sont conservées 3 ans après la commande (suivi, retours, garanties). Les pièces comptables sont conservées séparément pendant la durée légale.</p>
 <h2>Suivi de commande</h2>
 <p>Après l'enregistrement d'une commande, le site affiche un lien privé « Suivre ma commande ». Ce lien contient un code aléatoire propre à la commande. Il donne accès aux articles, aux montants, à la date et à l'état de la commande, avec votre prénom et votre pays, mais pas à votre adresse, votre e-mail ni votre téléphone. Toute personne qui dispose du lien peut voir ces informations : ne le partagez pas. Le lien cesse de fonctionner quand la commande est effacée, selon les durées ci-dessus.</p>
 <p>Pour que vous puissiez le retrouver, ce lien est aussi gardé dans votre navigateur (stockage local de l'appareil, sans cookie), où il apparaît sur la page Panier. Il n'est pas transmis ailleurs. Vous pouvez l'en retirer à tout moment avec « Oublier ces liens sur cet appareil ».</p>
+<h2>Newsletter</h2>
+<p>Si vous vous inscrivez à la newsletter (formulaire en bas de page, ou case à cocher sur la page Panier, jamais cochée d'avance), nous enregistrons votre adresse e-mail, la langue du site, l'endroit de l'inscription, la date et le texte que vous avez accepté (preuve de votre consentement). Ces informations sont stockées dans la même base de données hébergée par Cloudflare, accessible uniquement par nous. Elles servent uniquement à vous envoyer nos nouveautés et nos offres, et à appliquer la remise de bienvenue à votre première commande passée avec cette adresse. Elles ne sont ni vendues ni cédées.</p>
+<p>Vous pouvez vous désinscrire à tout moment, en un clic, grâce au lien présent dans chaque e-mail, ou en nous écrivant. Votre adresse est conservée tant que vous restez inscrit. Après une désinscription, nous gardons l'adresse, les dates d'inscription et de désinscription et le texte accepté pendant 3 ans, pour ne plus vous écrire et pouvoir prouver votre choix ; ces informations sont ensuite effacées automatiquement.</p>
 <h2>Mesure d'audience</h2>
 <p>Le site utilise Cloudflare Web Analytics, qui mesure la fréquentation sans cookies et sans suivi individuel.</p>
 <h2>Vos droits</h2>

@@ -413,6 +413,19 @@ D.forEach((r) => add(...r));
   ['Des babouches en cuir suédé à pompon, dans la couleur de son choix, et la théière argentée Majester pour le thé à la menthe. Une idée pour la fête des mères.', 'Suede babouches with a tassel, in the colour of her choice, and the silver Majester teapot for mint tea. A gift idea for Mother\'s Day.', 'Babuchas de ante con borla, en el color que prefiera, y la tetera plateada Majester para el té a la menta. Una idea para el Día de la Madre.', 'بلغة من الجلد المخملي بشرابة، باللون الذي تختاره، وإبريق ماجستر الفضي للشاي بالنعناع. فكرة هدية لعيد الأم.'],
 ].forEach((r) => add(...r));
 
+// Newsletter (textes de Mehdi, rapports/marketing/2026-12-25-textes-offres.md, sections A.1 à A.3)
+[
+  ['Recevez nos nouveautés', 'Get our latest pieces', 'Recibe nuestras novedades', 'توصّل بجديدنا'],
+  ['Inscrivez-vous et profitez de 5 € offerts sur votre première commande dès 50 €.', 'Sign up and get €5 off your first order of €50 or more.', 'Suscríbete y disfruta de 5 € de descuento en tu primer pedido a partir de 50 €.', 'اشترك واحصل على خصم 5 يورو على طلبك الأول ابتداءً من 50 يورو.'],
+  ['Votre e-mail', 'Your email', 'Tu correo electrónico', 'بريدك الإلكتروني'],
+  ["Je m'inscris", 'Sign up', 'Suscribirme', 'اشترك'],
+  ['Désinscription en un clic dans chaque e-mail.', 'Unsubscribe in one click from any email.', 'Puedes darte de baja con un clic en cada correo.', 'يمكنك إلغاء الاشتراك بنقرة واحدة من أي رسالة.'],
+  ['Je souhaite recevoir les nouveautés et offres du Souk Oriental par e-mail (désinscription en un clic).', "I'd like to receive news and offers from Le Souk Oriental by email (unsubscribe in one click).", 'Quiero recibir las novedades y ofertas de Le Souk Oriental por correo electrónico (baja con un clic).', 'أرغب في تلقي جديد وعروض Le Souk Oriental عبر البريد الإلكتروني (إلغاء الاشتراك بنقرة واحدة).'],
+  ['Merci ! Votre inscription est enregistrée. Vos 5 € de bienvenue seront déduits automatiquement de votre première commande dès 50 €, passée avec cette adresse e-mail.', "Thank you! You're signed up. Your €5 welcome discount will be applied automatically to your first order of €50 or more placed with this email address.", '¡Gracias! Tu suscripción está registrada. Tus 5 € de bienvenida se descontarán automáticamente de tu primer pedido a partir de 50 € realizado con este correo.', 'شكراً! تم تسجيل اشتراكك. سيُخصم مبلغ 5 يورو الترحيبي تلقائياً من طلبك الأول ابتداءً من 50 يورو، المسجّل بهذا البريد الإلكتروني.'],
+  ['Cette adresse e-mail ne semble pas valide.', "This email address doesn't look valid.", 'Este correo electrónico no parece válido.', 'يبدو أن هذا البريد الإلكتروني غير صالح.'],
+  ["L'inscription n'a pas pu être enregistrée. Réessayez dans un instant.", "We couldn't save your sign-up. Please try again in a moment.", 'No hemos podido registrar tu suscripción. Inténtalo de nuevo en un momento.', 'تعذّر تسجيل اشتراكك. يُرجى المحاولة بعد قليل.'],
+].forEach((r) => add(...r));
+
 // Recherche et favoris
 [
   ['Rechercher une pièce', 'Search for a piece', 'Buscar una pieza', 'ابحث عن قطعة'],
