@@ -325,6 +325,11 @@ html,body{overflow-x:clip}
 .rev .stars{color:#c9822b;letter-spacing:2px;font-size:1.1rem}
 .rev blockquote{margin:8px 0;font-style:italic}
 .rev figcaption{font-size:.85rem;color:#7a6a58}
+/* Page Panier : liens « Suivre ma commande » gardés dans le navigateur */
+.suivis{margin:36px 0 8px;padding-top:18px;border-top:1px solid #e6dcc9}
+.suivis h2{font-size:1.1rem;margin:0 0 8px}
+.suivis ul{margin:0 0 8px;padding-inline-start:18px}
+.suivis a{color:var(--brand)}
 /* Avis sur les fiches produits (affichés seulement s'il y a de vrais avis) */
 .prating{display:inline-flex;align-items:center;gap:6px;margin:-4px 0 8px;font-size:.92rem;color:#7a6a58;text-decoration:none}
 .prating:hover{color:var(--brand)}

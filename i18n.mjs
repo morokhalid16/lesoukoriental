@@ -137,6 +137,12 @@ add('Avis de nos clients', 'Customer reviews', 'Opiniones de nuestros clientes',
 add('Avis reçu sur notre boutique Etsy.', 'Review received on our Etsy shop.', 'Opinión recibida en nuestra tienda de Etsy.', 'رأي وارد على متجرنا في إتسي.');
 // Avis sur les fiches produits
 add('Avis clients', 'Customer reviews', 'Opiniones de clientes', 'آراء العملاء');
+// Suivi de commande (lien privé)
+add('Suivre ma commande', 'Track my order', 'Seguir mi pedido', 'تتبّع طلبي');
+add('Suivre mes commandes', 'Track my orders', 'Seguir mis pedidos', 'تتبّع طلباتي');
+add('Commande du {d}', 'Order of {d}', 'Pedido del {d}', 'طلب بتاريخ {d}');
+add('Ces liens sont privés : ne les partagez pas.', 'These links are private: do not share them.', 'Estos enlaces son privados: no los compartas.', 'هذه الروابط خاصة: لا تشاركها.');
+add('Oublier ces liens sur cet appareil', 'Forget these links on this device', 'Olvidar estos enlaces en este dispositivo', 'نسيان هذه الروابط على هذا الجهاز');
 add('1 avis', '1 review', '1 opinión', 'تقييم واحد');
 add('{n} avis', '{n} reviews', '{n} opiniones', '{n} تقييمات');
 add('{n} sur 5', '{n} out of 5', '{n} de 5', '{n} من 5');

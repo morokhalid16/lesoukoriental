@@ -23,6 +23,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/commande') return commande(request, env, url);
     if (url.pathname === '/admin/commandes' || url.pathname === '/admin/commandes.csv') return admin(request, env, url);
+    if (url.pathname.startsWith('/commande/')) return suiviPage(request, env, url);
     return env.ASSETS.fetch(request);
   },
   // Tâche planifiée (une fois par jour) : durées de conservation annoncées dans la politique de confidentialité
@@ -101,13 +102,14 @@ async function commande(request, env, url) {
   const lc = pc >= Math.round(z.seuil * 100) ? 0 : Math.round(z.tarif * 100);
   // Total affiché au client (et donc envoyé à PayPal) différent du vrai total : la commande est gardée avec le VRAI total et une alerte
   if (d.total_affiche != null && Math.round(Number(d.total_affiche) * 100) !== pc + lc) alertes.push(`total modifié : ${eur(Number(d.total_affiche))} affiché, ${eur((pc + lc) / 100)} attendu`);
+  const suivi = codeSuivi();
   const resume = articles.map((a) => `${a.quantite} × ${a.produit}${a.options ? ' (' + a.options + ')' : ''}`).join(' ; ').slice(0, 1000);
   const r = await env.DB.prepare(
-    'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page, pays_code, zone, livraison, total, alerte) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  ).bind(new Date().toISOString(), resume, '', pc / 100, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, nomPays(code), v.langue, v.page, code, z.id, lc / 100, (pc + lc) / 100, alertes.length ? alertes.join(' ; ').slice(0, 1000) : null).run();
+    'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page, pays_code, zone, livraison, total, alerte, suivi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  ).bind(new Date().toISOString(), resume, '', pc / 100, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, nomPays(code), v.langue, v.page, code, z.id, lc / 100, (pc + lc) / 100, alertes.length ? alertes.join(' ; ').slice(0, 1000) : null, suivi).run();
   const id = r.meta && r.meta.last_row_id;
   await env.DB.batch(articles.map((a) => env.DB.prepare('INSERT INTO commande_articles (commande_id, produit, options, prix, quantite, categorie) VALUES (?, ?, ?, ?, ?, ?)').bind(id, a.produit, a.options, a.prix, a.quantite, a.categorie)));
-  return json({ ok: true, numero: id });
+  return json({ ok: true, numero: id, suivi });
 }
 
 // Comparaison à temps constant du mot de passe
@@ -153,4 +155,46 @@ async function admin(request, env, url) {
 <h1>Commandes (${results.length})</h1><p>Coordonnées saisies avant le paiement : vérifiez dans PayPal que le paiement a bien été reçu avant d'expédier, puis cliquez sur « Payée ». <strong>Une commande non marquée « Payée » est effacée automatiquement 30 jours après</strong> (commandes payées : 3 ans). <a href="/admin/commandes.csv">Télécharger en CSV</a></p>
 <table><tr>${cols.map((c) => `<th>${e(c)}</th>`).join('')}</tr>${results.map((r) => `<tr>${cols.map((c) => `<td>${c === 'payee' ? (r.payee ? 'oui' : `<form method="post"><input type="hidden" name="id" value="${e(r.id)}"><button>Payée</button></form>`) : c === 'alerte' && r.alerte ? `<strong style="color:#b00020">⚠ ${e(r.alerte)}</strong>` : e(r[c])}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
   return new Response(html, { headers: { ...PRIVE, 'content-type': 'text/html; charset=utf-8' } });
+}
+
+// ---- Lien privé « Suivre ma commande » (sans compte, sans e-mail)
+// Code aléatoire de 256 bits (43 caractères base64url), créé à l'enregistrement de la commande.
+function codeSuivi() {
+  const b = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+const TXT = {
+  fr: { t: 'Suivi de votre commande', bonjour: 'Bonjour {p},', num: 'Commande n° {n} du {d}', etat: 'État', recue: 'Commande reçue : en attente de la confirmation du paiement PayPal.', payee: 'Paiement reçu : votre commande est en préparation.', art: 'Articles', sous: 'Sous-total', liv: 'Livraison', off: 'offerte', tot: 'Total', pays: 'Pays de livraison', prive: 'Ce lien est privé : toute personne qui le possède peut voir cette page. Ne le partagez pas.', q: 'Une question ?', contact: 'Écrivez-nous', retour: 'Retour à la boutique' },
+  en: { t: 'Your order status', bonjour: 'Hello {p},', num: 'Order no. {n} of {d}', etat: 'Status', recue: 'Order received: awaiting PayPal payment confirmation.', payee: 'Payment received: your order is being prepared.', art: 'Items', sous: 'Subtotal', liv: 'Shipping', off: 'free', tot: 'Total', pays: 'Shipping country', prive: 'This link is private: anyone who has it can see this page. Do not share it.', q: 'A question?', contact: 'Write to us', retour: 'Back to the shop' },
+  es: { t: 'Seguimiento de tu pedido', bonjour: 'Hola, {p}:', num: 'Pedido n.º {n} del {d}', etat: 'Estado', recue: 'Pedido recibido: pendiente de la confirmación del pago de PayPal.', payee: 'Pago recibido: tu pedido se está preparando.', art: 'Artículos', sous: 'Subtotal', liv: 'Envío', off: 'gratis', tot: 'Total', pays: 'País de envío', prive: 'Este enlace es privado: cualquiera que lo tenga puede ver esta página. No lo compartas.', q: '¿Alguna pregunta?', contact: 'Escríbenos', retour: 'Volver a la tienda' },
+  ar: { t: 'تتبّع طلبك', bonjour: 'مرحبًا {p}،', num: 'الطلب رقم {n} بتاريخ {d}', etat: 'الحالة', recue: 'تم استلام الطلب: في انتظار تأكيد الدفع عبر PayPal.', payee: 'تم استلام الدفع: طلبك قيد التحضير.', art: 'المنتجات', sous: 'المجموع الفرعي', liv: 'التوصيل', off: 'مجاني', tot: 'المجموع', pays: 'بلد التوصيل', prive: 'هذا الرابط خاص: يمكن لأي شخص يملكه رؤية هذه الصفحة. لا تشاركه.', q: 'لديك سؤال؟', contact: 'راسلنا', retour: 'العودة إلى المتجر' },
+};
+const LOCALES = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', ar: 'ar-MA' };
+
+async function suiviPage(request, env, url) {
+  const code = url.pathname.slice('/commande/'.length);
+  const e = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const page = (lang, titre, corps, status = 200) => new Response(`<!DOCTYPE html><html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>${e(titre)} – Le Souk Oriental</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;margin:0;color:#2b1d14;background:#fbf6ee}main{max-width:640px;margin:0 auto;padding:28px 20px}h1{font-size:1.5rem;margin:.2em 0 .6em}.box{background:#fff;border:1px solid #e6dcc9;border-radius:12px;padding:16px 18px;margin:14px 0}.etat{font-weight:600}ul{list-style:none;padding:0;margin:0}li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f0e8da}li small{display:block;color:#7a6a58}dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0}dd{margin:0;text-align:end}.tot{font-weight:700}.fine{font-size:.85rem;color:#7a6a58}a{color:#b5532f}</style></head><body><main>${corps}</main></body></html>`,
+    { status, headers: { ...PRIVE, 'content-type': 'text/html; charset=utf-8' } });
+  const introuvable = () => page('fr', 'Lien introuvable', `<h1>Lien introuvable</h1><p>Ce lien de suivi n'existe pas, ou la commande a été effacée.</p><p lang="en">This tracking link does not exist, or the order has been deleted.</p><p lang="es">Este enlace de seguimiento no existe o el pedido se ha borrado.</p><p lang="ar" dir="rtl">رابط التتبّع هذا غير موجود، أو تم حذف الطلب.</p><p><a href="/">Le Souk Oriental</a></p>`, 404);
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Méthode refusée', { status: 405, headers: PRIVE });
+  if (!env.DB || !/^[A-Za-z0-9_-]{43}$/.test(code)) return introuvable();
+  const c = await env.DB.prepare('SELECT id, cree_le, payee, nom, pays, pays_code, montant, livraison, total, langue FROM commandes WHERE suivi = ?').bind(code).first();
+  if (!c) return introuvable();
+  const { results: arts } = await env.DB.prepare('SELECT produit, options, prix, quantite FROM commande_articles WHERE commande_id = ? ORDER BY id').bind(c.id).all();
+  const lang = TXT[c.langue] ? c.langue : 'fr', T = TXT[lang], loc = LOCALES[lang];
+  const m = (x) => new Intl.NumberFormat(loc, { style: 'currency', currency: 'EUR' }).format(Number(x) || 0);
+  const date = new Date(c.cree_le).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
+  const prenom = String(c.nom || '').trim().split(/\s+/)[0] || '';   // prénom seulement : ni nom de famille, ni adresse, ni téléphone, ni e-mail
+  const base = lang === 'fr' ? '/' : `/${lang}/`;
+  let pays = c.pays;
+  try { if (c.pays_code) pays = new Intl.DisplayNames([loc], { type: 'region' }).of(c.pays_code) || c.pays; } catch {}
+  return page(lang, T.t, `<p><a href="${base}">Le Souk Oriental</a></p><h1>${e(T.t)}</h1>
+<p>${e(T.bonjour.replace('{p}', prenom))}</p>
+<div class="box"><p>${e(T.num.replace('{n}', c.id).replace('{d}', date))}</p><p>${e(T.etat)} : <span class="etat">${e(c.payee ? T.payee : T.recue)}</span></p></div>
+<div class="box"><h2 style="font-size:1.05rem;margin:0 0 6px">${e(T.art)}</h2><ul>${arts.map((a) => `<li><span>${e(a.quantite)} × ${e(a.produit)}${a.options ? `<small>${e(a.options)}</small>` : ''}</span><span>${m(a.prix * a.quantite)}</span></li>`).join('')}</ul>
+<dl style="margin-top:12px"><dt>${e(T.sous)}</dt><dd>${m(c.montant)}</dd><dt>${e(T.liv)}</dt><dd>${Number(c.livraison) ? m(c.livraison) : e(T.off)}</dd><dt class="tot">${e(T.tot)}</dt><dd class="tot">${m(c.total ?? c.montant)}</dd><dt>${e(T.pays)}</dt><dd>${e(pays)}</dd></dl></div>
+<p class="fine">${e(T.prive)}</p><p>${e(T.q)} <a href="${base}contact.html">${e(T.contact)}</a> · <a href="${base}">${e(T.retour)}</a></p>`);
 }

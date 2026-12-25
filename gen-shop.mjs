@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 32;
+const CSSV = 33;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -201,7 +201,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 ${header(file)}
 ${body}
 ${footer}
-<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), free: t('offerte'), nozone: t('Tapis non livré dans ce pays pour le moment.'), added: t('Ajouté au panier.'), maxed: t('Stock maximum atteint pour ce produit.'), remove: t('Retirer'), qty: t('Quantité'), choose: t('Choisissez votre pays'), lang: L })};window.LIVRAISON=${JSON.stringify(LIVJS)}</script>
+<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), free: t('offerte'), nozone: t('Tapis non livré dans ce pays pour le moment.'), added: t('Ajouté au panier.'), maxed: t('Stock maximum atteint pour ce produit.'), remove: t('Retirer'), qty: t('Quantité'), choose: t('Choisissez votre pays'), track: t('Suivre ma commande'), trackof: t('Commande du {d}'), lang: L })};window.LIVRAISON=${JSON.stringify(LIVJS)}</script>
 <script src="/js/shop.js?v=${CSSV}" defer></script>
 ${script || ''}
 </body>
@@ -469,6 +469,7 @@ page({
       <button type="button" class="linkbtn" id="cclear">${t('Vider le panier')}</button>
     </div>
   </div>
+  <section class="suivis" id="suivis" hidden><h2>${t('Suivre mes commandes')}</h2><ul id="suivil"></ul><p class="fine">${t('Ces liens sont privés : ne les partagez pas.')} <button type="button" class="linkbtn" id="suivix">${t('Oublier ces liens sur cet appareil')}</button></p></section>
 </main>`,
 });
 
@@ -555,6 +556,9 @@ legal('confidentialite.html', 'Politique de confidentialité', 'Politique de con
 <h2>Finalité et durée</h2>
 <p>Ces données servent à traiter et livrer la commande et à respecter nos obligations comptables. Elles ne sont pas utilisées à des fins de prospection.</p>
 <p>Les coordonnées d'une commande dont le paiement n'a pas été reçu sont effacées automatiquement au bout de 30 jours. Celles d'une commande payée sont conservées 3 ans après la commande (suivi, retours, garanties). Les pièces comptables sont conservées séparément pendant la durée légale.</p>
+<h2>Suivi de commande</h2>
+<p>Après l'enregistrement d'une commande, le site affiche un lien privé « Suivre ma commande ». Ce lien contient un code aléatoire propre à la commande. Il donne accès aux articles, aux montants, à la date et à l'état de la commande, avec votre prénom et votre pays, mais pas à votre adresse, votre e-mail ni votre téléphone. Toute personne qui dispose du lien peut voir ces informations : ne le partagez pas. Le lien cesse de fonctionner quand la commande est effacée, selon les durées ci-dessus.</p>
+<p>Pour que vous puissiez le retrouver, ce lien est aussi gardé dans votre navigateur (stockage local de l'appareil, sans cookie), où il apparaît sur la page Panier. Il n'est pas transmis ailleurs. Vous pouvez l'en retirer à tout moment avec « Oublier ces liens sur cet appareil ».</p>
 <h2>Mesure d'audience</h2>
 <p>Le site utilise Cloudflare Web Analytics, qui mesure la fréquentation sans cookies et sans suivi individuel.</p>
 <h2>Vos droits</h2>

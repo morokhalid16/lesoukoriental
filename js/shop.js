@@ -210,6 +210,27 @@
     });
     if (c.length) cartRecap();
   }
+  // Liens « Suivre ma commande » gardés dans ce navigateur (10 derniers), affichés sur la page Panier
+  var SKEY = 'souk-suivi';
+  function suiviGet() { try { var s = JSON.parse(localStorage.getItem(SKEY) || '[]'); return Array.isArray(s) ? s.filter(function (x) { return x && /^[A-Za-z0-9_-]{43}$/.test(x.c); }) : []; } catch (e) { return []; } }
+  function suiviAjout(code) {
+    var s = suiviGet().filter(function (x) { return x.c !== code; });
+    s.unshift({ c: code, d: new Date().toISOString().slice(0, 10) });
+    try { localStorage.setItem(SKEY, JSON.stringify(s.slice(0, 10))); } catch (e) {}
+    suiviAfficher();
+  }
+  function suiviAfficher() {
+    var box = document.getElementById('suivis'); if (!box) return;
+    var s = suiviGet(); box.hidden = !s.length;
+    document.getElementById('suivil').innerHTML = s.map(function (x) {
+      var d = x.d; try { d = new Date(x.d + 'T12:00:00').toLocaleDateString(I.lang || 'fr', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
+      return '<li><a href="/commande/' + x.c + '" target="_blank" rel="noopener">' + esc((I.trackof || '{d}').replace('{d}', d)) + '</a></li>';
+    }).join('');
+  }
+  var suivix = document.getElementById('suivix');
+  if (suivix) suivix.addEventListener('click', function () { try { localStorage.removeItem(SKEY); } catch (e) {} suiviAfficher(); });
+  suiviAfficher();
+
   // Message sous le bouton (sans fenêtre d'alerte)
   function note(html) {
     var p = document.getElementById('after') || document.createElement('p');
@@ -243,7 +264,14 @@
       var minuteur = setTimeout(function () { if (!fini) { fini = true; payBtn.textContent = I.pay; go(); secours(); } }, 6000);
       fetch('/api/commande', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) })
         .then(function (r) { return r.json(); })
-        .then(function (r) { if (fini) return; fini = true; clearTimeout(minuteur); payBtn.textContent = I.pay; go(); if (r && r.ok) note(esc(I.saved)); else secours(); })
+        .then(function (r) {
+          if (fini) return; fini = true; clearTimeout(minuteur); payBtn.textContent = I.pay; go();
+          if (!(r && r.ok)) { secours(); return; }
+          // Lien privé de suivi (code aléatoire créé par le serveur), gardé dans ce navigateur
+          var ok = typeof r.suivi === 'string' && /^[A-Za-z0-9_-]{43}$/.test(r.suivi);
+          if (ok) suiviAjout(r.suivi);
+          note(esc(I.saved) + (ok ? ' <a href="/commande/' + r.suivi + '" target="_blank" rel="noopener">' + esc(I.track) + '</a>' : ''));
+        })
         .catch(function () { if (fini) return; fini = true; clearTimeout(minuteur); payBtn.textContent = I.pay; go(); secours(); });
     });
     renderCart();
