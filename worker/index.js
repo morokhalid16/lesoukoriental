@@ -56,6 +56,9 @@ export default {
     if (url.pathname === '/api/commande') return commande(request, env, url);
     if (url.pathname === '/admin/commandes' || url.pathname === '/admin/commandes.csv') return admin(request, env, url);
     if (url.pathname.startsWith('/commande/')) return suiviPage(request, env, url);
+    if (url.pathname === '/api/newsletter') return newsletter(request, env, url);
+    if (url.pathname.startsWith('/newsletter/desinscription/')) return desinscription(request, env, url);
+    if (url.pathname === '/admin/abonnes' || url.pathname === '/admin/abonnes.csv') return adminAbonnes(request, env, url);
     return env.ASSETS.fetch(request);
   },
   // Tâche planifiée (une fois par jour) : durées de conservation annoncées dans la politique de confidentialité
@@ -67,6 +70,11 @@ export default {
       // Articles des commandes effacées ci-dessus
       env.DB.prepare('DELETE FROM commande_articles WHERE commande_id NOT IN (SELECT id FROM commandes)'),
     ]);
+    // Newsletter : une adresse désinscrite est gardée 3 ans (preuve du choix, et pour ne plus écrire), puis effacée.
+    // À part, pour ne jamais bloquer le nettoyage des commandes si la table n'existe pas encore.
+    try {
+      await env.DB.prepare("DELETE FROM abonnes WHERE etat = 'desinscrit' AND desinscrit_le < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-3 years')").run();
+    } catch {}
   },
 };
 
@@ -272,4 +280,142 @@ async function suiviPage(request, env, url) {
 <div class="box"><h2 style="font-size:1.05rem;margin:0 0 6px">${e(T.art)}</h2><ul>${arts.map((a) => `<li><span>${e(a.quantite)} × ${e(a.produit)}${a.options ? `<small>${e(a.options)}</small>` : ''}</span><span>${m(a.prix * a.quantite)}</span></li>`).join('')}</ul>
 <dl style="margin-top:12px">${remise > 0.004 ? `<dt>${e(REMTXT[lang])}</dt><dd>−${m(remise)}</dd>` : ''}<dt>${e(T.sous)}</dt><dd>${m(c.montant)}</dd><dt>${e(T.liv)}</dt><dd>${Number(c.livraison) ? m(c.livraison) : e(T.off)}</dd><dt class="tot">${e(T.tot)}</dt><dd class="tot">${m(c.total ?? c.montant)}</dd><dt>${e(T.pays)}</dt><dd>${e(pays)}</dd></dl></div>
 <p class="fine">${e(T.prive)}</p><p>${e(T.q)} <a href="${base}contact.html">${e(T.contact)}</a> · <a href="${base}">${e(T.retour)}</a></p>`);
+}
+
+// ---- Newsletter (inscription, désinscription, liste pour le propriétaire)
+// Table « abonnes » (migrations/0007_abonnes.sql). États : 'en_attente' (inscrit, pas encore confirmé par e-mail),
+// 'confirme' (double opt-in fait), 'desinscrit'. La remise de bienvenue (Adam) lit « etat » par « email » (en minuscules).
+// Texte exact montré au visiteur au moment de son choix (preuve du consentement), par endroit et par langue.
+const CONSENTEMENT = {
+  pied_de_page: {
+    fr: "Recevez nos nouveautés. Inscrivez-vous et profitez de 5 € offerts sur votre première commande dès 50 €. [Je m'inscris] Désinscription en un clic dans chaque e-mail.",
+    en: 'Get our latest pieces. Sign up and get €5 off your first order of €50 or more. [Sign up] Unsubscribe in one click from any email.',
+    es: 'Recibe nuestras novedades. Suscríbete y disfruta de 5 € de descuento en tu primer pedido a partir de 50 €. [Suscribirme] Puedes darte de baja con un clic en cada correo.',
+    ar: 'توصّل بجديدنا. اشترك واحصل على خصم 5 يورو على طلبك الأول ابتداءً من 50 يورو. [اشترك] يمكنك إلغاء الاشتراك بنقرة واحدة من أي رسالة.',
+  },
+  panier: {
+    fr: 'Je souhaite recevoir les nouveautés et offres du Souk Oriental par e-mail (désinscription en un clic). [case cochée]',
+    en: "I'd like to receive news and offers from Le Souk Oriental by email (unsubscribe in one click). [box ticked]",
+    es: 'Quiero recibir las novedades y ofertas de Le Souk Oriental por correo electrónico (baja con un clic). [casilla marcada]',
+    ar: 'أرغب في تلقي جديد وعروض Le Souk Oriental عبر البريد الإلكتروني (إلغاء الاشتراك بنقرة واحدة). [خانة محددة]',
+  },
+};
+
+async function newsletter(request, env, url) {
+  if (request.method !== 'POST') return json({ ok: false, erreur: 'méthode' }, 405);
+  // Même protection que /api/commande : uniquement depuis le site, taille limitée, champ piège anti-robots
+  const origin = request.headers.get('origin');
+  if (!origin || new URL(origin).host !== url.host) return json({ ok: false, erreur: 'origine' }, 403);
+  if (!env.DB) return json({ ok: false, erreur: 'technique' }, 503);
+  const brut = await request.text();
+  if (brut.length > 2000) return json({ ok: false, erreur: 'trop long' }, 413);
+  let d;
+  try { d = JSON.parse(brut); } catch { return json({ ok: false, erreur: 'format' }, 400); }
+  if (d.site) return json({ ok: true });
+  const email = String(d.email ?? '').trim().toLowerCase().slice(0, 160);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, erreur: 'email' }, 400);
+  const langue = ['fr', 'en', 'es', 'ar'].includes(d.langue) ? d.langue : 'fr';
+  const source = d.source === 'panier' ? 'panier' : 'pied_de_page';
+  const texte = CONSENTEMENT[source][langue];
+  const now = new Date().toISOString();
+  try {
+    const deja = await env.DB.prepare('SELECT etat, jeton FROM abonnes WHERE email = ?').bind(email).first();
+    if (!deja) {
+      const jeton = codeSuivi();
+      await env.DB.prepare('INSERT INTO abonnes (email, etat, cree_le, maj_le, langue, source, consentement_le, consentement_texte, jeton) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(email, 'en_attente', now, now, langue, source, now, texte, jeton).run();
+      await envoyerConfirmation(env, url, email, jeton, langue);
+    } else if (deja.etat === 'desinscrit') {
+      // Nouvelle inscription après une désinscription : nouveau consentement
+      await env.DB.prepare("UPDATE abonnes SET etat = 'en_attente', maj_le = ?, langue = ?, source = ?, consentement_le = ?, consentement_texte = ?, desinscrit_le = NULL, confirme_le = NULL WHERE email = ?")
+        .bind(now, langue, source, now, texte, email).run();
+      await envoyerConfirmation(env, url, email, deja.jeton, langue);
+    }
+    // Déjà inscrit : rien ne change. La réponse est la même dans tous les cas, pour ne pas révéler qui est inscrit.
+    return json({ ok: true });
+  } catch {
+    return json({ ok: false, erreur: 'technique' }, 503);
+  }
+}
+
+// E-MAIL DE CONFIRMATION (double opt-in) : À BRANCHER ICI quand le propriétaire aura un outil d'envoi (Brevo conseillé).
+// Il faudra : la clé de l'outil en secret Cloudflare (npx wrangler secret put …, jamais dans le dépôt), puis envoyer
+// l'e-mail 1 de Mehdi (rapports/marketing/2026-12-25-textes-offres.md, section D) avec un lien de confirmation
+// construit sur le jeton, et une route qui passe l'état à 'confirme' (confirme_le = date). Pour l'instant : rien n'est envoyé.
+async function envoyerConfirmation(env, url, email, jeton, langue) {
+  return; // aucun envoi tant que l'outil n'existe pas
+}
+
+const TXT_NL = {
+  fr: { t: 'Désinscription de la newsletter', q: 'Voulez-vous vous désinscrire de la newsletter du Souk Oriental ?', b: 'Me désinscrire', fait: 'Vous êtes désinscrit(e). Vous ne recevrez plus nos e-mails. À bientôt peut-être !', retour: 'Retour à la boutique' },
+  en: { t: 'Unsubscribe from the newsletter', q: 'Do you want to unsubscribe from the Le Souk Oriental newsletter?', b: 'Unsubscribe', fait: "You've been unsubscribed. You won't receive our emails any more. Hope to see you again!", retour: 'Back to the shop' },
+  es: { t: 'Darse de baja de la newsletter', q: '¿Quieres darte de baja de la newsletter de Le Souk Oriental?', b: 'Darme de baja', fait: 'Te has dado de baja. Ya no recibirás nuestros correos. ¡Hasta pronto!', retour: 'Volver a la tienda' },
+  ar: { t: 'إلغاء الاشتراك في النشرة', q: 'هل تريد إلغاء اشتراكك في نشرة Le Souk Oriental؟', b: 'إلغاء اشتراكي', fait: 'تم إلغاء اشتراكك، ولن تصلك رسائلنا بعد الآن. نأمل أن نراك قريباً!', retour: 'العودة إلى المتجر' },
+};
+
+function pageSimple(lang, titre, corps, status = 200) {
+  const e = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return new Response(`<!DOCTYPE html><html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>${e(titre)} – Le Souk Oriental</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;margin:0;color:#2b1d14;background:#fbf6ee}main{max-width:560px;margin:0 auto;padding:40px 20px}h1{font-size:1.4rem}button{font:inherit;font-weight:600;padding:11px 22px;border:0;border-radius:999px;background:#b5532f;color:#fff;cursor:pointer}a{color:#b5532f}</style></head><body><main>${corps}</main></body></html>`,
+    { status, headers: { ...PRIVE, 'content-type': 'text/html; charset=utf-8' } });
+}
+
+// Désinscription en un clic : le lien (avec le jeton) ouvre une page avec un seul bouton. Le changement se fait au clic (POST),
+// pour qu'un logiciel qui ouvre les liens des e-mails tout seul ne désinscrive personne par erreur.
+// Le POST accepte aussi la désinscription « en un clic » des messageries (List-Unsubscribe-Post, sans en-tête Origin).
+async function desinscription(request, env, url) {
+  const jeton = url.pathname.slice('/newsletter/desinscription/'.length);
+  const e = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const introuvable = () => pageSimple('fr', 'Lien introuvable', `<h1>Lien introuvable</h1><p>Ce lien de désinscription n'existe pas ou n'est plus valable.</p><p lang="en">This unsubscribe link does not exist or is no longer valid.</p><p lang="es">Este enlace para darse de baja no existe o ya no es válido.</p><p lang="ar" dir="rtl">رابط إلغاء الاشتراك هذا غير موجود أو لم يعد صالحًا.</p><p><a href="/">Le Souk Oriental</a></p>`, 404);
+  if (!env.DB || !/^[A-Za-z0-9_-]{43}$/.test(jeton)) return introuvable();
+  let a;
+  try { a = await env.DB.prepare('SELECT id, etat, langue FROM abonnes WHERE jeton = ?').bind(jeton).first(); } catch { a = null; }
+  if (!a) return introuvable();
+  const lang = TXT_NL[a.langue] ? a.langue : 'fr', T = TXT_NL[lang], base = lang === 'fr' ? '/' : `/${lang}/`;
+  const fait = () => pageSimple(lang, T.t, `<h1>${e(T.t)}</h1><p>${e(T.fait)}</p><p><a href="${base}">${e(T.retour)}</a></p>`);
+  if (request.method === 'POST') {
+    const origin = request.headers.get('origin');
+    if (origin && new URL(origin).host !== url.host) return new Response('Origine refusée', { status: 403, headers: PRIVE });
+    if (a.etat !== 'desinscrit') {
+      const now = new Date().toISOString();
+      await env.DB.prepare("UPDATE abonnes SET etat = 'desinscrit', desinscrit_le = ?, maj_le = ? WHERE id = ?").bind(now, now, a.id).run();
+    }
+    return fait();
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Méthode refusée', { status: 405, headers: PRIVE });
+  if (a.etat === 'desinscrit') return fait();
+  return pageSimple(lang, T.t, `<h1>${e(T.t)}</h1><p>${e(T.q)}</p><form method="post"><button type="submit">${e(T.b)}</button></form><p><a href="${base}">${e(T.retour)}</a></p>`);
+}
+
+// Liste des abonnés pour le propriétaire, sous le même mot de passe que /admin/commandes.
+// CSV : ?etat=confirme (par défaut) ou ?etat=en_attente (pour envoyer l'e-mail de confirmation avec l'outil d'envoi).
+async function adminAbonnes(request, env, url) {
+  if (!env.ADMIN_PASSWORD || !env.DB) return new Response('Introuvable', { status: 404, headers: PRIVE });
+  const auth = request.headers.get('authorization') || '';
+  let mdp = '';
+  try { mdp = atob(auth.replace(/^Basic\s+/i, '')).split(':').slice(1).join(':'); } catch {}
+  if (!auth.startsWith('Basic ') || !egal(mdp, env.ADMIN_PASSWORD)) {
+    return new Response('Accès réservé', { status: 401, headers: { ...PRIVE, 'www-authenticate': 'Basic realm="Commandes", charset="UTF-8"' } });
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Méthode refusée', { status: 405, headers: PRIVE });
+  let results = [];
+  try { ({ results } = await env.DB.prepare('SELECT * FROM abonnes ORDER BY id DESC LIMIT 5000').all()); }
+  catch { return new Response("La table des abonnés n'existe pas encore (migration 0007 à appliquer).", { status: 503, headers: { ...PRIVE, 'content-type': 'text/plain; charset=utf-8' } }); }
+  const lien = (r) => `${url.origin}/newsletter/desinscription/${r.jeton}`;
+  if (url.pathname.endsWith('.csv')) {
+    const etat = url.searchParams.get('etat') === 'en_attente' ? 'en_attente' : 'confirme';
+    const cols = ['email', 'langue', 'etat', 'cree_le', 'source', 'consentement_le', 'consentement_texte', 'confirme_le', 'lien_desinscription'];
+    const cell = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
+    const lignes = results.filter((r) => r.etat === etat).map((r) => cols.map((c) => cell(c === 'lien_desinscription' ? lien(r) : r[c])).join(';'));
+    return new Response('﻿' + [cols.join(';'), ...lignes].join('\r\n'), { headers: { ...PRIVE, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="abonnes-${etat}.csv"` } });
+  }
+  const e = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const n = (x) => results.filter((r) => r.etat === x).length;
+  const cols = ['email', 'etat', 'cree_le', 'langue', 'source', 'confirme_le', 'desinscrit_le'];
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Abonnés</title>
+<style>body{font:14px system-ui,sans-serif;margin:20px;color:#2b1d14}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eee;padding:6px 8px;text-align:left}th{background:#f6efe2}a{color:#1f4e79}</style></head><body>
+<h1>Abonnés à la newsletter</h1><p>En attente de confirmation : <strong>${n('en_attente')}</strong> · Confirmés : <strong>${n('confirme')}</strong> · Désinscrits : <strong>${n('desinscrit')}</strong></p>
+<p>Télécharger : <a href="/admin/abonnes.csv?etat=confirme">abonnés confirmés (CSV)</a> · <a href="/admin/abonnes.csv?etat=en_attente">inscriptions en attente de confirmation (CSV)</a>. N'écrivez jamais aux désinscrits. <a href="/admin/commandes">Commandes</a></p>
+<table><tr>${cols.map((c) => `<th>${e(c)}</th>`).join('')}</tr>${results.map((r) => `<tr>${cols.map((c) => `<td>${e(r[c])}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+  return new Response(html, { headers: { ...PRIVE, 'content-type': 'text/html; charset=utf-8' } });
 }
