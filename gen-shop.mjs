@@ -98,7 +98,11 @@ const missing = new Set();
 // la catégorie et le stock de chaque article du panier au lieu de croire ceux envoyés par le navigateur.
 const CATALOGUE = {};
 const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'professionnels.html', 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
-const urlOf = (l, file) => `${SITE}${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}`;
+// Langue par défaut, servie à la racine du site (décision du propriétaire, 25/12) ; les autres langues sont dans /fr/, /es/, /ar/.
+// Les textes sources restent en français (t() = traduction depuis le français) ; les anciennes adresses /en/… sont redirigées par le worker.
+const DEF = 'en';
+const pfx = (l) => (l === DEF ? '' : '/' + l);
+const urlOf = (l, file) => `${SITE}${pfx(l)}/${file === 'index.html' ? '' : file}`;
 function build(L) {
 const nk = (x) => x.replace(/[’‘]/g, "'").replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 const NDICT = L === 'fr' ? {} : Object.fromEntries(Object.entries(DICT[L]).map(([k, v]) => [nk(k), v]));
@@ -127,7 +131,7 @@ const REV = (r) => `<figure class="rev"><div>${STARS(r.stars, tn('{n} sur 5', r.
 const regionName = new Intl.DisplayNames([L], { type: 'region' });
 const PAYS_OPTIONS = LIV.pays_proposes.map((c) => [c, regionName.of(c)]).sort((a, b) => a[1].localeCompare(b[1], L))
   .map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('');
-const dir = L === 'fr' ? '' : L + '/';
+const dir = L === DEF ? '' : L + '/';
 if (dir) mkdirSync(OUT + dir, { recursive: true });
 const NAMEL = NAME;
 // ---- Description : paragraphes, listes « Libellé : valeur »
@@ -173,7 +177,7 @@ const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slic
 // ---- Briques de page
 const MARK = globalThis.MARKSVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
 const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – ${t('accueil')}"><span class="lbag"><img src="/img/logo-lesoukoriental.png" alt="" width="500" height="500"></span><span class="lname"><b>LeSoukOriental</b><small>online store</small></span></a>`;
-const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
+const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${pfx(l)}/${file === 'index.html' ? '' : file}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
 // Règle de livraison (Omar, 24/12) : offerte dès 99 € d'achat, 9,90 € en dessous
 const FREE_FROM = 99;
 // Règle par zone (Omar, 25/12, validée par le propriétaire) : seuil comparé au total des articles du panier (js/shop.js, cartTotals)
@@ -204,8 +208,8 @@ const footer = `<footer class="site-footer"><div class="wrap">
 const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
   const url = urlOf(L, file);
   const image = og ? `${SITE}/img/${og}` : products.length ? `${SITE}${IMG(products[0].models[0].imgs[0])}` : `${SITE}/img/logo-lesoukoriental.png`;
-  const alts = file === 'index.html' || PAGES.includes(file) ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${urlOf(l, file)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${urlOf('fr', file)}">` : '';
-  const altMap = JSON.stringify(Object.fromEntries(LANGS.map((l) => [l, `${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}`])));
+  const alts = file === 'index.html' || PAGES.includes(file) ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${urlOf(l, file)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${urlOf(DEF, file)}">` : '';
+  const altMap = JSON.stringify(Object.fromEntries(LANGS.map((l) => [l, `${pfx(l)}/${file === 'index.html' ? '' : file}`])));
   writeFileSync(OUT + dir + file, `<!DOCTYPE html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
@@ -219,7 +223,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}<meta property="og:tit
 <link rel="icon" href="/img/favicon.svg?v=${CSSV}" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/logo-lesoukoriental.png">
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/shop.css?v=${CSSV}">
-<script>(function(){try{var a=${altMap},c=document.documentElement.lang,s=localStorage.getItem('lang');if(/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent))return;var l=s;if(!l){var n=(navigator.language||'fr').slice(0,2).toLowerCase();l=a[n]?n:'en';}if(l!==c&&a[l])location.replace(a[l]+location.search+location.hash);}catch(e){}})();</script>
+<script>(function(){try{var a=${altMap},c=document.documentElement.lang,s=localStorage.getItem('lang');if(/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent))return;var l=s;if(!l){var n=(navigator.language||'${DEF}').slice(0,2).toLowerCase();l=a[n]?n:'${DEF}';}if(l!==c&&a[l])location.replace(a[l]+location.search+location.hash);}catch(e){}})();</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 </head>
 <body>

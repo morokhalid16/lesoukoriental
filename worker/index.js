@@ -59,6 +59,10 @@ export default {
     if (url.pathname === '/api/newsletter') return newsletter(request, env, url);
     if (url.pathname.startsWith('/newsletter/desinscription/')) return desinscription(request, env, url);
     if (url.pathname === '/admin/abonnes' || url.pathname === '/admin/abonnes.csv') return adminAbonnes(request, env, url);
+    // L'anglais est servi à la racine depuis le 25/12 : anciennes adresses /en/… → même page sans /en (redirection permanente)
+    if (url.pathname === '/en' || url.pathname.startsWith('/en/')) {
+      return Response.redirect(`${url.origin}${url.pathname.slice(3) || '/'}${url.search}`, 301);
+    }
     return env.ASSETS.fetch(request);
   },
   // Tâche planifiée (une fois par jour) : durées de conservation annoncées dans la politique de confidentialité
@@ -268,7 +272,7 @@ async function suiviPage(request, env, url) {
   const m = (x) => new Intl.NumberFormat(loc, { style: 'currency', currency: 'EUR' }).format(Number(x) || 0);
   const date = new Date(c.cree_le).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
   const prenom = String(c.nom || '').trim().split(/\s+/)[0] || '';   // prénom seulement : ni nom de famille, ni adresse, ni téléphone, ni e-mail
-  const base = lang === 'fr' ? '/' : `/${lang}/`;
+  const base = lang === 'en' ? '/' : `/${lang}/`;   // anglais à la racine du site
   // Remises non visibles sur les lignes d'articles (en pratique : l'offre de bienvenue ; coffrets, lots et précommande
   // sont déjà dans le prix de chaque ligne, avec leur mention dans les options) = somme des lignes − montant enregistré
   const remise = Math.round(arts.reduce((s, a) => s + Number(a.prix) * Number(a.quantite), 0) * 100 - Number(c.montant) * 100) / 100;
@@ -371,7 +375,7 @@ async function desinscription(request, env, url) {
   let a;
   try { a = await env.DB.prepare('SELECT id, etat, langue FROM abonnes WHERE jeton = ?').bind(jeton).first(); } catch { a = null; }
   if (!a) return introuvable();
-  const lang = TXT_NL[a.langue] ? a.langue : 'fr', T = TXT_NL[lang], base = lang === 'fr' ? '/' : `/${lang}/`;
+  const lang = TXT_NL[a.langue] ? a.langue : 'fr', T = TXT_NL[lang], base = lang === 'en' ? '/' : `/${lang}/`;
   const fait = () => pageSimple(lang, T.t, `<h1>${e(T.t)}</h1><p>${e(T.fait)}</p><p><a href="${base}">${e(T.retour)}</a></p>`);
   if (request.method === 'POST') {
     const origin = request.headers.get('origin');
