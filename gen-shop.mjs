@@ -97,6 +97,11 @@ const missing = new Set();
 // Catalogue de référence du serveur (data/catalogue.json, généré, non public) : le worker y relit les vrais prix,
 // la catégorie et le stock de chaque article du panier au lieu de croire ceux envoyés par le navigateur.
 const CATALOGUE = {};
+// Flux catalogue public pour Meta Commerce Manager (boutique Facebook/Instagram) : /catalogue-meta.csv, en anglais,
+// une ligne par variante (couleur, pointure, taille, modèle), régénéré à chaque génération du site.
+const META_ROWS = [];
+const META_COLS = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'additional_image_link', 'brand', 'item_group_id', 'product_type', 'color', 'size', 'additional_variant_attribute'];
+const slugify = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'professionnels.html', 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
 // Langue par défaut, servie à la racine du site (décision du propriétaire, 25/12) ; les autres langues sont dans /fr/, /es/, /ar/.
 // Les textes sources restent en français (t() = traduction depuis le français) ; les anciennes adresses /en/… sont redirigées par le worker.
@@ -424,6 +429,33 @@ for (const p of products) {
   const ce = CATALOGUE[p.slug] ||= { titre: p.display, cat: p.cat.id, modeles: p.models.map((m) => ({ nom: m.name, prix: m.price, stock: m.qty,
     variantes: m.variants.map((v) => ({ nom: v.name, valeurs: v.values, ...(v.prices ? { prix: v.prices } : {}), langues: {} })) })) };
   ce.modeles.forEach((cm, i) => cm.variantes.forEach((cv, j) => { cv.langues[L] = p.models[i].variants[j].values.map(t); }));
+  // Flux Meta (anglais) : toutes les combinaisons de variantes de chaque modèle, avec leur prix et leur photo
+  if (L === 'en') p.models.forEach((m) => {
+    const combos = m.variants.reduce((acc, v) => acc.flatMap((c) => v.values.map((_, k) => [...c, k])), [[]]);
+    const multi = p.models.length > 1 && m.name;
+    const imgs = m.imgs.map((n) => SITE + IMG(n));
+    for (const c of combos) {
+      let prix = m.price, ph = 0;
+      const row = {}, autres = multi ? [`${t('Modèle')}:${t(m.name)}`] : [];
+      m.variants.forEach((v, j) => {
+        const k = c[j], val = t(v.values[k]);
+        if (v.prices && v.prices[k] != null) prix = v.prices[k];
+        if (v.photos && v.photos[k] && imgs[v.photos[k] - 1]) ph = v.photos[k] - 1;
+        if (v.name === 'Couleur') row.color = val; else if (v.name === 'Taille' || v.name === 'Pointure') row.size = val; else autres.push(`${t(v.name)}:${val}`);
+      });
+      META_ROWS.push({ ...row,
+        id: [m.from, ...m.variants.map((v, j) => slugify(v.values[c[j]]))].join('-').slice(0, 100),
+        title: (t(p.display) + (multi ? ' – ' + t(m.name) : '')).slice(0, 200),
+        // Lignes de la description séparées par un point (sinon « … 6 glasses Care: … » se lit d'un bloc)
+        description: m.desc.replace(/\p{Extended_Pictographic}/gu, '').split(/\n+/).map((l) => t(l.trim())).filter(Boolean)
+          .map((l) => (/[.!?:;…]$/.test(l) ? l : l + '.')).join(' ').replace(/\s+/g, ' ').trim().slice(0, 5000),
+        availability: m.qty > 0 ? 'in stock' : 'out of stock', condition: 'new',
+        price: prix.toFixed(2) + ' EUR',
+        link: urlOf('en', p.slug + '.html') + (p.models.length > 1 ? '?modele=' + encodeURIComponent(m.from) : ''),
+        image_link: imgs[ph], additional_image_link: imgs.filter((_, i) => i !== ph).slice(0, 10).join(','),
+        brand: NAME, item_group_id: p.multi ? p.slug : '', product_type: t(p.cat.label), additional_variant_attribute: autres.join(',') });
+    }
+  });
   const d0 = descParts(m0.desc, m0.materials);
   const disp = t(p.display);
   // Avis de cette fiche (avis rattachés à la page ou à l'un de ses modèles), du plus récent au plus ancien
@@ -627,6 +659,8 @@ legal('confidentialite.html', 'Politique de confidentialité', 'Politique de con
 }
 for (const L of LANGS) build(L);
 writeFileSync(OUT + 'data/catalogue.json', JSON.stringify(CATALOGUE, null, 1) + '\n');
+const csvCell = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
+writeFileSync(OUT + 'catalogue-meta.csv', [META_COLS.join(','), ...META_ROWS.map((r) => META_COLS.map((c) => csvCell(r[c])).join(','))].join('\n') + '\n');
 
 // ---- Fichiers techniques
 const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'professionnels.html', 'livraison-retours.html', 'contact.html'];
