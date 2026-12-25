@@ -107,7 +107,31 @@ const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-ca
 // Les textes sources restent en français (t() = traduction depuis le français) ; les anciennes adresses /en/… sont redirigées par le worker.
 const DEF = 'en';
 const pfx = (l) => (l === DEF ? '' : '/' + l);
-const urlOf = (l, file) => `${SITE}${pfx(l)}/${file === 'index.html' ? '' : file}`;
+// Noms des pages en anglais (racine du site, ticket de Karim, 25/12) ; /fr/, /es/ et /ar/ gardent les noms français.
+// Les anciens noms sont redirigés (301) par le worker, à partir de data/adresses-en.json écrit plus bas.
+const EN_NAMES = {
+  'service-a-the-marocain-dore.html': 'moroccan-tea-set-gold.html',
+  'theiere-marocaine-argentee-charaf.html': 'moroccan-teapot-charaf.html',
+  'theiere-marocaine-argentee-majester.html': 'moroccan-teapot-majester.html',
+  'tajine-de-cuisson-traditionnel.html': 'moroccan-cooking-tagine.html',
+  'tajine-emaille-classique.html': 'glazed-ceramic-tagine-pink.html',
+  'babouches-femme-cuir-suede-pompon.html': 'womens-babouche-slippers-suede-tassel.html',
+  'babouches-homme-cuir-bleu.html': 'mens-babouche-slippers-blue-leather.html',
+  'tapis-beni-ourain.html': 'beni-ourain-wool-rug.html',
+  'idees-cadeaux.html': 'gift-ideas.html',
+  'panier.html': 'cart.html',
+  'livraison-retours.html': 'shipping-returns.html',
+  'cgv.html': 'terms.html',
+  'mentions-legales.html': 'legal-notice.html',
+  'confidentialite.html': 'privacy.html',
+  'professionnels.html': 'professionals.html',
+  'favoris.html': 'favourites.html',
+};
+const fileFor = (l, file) => (l === DEF && EN_NAMES[file]) || file;
+// Liens relatifs des pages anglaises (href="panier.html#…", "page":"…") : remplacés par les noms anglais
+const EN_RE = new RegExp(`(href="|"page":")(${Object.keys(EN_NAMES).map((k) => k.replace(/\./g, '\\.')).join('|')})(?=[#?"])`, 'g');
+const enLinks = (h) => h.replace(EN_RE, (_, a, f) => a + EN_NAMES[f]);
+const urlOf = (l, file) => `${SITE}${pfx(l)}/${file === 'index.html' ? '' : fileFor(l, file)}`;
 // Titres et descriptions pour les moteurs de recherche, version anglaise uniquement (ticket de Karim, 25/12) : mots que tapent
 // les acheteurs, tirés des fiches vérifiées (donnees/produits/fiches/caracteristiques-2026-12-25.json). Jamais « authentic »,
 // « handmade », « hand-knotted », « 100% wool », « lead-free », « oven safe » (non vérifiés). Les autres langues gardent le titre de la fiche.
@@ -205,7 +229,7 @@ const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slic
 // ---- Briques de page
 const MARK = globalThis.MARKSVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
 const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – ${t('accueil')}"><span class="lbag"><img src="/img/logo-lesoukoriental.png" alt="" width="500" height="500"></span><span class="lname"><b>LeSoukOriental</b><small>online store</small></span></a>`;
-const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${pfx(l)}/${file === 'index.html' ? '' : file}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
+const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${pfx(l)}/${file === 'index.html' ? '' : fileFor(l, file)}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
 // Règle de livraison (Omar, 24/12) : offerte dès 99 € d'achat, 9,90 € en dessous
 const FREE_FROM = 99;
 // Règle par zone (Omar, 25/12, validée par le propriétaire) : seuil comparé au total des articles du panier (js/shop.js, cartTotals)
@@ -237,8 +261,8 @@ const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
   const url = urlOf(L, file);
   const image = og ? `${SITE}/img/${og}` : products.length ? `${SITE}${IMG(products[0].models[0].imgs[0])}` : `${SITE}/img/logo-lesoukoriental.png`;
   const alts = file === 'index.html' || PAGES.includes(file) ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${urlOf(l, file)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${urlOf(DEF, file)}">` : '';
-  const altMap = JSON.stringify(Object.fromEntries(LANGS.map((l) => [l, `${pfx(l)}/${file === 'index.html' ? '' : file}`])));
-  writeFileSync(OUT + dir + file, `<!DOCTYPE html>
+  const altMap = JSON.stringify(Object.fromEntries(LANGS.map((l) => [l, `${pfx(l)}/${file === 'index.html' ? '' : fileFor(l, file)}`])));
+  writeFileSync(OUT + dir + fileFor(L, file), (L === DEF ? enLinks : (h) => h)(`<!DOCTYPE html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
 <meta charset="utf-8">
@@ -263,7 +287,7 @@ ${footer}
 ${script || ''}
 </body>
 </html>
-`);
+`));
 };
 
 const card = (p) => `<a class="pcard" href="${p.slug}.html" data-cat="${p.cat.id}">
@@ -688,6 +712,8 @@ writeFileSync(OUT + 'catalogue-meta.csv', [META_COLS.join(','), ...META_ROWS.map
 // ---- Fichiers techniques
 const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'professionnels.html', 'livraison-retours.html', 'contact.html'];
 writeFileSync(OUT + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${LANGS.flatMap((l) => sitePages.map((f) => `<url><loc>${urlOf(l, f)}</loc>${LANGS.map((m) => `<xhtml:link rel="alternate" hreflang="${m}" href="${urlOf(m, f)}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
+// Anciens noms des pages anglaises → nouveaux noms (sans .html), lu par le worker pour les redirections 301
+writeFileSync(OUT + 'data/adresses-en.json', JSON.stringify(Object.fromEntries(Object.entries(EN_NAMES).map(([a, b]) => [a.replace(/\.html$/, ''), b.replace(/\.html$/, '')])), null, 1) + '\n');
 writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 // Icône d'onglet : le sac jaune du logo du propriétaire (img/logo-lesoukoriental.png, 500x500), sur une pastille blanche arrondie
 const LOGO64 = readFileSync(OUT + 'img/logo-lesoukoriental.png').toString('base64');

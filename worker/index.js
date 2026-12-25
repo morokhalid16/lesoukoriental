@@ -9,6 +9,7 @@ import LIV from '../data/livraison.json';
 import CAT from '../data/catalogue.json';
 // Remises du panier (coffrets, lots, précommande, bienvenue) : même fichier que la page
 import REM from '../data/remises.json';
+import ADRESSES_EN from '../data/adresses-en.json';
 
 // Retrouve un article dans le catalogue : page, modèle, choix des variantes (par position, ou par texte dans l'une des 4 langues
 // pour les paniers plus anciens). Renvoie le vrai prix (en centimes) et les options en français, ou null si l'article n'existe pas.
@@ -59,10 +60,13 @@ export default {
     if (url.pathname === '/api/newsletter') return newsletter(request, env, url);
     if (url.pathname.startsWith('/newsletter/desinscription/')) return desinscription(request, env, url);
     if (url.pathname === '/admin/abonnes' || url.pathname === '/admin/abonnes.csv') return adminAbonnes(request, env, url);
-    // L'anglais est servi à la racine depuis le 25/12 : anciennes adresses /en/… → même page sans /en (redirection permanente)
-    if (url.pathname === '/en' || url.pathname.startsWith('/en/')) {
-      return Response.redirect(`${url.origin}${url.pathname.slice(3) || '/'}${url.search}`, 301);
-    }
+    // L'anglais est servi à la racine depuis le 25/12, avec des noms de pages anglais (data/adresses-en.json, généré).
+    // Redirections permanentes : /en/… → même page sans /en ; ancien nom français d'une page anglaise → nouveau nom.
+    let chemin = url.pathname, viaEn = false;
+    if (chemin === '/en' || chemin.startsWith('/en/')) { chemin = chemin.slice(3) || '/'; viaEn = true; }
+    const ancien = chemin.replace(/^\//, '').replace(/\.html$/, '');
+    if (Object.hasOwn(ADRESSES_EN, ancien)) return Response.redirect(`${url.origin}/${ADRESSES_EN[ancien]}${url.search}`, 301);
+    if (viaEn) return Response.redirect(`${url.origin}${chemin}${url.search}`, 301);
     return env.ASSETS.fetch(request);
   },
   // Tâche planifiée (une fois par jour) : durées de conservation annoncées dans la politique de confidentialité
