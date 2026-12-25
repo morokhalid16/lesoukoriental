@@ -556,15 +556,12 @@ for (const p of products) {
   const moy = showAv ? Math.round((pav.reduce((s, r) => s + r.stars, 0) / pav.length) * 10) / 10 : 0;
   // Refonte « style 3D » (fiches) : photo détourée de Salma par modèle (img/detoure/<modèle>.png), affichée en grand et « flottante »
   // à la place de la 1re photo, sur tablette et ordinateur (css/fiche-3d.css, js/fiche-3d.js) ; sans détourage, la photo garde son cadre en arche.
-  const F3DV = 2; // version des fichiers fiche-3d (à augmenter quand on les modifie)
-  // Détourés : PNG (secours) + AVIF léger s'il existe (p = png, a = avif)
-  const cuts = Object.fromEntries(p.models.filter((m) => existsSync(OUT + `img/detoure/${m.from}.png`)).map((m) => [m.from, { p: `/img/detoure/${m.from}.png?v=${IMGV}`, a: existsSync(OUT + `img/detoure/${m.from}.avif`) ? `/img/detoure/${m.from}.avif?v=${IMGV}` : '' }]));
-  const c0 = cuts[m0.from] || { p: '', a: '' };
-  const cut0 = c0.p;
+  const cuts = Object.fromEntries(p.models.filter((m) => existsSync(OUT + `img/detoure/${m.from}.png`)).map((m) => [m.from, `/img/detoure/${m.from}.png?v=${IMGV}`]));
+  const cut0 = cuts[m0.from] || '';
   const n2 = (n) => String(n).padStart(2, '0');
   page({
     file: `${p.slug}.html`,
-    script: `<script src="/js/fiche-3d.js?v=${CSSV}-${F3DV}" defer></script>`,
+    script: `<script src="/js/fiche-3d.js?v=${CSSV}" defer></script>`,
     title: L === 'en' && SEO_EN[p.slug] ? SEO_EN[p.slug][0] : `${disp} | ${NAME}`,
     desc: L === 'en' && SEO_EN[p.slug] ? SEO_EN[p.slug][1] : short(p.desc),
     og: IMG(m0.imgs[0]).replace('/img/', ''),
@@ -582,12 +579,12 @@ for (const p of products) {
       } : {}),
     }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: t('Boutique'), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 2, name: t(p.cat.label), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 3, name: disp }] }],
-    body: `<link rel="stylesheet" href="/css/fiche-3d.css?v=${CSSV}-${F3DV}">
+    body: `<link rel="stylesheet" href="/css/fiche-3d.css?v=${CSSV}">
 <main class="wrap product p3d">
   <nav class="crumbs" aria-label="${t("Fil d'Ariane")}"><a href="index.html">${t('Boutique')}</a> › <a href="index.html?cat=${p.cat.id}#boutique">${t(p.cat.label)}</a> › <span>${esc(disp)}</span></nav>
   <div class="pgrid">
     <div class="gallery" data-cuts='${esc(JSON.stringify(cuts))}'>
-      <div class="gmain${cut0 ? ' cut' : ''}"><img id="gmain" src="${IMG(imgs[0])}" alt="${esc(disp)}" width="900" height="1200">${Object.keys(cuts).length ? `<picture class="gpic"><source id="gcuta" type="image/avif" srcset="${c0.a}"><img class="gcut" id="gcut" src="${cut0}" alt="${esc(disp)}" loading="lazy"${cut0 ? '' : ' hidden'}></picture>` : ''}<span class="gshadow" aria-hidden="true"></span></div>
+      <div class="gmain${cut0 ? ' cut' : ''}"><img id="gmain" src="${IMG(imgs[0])}" alt="${esc(disp)}" width="900" height="1200">${Object.keys(cuts).length ? `<img class="gcut" id="gcut" src="${cut0}" alt="${esc(disp)}" loading="lazy"${cut0 ? '' : ' hidden'}>` : ''}<span class="gshadow" aria-hidden="true"></span></div>
       ${imgs.length > 1 ? `<p class="gcount" aria-hidden="true"><b id="gcur">01</b> / <span id="gtot">${n2(imgs.length)}</span></p>` : ''}
       ${imgs.length > 1 ? `<div class="gthumbs">${imgs.map((n, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-src="${IMG(n)}" aria-label="${t('Photo')} ${i + 1}"><img src="${IMG(n, 1)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
