@@ -137,6 +137,7 @@
     var sels = vbox ? vbox.querySelectorAll('.vsel') : [];
     var opts = Array.prototype.map.call(sels, function (s) { return s.dataset.name + ' : ' + s.value; }).join(', ');
     var vals = Array.prototype.map.call(sels, function (s) { return s.value; }).join('|');
+    var vi = Array.prototype.map.call(sels, function (s) { return s.selectedIndex; });   // choix par position, quelle que soit la langue
     var qEl = document.getElementById('qty'), msg = document.getElementById('addmsg');
     var max = m.qty || +qEl.max || 1;
     var n = Math.max(1, Math.floor(+qEl.value || 1));
@@ -146,7 +147,7 @@
     var id = slug + '#' + mi + '#' + vals, it = null;
     c.forEach(function (x) { if (x.id === id) it = x; });
     if (it) it.qty += n;
-    else c.push({ id: id, slug: slug, m: mi, max: max, cat: buy.dataset.cat, qty: n, prix: amount(), options: opts,
+    else c.push({ id: id, slug: slug, m: mi, vi: vi, max: max, cat: buy.dataset.cat, qty: n, prix: amount(), options: opts,
       label: buy.dataset.label + (msel ? ' – ' + m.label : ''), titre: buy.dataset.title + (msel ? ' – ' + m.name : ''),
       img: (m.small || [])[0] || '', page: location.pathname + (msel ? '?modele=' + encodeURIComponent(m.from) : '') });
     cartSet(c);
@@ -222,7 +223,11 @@
       // Si l'enregistrement échoue : PayPal s'ouvre quand même, et un simple message (texte, sans lien ni messagerie) donne l'adresse de la boutique
       function secours() { note(esc(I.err) + ' ' + esc(cartEl.dataset.email)); }
       var order = { nom: d.nom, email: d.email, tel: d.tel, adresse: d.adresse, cp: d.cp, ville: d.ville, pays: d.pays, site: d.site || '',
-        articles: t.items.map(function (it) { return { produit: it.titre, options: it.options, prix: it.prix, quantite: it.qty, categorie: it.cat }; }),
+        // Le serveur retrouve lui-même le prix, la catégorie et le stock dans le catalogue (slug, modèle, choix) ;
+        // le prix et le total affichés ne servent qu'à repérer un écart.
+        articles: t.items.map(function (it) { return { slug: it.slug, modele: it.m, choix: it.vi || null, valeurs: String(it.id || '').split('#').slice(2).join('#').split('|'),
+          produit: it.titre, options: it.options, prix: it.prix, quantite: it.qty }; }),
+        total_affiche: t.liv ? t.liv.total : t.sub / 100,
         langue: I.lang || '', page: location.pathname };
       payBtn.textContent = I.sending;
       var fini = false;

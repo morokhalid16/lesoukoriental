@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 26;
+const CSSV = 27;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -66,6 +66,9 @@ for (const p of products) {
 products.sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat));
 
 const missing = new Set();
+// Catalogue de référence du serveur (data/catalogue.json, généré, non public) : le worker y relit les vrais prix,
+// la catégorie et le stock de chaque article du panier au lieu de croire ceux envoyés par le navigateur.
+const CATALOGUE = {};
 const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
 const urlOf = (l, file) => `${SITE}${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}`;
 function build(L) {
@@ -270,6 +273,9 @@ for (const p of products) {
   const imgs = m0.imgs;
   const allImgs = p.models.flatMap((m) => m.imgs);
   const mdata = p.models.map((m) => ({ name: m.name, from: m.from, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, big: m.imgs.map((n) => IMG(n)), small: m.imgs.map((n) => IMG(n, 1)), variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}), ...(v.photos ? { photos: v.photos } : {}) })), ...descParts(m.desc, m.materials) }));
+  const ce = CATALOGUE[p.slug] ||= { titre: p.display, cat: p.cat.id, modeles: p.models.map((m) => ({ nom: m.name, prix: m.price, stock: m.qty,
+    variantes: m.variants.map((v) => ({ nom: v.name, valeurs: v.values, ...(v.prices ? { prix: v.prices } : {}), langues: {} })) })) };
+  ce.modeles.forEach((cm, i) => cm.variantes.forEach((cv, j) => { cv.langues[L] = p.models[i].variants[j].values.map(t); }));
   const d0 = descParts(m0.desc, m0.materials);
   const disp = t(p.display);
   page({
@@ -437,6 +443,7 @@ legal('confidentialite.html', 'Politique de confidentialité', 'Politique de con
 
 }
 for (const L of LANGS) build(L);
+writeFileSync(OUT + 'data/catalogue.json', JSON.stringify(CATALOGUE, null, 1) + '\n');
 
 // ---- Fichiers techniques
 const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'livraison-retours.html', 'contact.html'];

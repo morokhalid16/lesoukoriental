@@ -5,6 +5,8 @@
 // Aucune donnée de paiement n'est reçue ici : le paiement se fait uniquement chez PayPal.
 
 import LIV from '../data/livraison.json';
+// Catalogue généré par gen-shop.mjs (produits visibles seulement) : vrais prix, catégories, stock et variantes
+import CAT from '../data/catalogue.json';
 
 const LIMITES = { nom: 120, email: 160, tel: 40, adresse: 200, cp: 20, ville: 100, pays: 40, produit: 200, options: 300, langue: 5, page: 200 };
 // Pays acceptés : ceux du formulaire (data/livraison.json) ; la livraison est recalculée ici avec la même table que la page
@@ -35,6 +37,7 @@ export default {
   },
 };
 
+const eur = (x) => (Number.isFinite(x) ? (Math.round(x * 100) % 100 ? x.toFixed(2).replace('.', ',') : String(Math.round(x))) : '?') + ' €';
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
 async function commande(request, env, url) {
@@ -56,24 +59,52 @@ async function commande(request, env, url) {
   // Panier : 1 à 30 articles ; le sous-total, la livraison et le total sont recalculés ici
   const brutArticles = Array.isArray(d.articles) ? d.articles : [];
   if (!brutArticles.length || brutArticles.length > 30) return json({ ok: false, erreur: 'panier' }, 400);
-  const articles = [];
+  // Chaque article est retrouvé dans le catalogue (page, modèle, choix des variantes) : le prix, la catégorie et le stock
+  // viennent du catalogue, jamais du navigateur. Article inconnu ou produit masqué : commande refusée.
+  const articles = [], alertes = [], parModele = new Map();
   for (const a of brutArticles) {
-    const prix = Number(a && a.prix), quantite = Number(a && a.quantite);
-    const produit = String((a && a.produit) ?? '').trim().slice(0, 200);
-    if (!produit || !Number.isFinite(prix) || prix <= 0 || prix > 10000 || !Number.isInteger(quantite) || quantite < 1 || quantite > 20) return json({ ok: false, erreur: 'article' }, 400);
-    articles.push({ produit, options: String(a.options ?? '').trim().slice(0, 300), prix, quantite, categorie: String(a.categorie ?? '').trim().slice(0, 30) });
+    const quantite = Number(a && a.quantite);
+    if (!Number.isInteger(quantite) || quantite < 1 || quantite > 20) return json({ ok: false, erreur: 'article' }, 400);
+    const fiche = a && typeof a.slug === 'string' && Object.hasOwn(CAT, a.slug) ? CAT[a.slug] : null;
+    const mi = Number(a && a.modele);
+    const mod = fiche && Number.isInteger(mi) && mi >= 0 && mi < fiche.modeles.length ? fiche.modeles[mi] : null;
+    if (!mod) return json({ ok: false, erreur: 'article' }, 400);
+    const choix = Array.isArray(a.choix) ? a.choix : null, valeurs = Array.isArray(a.valeurs) ? a.valeurs : [];
+    let prix = mod.prix; const opts = [];
+    for (let j = 0; j < mod.variantes.length; j++) {
+      const va = mod.variantes[j];
+      let k = choix ? Number(choix[j]) : -1;
+      if (!Number.isInteger(k) || k < 0 || k >= va.valeurs.length) {
+        // Panier ajouté avant cette version : choix retrouvé par son texte, dans l'une des 4 langues
+        const txt = String(valeurs[j] ?? '');
+        k = va.valeurs.indexOf(txt);
+        for (const l of Object.values(va.langues)) if (k < 0) k = l.indexOf(txt);
+      }
+      if (k < 0 || k >= va.valeurs.length) return json({ ok: false, erreur: 'article' }, 400);
+      if (va.prix && va.prix[k] != null) prix = va.prix[k];
+      opts.push(`${va.nom} : ${va.valeurs[k]}`);
+    }
+    const produit = fiche.titre + (fiche.modeles.length > 1 && mod.nom ? ' – ' + mod.nom : '');
+    const cle = a.slug + '#' + mi;
+    parModele.set(cle, { produit, stock: mod.stock, qte: ((parModele.get(cle) || {}).qte || 0) + quantite });
+    const affiche = Number(a.prix);
+    if (a.prix != null && Math.round(affiche * 100) !== Math.round(prix * 100)) alertes.push(`prix modifié par le client : ${produit} ${eur(affiche)} affiché, ${eur(prix)} attendu`);
+    articles.push({ produit, options: opts.join(', '), prix, quantite, categorie: fiche.cat });
   }
+  for (const m of parModele.values()) if (m.qte > m.stock) alertes.push(`stock dépassé : ${m.produit}, ${m.qte} demandé(s), ${m.stock} en stock`);
   const z = zoneDe(code);
-  // Règle d'Omar : tapis livrés seulement dans certaines zones
+  // Règle d'Omar : tapis livrés seulement dans certaines zones (catégorie lue dans le catalogue)
   const tapisOk = LIV.restrictions && LIV.restrictions.tapis;
   if (tapisOk && !tapisOk.includes(z.id) && articles.some((a) => a.categorie === 'tapis')) return json({ ok: false, erreur: 'tapis' }, 400);
   const pc = articles.reduce((s, a) => s + Math.round(a.prix * 100) * a.quantite, 0);
   if (pc > 2000000) return json({ ok: false, erreur: 'montant' }, 400);
   const lc = pc >= Math.round(z.seuil * 100) ? 0 : Math.round(z.tarif * 100);
+  // Total affiché au client (et donc envoyé à PayPal) différent du vrai total : la commande est gardée avec le VRAI total et une alerte
+  if (d.total_affiche != null && Math.round(Number(d.total_affiche) * 100) !== pc + lc) alertes.push(`total modifié : ${eur(Number(d.total_affiche))} affiché, ${eur((pc + lc) / 100)} attendu`);
   const resume = articles.map((a) => `${a.quantite} × ${a.produit}${a.options ? ' (' + a.options + ')' : ''}`).join(' ; ').slice(0, 1000);
   const r = await env.DB.prepare(
-    'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page, pays_code, zone, livraison, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  ).bind(new Date().toISOString(), resume, '', pc / 100, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, nomPays(code), v.langue, v.page, code, z.id, lc / 100, (pc + lc) / 100).run();
+    'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page, pays_code, zone, livraison, total, alerte) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  ).bind(new Date().toISOString(), resume, '', pc / 100, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, nomPays(code), v.langue, v.page, code, z.id, lc / 100, (pc + lc) / 100, alertes.length ? alertes.join(' ; ').slice(0, 1000) : null).run();
   const id = r.meta && r.meta.last_row_id;
   await env.DB.batch(articles.map((a) => env.DB.prepare('INSERT INTO commande_articles (commande_id, produit, options, prix, quantite, categorie) VALUES (?, ?, ?, ?, ?, ?)').bind(id, a.produit, a.options, a.prix, a.quantite, a.categorie)));
   return json({ ok: true, numero: id });
@@ -110,7 +141,7 @@ async function admin(request, env, url) {
   }
   const { results } = await env.DB.prepare('SELECT * FROM commandes ORDER BY id DESC LIMIT 1000').all();
   // « produit » = la liste des articles (quantité × produit (options)) ; montant = sous-total du panier
-  const cols = ['id', 'cree_le', 'payee', 'produit', 'montant', 'livraison', 'total', 'nom', 'email', 'tel', 'adresse', 'cp', 'ville', 'pays', 'zone', 'langue'];
+  const cols = ['id', 'cree_le', 'payee', 'alerte', 'produit', 'montant', 'livraison', 'total', 'nom', 'email', 'tel', 'adresse', 'cp', 'ville', 'pays', 'zone', 'langue'];
   if (url.pathname.endsWith('.csv')) {
     const cell = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
     const csv = '﻿' + [cols.join(';'), ...results.map((r) => cols.map((c) => cell(r[c])).join(';'))].join('\r\n');
@@ -120,6 +151,6 @@ async function admin(request, env, url) {
   const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Commandes</title>
 <style>body{font:14px system-ui,sans-serif;margin:20px;color:#2b1d14}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eee;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f6efe2}a{color:#1f4e79}</style></head><body>
 <h1>Commandes (${results.length})</h1><p>Coordonnées saisies avant le paiement : vérifiez dans PayPal que le paiement a bien été reçu avant d'expédier, puis cliquez sur « Payée ». <strong>Une commande non marquée « Payée » est effacée automatiquement 30 jours après</strong> (commandes payées : 3 ans). <a href="/admin/commandes.csv">Télécharger en CSV</a></p>
-<table><tr>${cols.map((c) => `<th>${e(c)}</th>`).join('')}</tr>${results.map((r) => `<tr>${cols.map((c) => `<td>${c === 'payee' ? (r.payee ? 'oui' : `<form method="post"><input type="hidden" name="id" value="${e(r.id)}"><button>Payée</button></form>`) : e(r[c])}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+<table><tr>${cols.map((c) => `<th>${e(c)}</th>`).join('')}</tr>${results.map((r) => `<tr>${cols.map((c) => `<td>${c === 'payee' ? (r.payee ? 'oui' : `<form method="post"><input type="hidden" name="id" value="${e(r.id)}"><button>Payée</button></form>`) : c === 'alerte' && r.alerte ? `<strong style="color:#b00020">⚠ ${e(r.alerte)}</strong>` : e(r[c])}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
   return new Response(html, { headers: { ...PRIVE, 'content-type': 'text/html; charset=utf-8' } });
 }
