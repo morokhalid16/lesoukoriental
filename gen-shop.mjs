@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 21;
+const CSSV = 25;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -36,7 +36,7 @@ const CATS = [
   { id: 'mode', label: 'Foulards & sacs', re: /foulard|sac/ },
   { id: 'tapis', label: 'Tapis', re: /tapis/ },
 ];
-const norm = (p) => ({ ...p, variants: p.variants.map((v) => ({ name: VNAME[v.name] || v.name, values: v.values.map((x) => VVAL[x] || x), ...(v.prices ? { prices: v.prices } : {}) })) });
+const norm = (p) => ({ ...p, variants: p.variants.map((v) => ({ name: VNAME[v.name] || v.name, values: v.values.map((x) => VVAL[x] || x), ...(v.prices ? { prices: v.prices } : {}), ...(v.photos ? { photos: v.photos } : {}) })) });
 // Prix le plus bas d'un modèle (une variante peut avoir un prix par valeur : « prices »)
 const minPrice = (m) => Math.min(m.price, ...m.variants.flatMap((v) => v.prices || []));
 const hasVarPrices = (m) => m.variants.some((v) => v.prices && v.prices.some((x) => x !== m.price));
@@ -122,7 +122,20 @@ const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slic
 const MARK = globalThis.MARKSVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
 const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – ${t('accueil')}"><span class="lbag"><img src="/img/logo-lesoukoriental.png" alt="" width="500" height="500"></span><span class="lname"><b>LeSoukOriental</b><small>online store</small></span></a>`;
 const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
-const header = (file) => `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}</nav></div></header>`;
+// Règle de livraison (Omar, 24/12) : offerte dès 99 € d'achat, 9,90 € en dessous
+const FREE_FROM = 99;
+// Règle par zone (Omar, 25/12, validée par le propriétaire) : seuil comparé au prix du produit commandé
+const ZONES = [
+  ['France (avec Monaco et Andorre)', 99, 9.9],
+  ['Union européenne (hors France)', 149, 19.9],
+  ['Royaume-Uni et Suisse', 149, 19.9],
+  ['Maroc', 179, 24.9],
+  ['États-Unis, Canada, pays du Golfe, Australie et reste du monde', 249, 59.9],
+];
+const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
+const ZONES_TABLE = () => `<table class="zones"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
+const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
+const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}</nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p></div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>
@@ -179,17 +192,16 @@ const heroFind = (page, img) => { const p = products.find((x) => x.slug === page
 const heroBig = heroFind('service-a-the-marocain-dore', 'service-a-the-marocain-dore-1');
 const heroSmall = [heroFind('tajine-de-cuisson-traditionnel', 'tajine-de-cuisson-traditionnel-1'), heroFind('tapis-beni-ourain', 'tapis-beni-ourain-carreaux-orange-3')].filter(Boolean);
 // Bandeau de réassurance : icône au trait (étoile, colis, cadenas, bulle), titre, ligne
-// « Livraison offerte / En France et au Maroc » : à passer à « Dès 99 € d'achat » quand la règle des 99 € sera en ligne
 const VALUES = [
   ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Artisanat du Maroc', 'Des pièces choisies une à une'],
-  ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison offerte', 'En France et au Maroc'],
+  ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison dans le monde entier', 'Offerte dès 99 € en France'],
   ['<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>', 'Paiement sécurisé', 'PayPal ou carte bancaire'],
   ['<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5v4h-4"/>', 'Colis abîmé ?', 'Échange ou remboursement'],
 ];
 // « Vos questions » : réponses tirées des conditions déjà publiées (livraison-retours, CGV)
 const FAQ = [
   ['Quel est le délai de livraison ?', "Comptez 2 à 3 semaines à partir de la commande. Vous recevez un numéro de suivi par e-mail dès l'expédition, quand le transporteur en propose un."],
-  ['Où livrez-vous ?', 'En France et au Maroc, avec la livraison offerte.'],
+  ['Où livrez-vous ?', 'Dans le monde entier. La livraison est offerte dès 99 € en France ; pour les autres pays, le seuil et les frais dépendent de la zone (détails sur la page Livraison et retours).'],
   ['Comment payer ?', 'Par PayPal ou par carte bancaire, sur une page de paiement sécurisée. Nous ne voyons jamais vos données bancaires.'],
   ['Et si mon colis arrive abîmé ?', 'Envoyez-nous une photo dans les 48 h suivant la réception : nous vous proposons un échange ou un remboursement, et les frais de retour sont à notre charge.'],
   ['Les pièces sont-elles toutes identiques ?', 'Ce sont des pièces artisanales : de légères différences de forme, de couleur ou de motif sont normales et font leur charme.'],
@@ -255,7 +267,7 @@ for (const p of products) {
   const m0 = p.models[0];
   const imgs = m0.imgs;
   const allImgs = p.models.flatMap((m) => m.imgs);
-  const mdata = p.models.map((m) => ({ name: m.name, from: m.from, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, big: m.imgs.map((n) => IMG(n)), small: m.imgs.map((n) => IMG(n, 1)), variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}) })), ...descParts(m.desc, m.materials) }));
+  const mdata = p.models.map((m) => ({ name: m.name, from: m.from, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, big: m.imgs.map((n) => IMG(n)), small: m.imgs.map((n) => IMG(n, 1)), variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}), ...(v.photos ? { photos: v.photos } : {}) })), ...descParts(m.desc, m.materials) }));
   const d0 = descParts(m0.desc, m0.materials);
   const disp = t(p.display);
   page({
@@ -281,10 +293,10 @@ for (const p of products) {
     <div class="pdetail">
       <p class="pcat">${t(p.cat.label)}</p>
       <h1>${esc(disp)}</h1>
-      <p class="price"><span id="pprice">${money(m0.price)}</span> <small>${t('livraison incluse')}</small></p>
+      <p class="price"><span id="pprice">${money(m0.price)}</span> <small>${t('livraison calculée selon votre pays')}</small></p>
       <p class="plead" id="plead"${d0.lead ? '' : ' hidden'}>${d0.lead}</p>
       <div class="pdesc" id="pdesc"${d0.rest ? '' : ' hidden'}>${d0.rest}</div>
-      <p class="pnote">${t('Livraison incluse · Paiement sécurisé')}</p>
+      <p class="pnote">${t('Livraison calculée selon votre pays · Paiement sécurisé')}</p>
       ${p.models.length > 1 ? `<label class="vlabel">${t('Modèle')}<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select></label>` : ''}
       <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel" data-name="${esc(t(v.name))}">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</div>
       ${avail ? `<div class="buy" id="buy" data-cat="${p.cat.id}" data-slug="${p.slug}" data-title="${esc(p.display)}" data-label="${esc(disp)}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
@@ -295,7 +307,7 @@ for (const p of products) {
         <p class="fine addmsg" id="addmsg" role="status"></p>
         <p class="fine">${t('Livraison calculée dans le panier, selon votre pays.')}</p>`}
       </div>${p.qty <= 3 ? `<p class="stock">${tn('Plus que {n} en stock.', p.qty)}</p>` : ''}` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
-      <ul class="trust"><li>${t('Artisanat du Maroc')}</li><li>${t('Livraison offerte au Maroc et en France')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
+      <ul class="trust"><li>${t('Artisanat du Maroc')}</li><li>${p.cat.id === 'tapis' ? t("Livré en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc") : t('Livraison dans le monde entier')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
       <section class="pspecs" id="pspecs"${d0.specs ? '' : ' hidden'}><h2>${t('Caractéristiques')}</h2><dl id="pspecsl">${d0.specs}</dl></section>
       <script type="application/json" id="mdata">${JSON.stringify(mdata).replace(/</g, '\\u003c')}</script>
     </div>
@@ -351,10 +363,12 @@ legal('contact.html', 'Contact', t('Contactez {name} pour une question sur un pr
 
 const bold = (x) => x.replace(/\{b\}/g, '<strong>').replace(/\{\/b\}/g, '</strong>');
 const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
-legal('livraison-retours.html', 'Livraison et retours', t('Livraison offerte au Maroc et en France, délais et conditions de retour de {name}.').replace('{name}', NAME), `
+legal('livraison-retours.html', 'Livraison et retours', t('Livraison dans le monde entier, tarifs par zone, délais et conditions de retour de {name}.').replace('{name}', NAME), `
 <h2>${t('Livraison')}</h2>
-<p><strong>${t('Pays livrés :')}</strong> ${t('Maroc et France.')}</p>
-<p><strong>${t('Frais de livraison :')}</strong> ${t('offerts. Ils sont inclus dans le prix affiché.')}</p>
+<p><strong>${t('Pays livrés :')}</strong> ${t("le monde entier. Les tapis sont livrés uniquement en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc.")}</p>
+<p><strong>${t('Frais de livraison :')}</strong> ${t('selon la zone de livraison. Ils sont offerts à partir du montant indiqué (prix du produit commandé) ; sinon, les frais ci-dessous s’ajoutent au prix affiché et sont indiqués avant le paiement.')}</p>
+${ZONES_TABLE()}
+<p>${t("Hors Union européenne, les droits de douane et taxes du pays d'arrivée sont à la charge du client.")}</p>
 <p><strong>${t('Délai :')}</strong> ${t('2 à 3 semaines à compter de la commande.')}</p>
 <p>${t("Un numéro de suivi vous est envoyé par e-mail dès l'expédition, lorsque le transporteur en propose un.")}</p>
 <h2>${t('Droit de rétractation')}</h2>
@@ -365,22 +379,22 @@ legal('livraison-retours.html', 'Livraison et retours', t('Livraison offerte au 
 <h2>${t('Produit abîmé ou non conforme')}</h2>
 <p>${t('Si votre colis arrive endommagé ou ne correspond pas à votre commande, contactez-nous avec une photo dans les 48 h suivant la réception. Dans ce cas, les frais de retour sont à notre charge, et nous vous proposons un échange ou un remboursement.')}</p>
 <h2>${t('Pièces artisanales')}</h2>
-<p>${t("Chaque pièce étant faite à la main, de légères variations de forme, de couleur ou de motif par rapport aux photos sont normales : elles font le charme de l'artisanat.")}</p>`);
+<p>${t("Ce sont des pièces artisanales : de légères différences de forme, de couleur ou de motif d'une pièce à l'autre sont normales et font leur charme.")}</p>`);
 
 legal('cgv.html', 'Conditions générales de vente', `Conditions générales de vente de ${NAME} : commande, paiement, livraison, rétractation, garanties.`, `
 <p>Dernière mise à jour : décembre 2026.</p>
 <h2>1. Vendeur</h2>
 <p>Le site ${SITE.replace('https://','')} est exploité par ${SELLER}.<br>${ADDRESS_HTML}<br>Contact : <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 <h2>2. Champ d'application</h2>
-<p>Les présentes conditions s'appliquent à toute commande passée sur le site par un acheteur situé au Maroc ou en France. Passer commande implique l'acceptation sans réserve de ces conditions.</p>
+<p>Les présentes conditions s'appliquent à toute commande passée sur le site par un acheteur, quel que soit son pays de livraison (voir l'article 6 pour les pays livrés). Passer commande implique l'acceptation sans réserve de ces conditions.</p>
 <h2>3. Produits</h2>
-<p>Nos produits sont des pièces artisanales faites à la main au Maroc. De légères variations de forme, de couleur ou de motif par rapport aux photos sont normales et ne constituent pas un défaut. Les stocks étant limités, un produit peut devenir indisponible ; nous vous en informons alors rapidement et vous remboursons intégralement si vous avez déjà payé.</p>
+<p>Nos produits sont des pièces artisanales du Maroc. De légères variations de forme, de couleur ou de motif par rapport aux photos sont normales et ne constituent pas un défaut. Les stocks étant limités, un produit peut devenir indisponible ; nous vous en informons alors rapidement et vous remboursons intégralement si vous avez déjà payé.</p>
 <h2>4. Prix</h2>
-<p>Les prix sont indiqués en euros et <strong>livraison incluse</strong> au Maroc et en France : aucun frais de port ne s'ajoute au prix affiché. Nous pouvons modifier nos prix à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
+<p>Les prix sont indiqués en euros, hors frais de livraison. Les frais de livraison dépendent de la zone de livraison ; ils sont offerts lorsque le prix du produit commandé atteint le seuil de la zone, et sont indiqués avant le paiement : France (avec Monaco et Andorre) : offerts dès 99 €, sinon 9,90 € ; Union européenne (hors France), Royaume-Uni et Suisse : offerts dès 149 €, sinon 19,90 € ; Maroc : offerts dès 179 €, sinon 24,90 € ; reste du monde (dont États-Unis, Canada, pays du Golfe et Australie) : offerts dès 249 €, sinon 59,90 €. Hors Union européenne, les droits de douane et taxes du pays d'arrivée sont à la charge de l'acheteur. Nous pouvons modifier nos prix à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
 <h2>5. Commande et paiement</h2>
 <p>Pour commander, choisissez le produit (et la variante éventuelle), puis réglez en ligne par carte bancaire via un prestataire de paiement sécurisé. La commande est confirmée à réception du paiement ; un e-mail de confirmation vous est envoyé. Nous n'avons jamais accès aux données de votre carte bancaire. Nous nous réservons le droit d'annuler toute commande en cas de paiement incomplet ou frauduleux.</p>
 <h2>6. Livraison</h2>
-<p>Nous livrons au Maroc et en France. Nos produits sont expédiés depuis nos stocks situés au Maroc et en France, selon votre pays de livraison. La livraison est offerte. Le délai indicatif est de <strong>2 à 3 semaines</strong> à compter de la commande. Ce délai est donné à titre indicatif ; en cas de retard important, contactez-nous. Un numéro de suivi est transmis par e-mail lorsque le transporteur en propose un. Le risque de perte ou de détérioration est supporté par le vendeur jusqu'à la remise du colis à l'acheteur. Détails : <a href="livraison-retours.html">Livraison et retours</a>.</p>
+<p>Nous livrons dans le monde entier, à l'exception des tapis, livrés uniquement en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc. Nos produits sont expédiés depuis nos stocks situés au Maroc et en France. Les frais de livraison sont ceux de l'article 4. Le délai indicatif est de <strong>2 à 3 semaines</strong> à compter de la commande. Ce délai est donné à titre indicatif ; en cas de retard important, contactez-nous. Un numéro de suivi est transmis par e-mail lorsque le transporteur en propose un. Le risque de perte ou de détérioration est supporté par le vendeur jusqu'à la remise du colis à l'acheteur. Détails : <a href="livraison-retours.html">Livraison et retours</a>.</p>
 <p>Vérifiez l'état du colis à la réception ; en cas de dommage, contactez-nous avec une photo dans les 48 h.</p>
 <h2>7. Droit de rétractation (acheteurs résidant en France)</h2>
 <p>Vous disposez de <strong>14 jours</strong> à compter de la réception pour vous rétracter sans donner de motif. Pour cela, écrivez-nous à <a href="mailto:${EMAIL}">${EMAIL}</a> en indiquant votre numéro de commande. Vous devez ensuite nous renvoyer le produit dans les 14 jours, dans son état d'origine et bien emballé. <strong>Les frais de retour sont à votre charge.</strong> Nous vous remboursons le prix du produit (livraison incluse) dans les 14 jours suivant la réception du retour, par le même moyen de paiement. Un produit renvoyé endommagé ou utilisé peut donner lieu à une réduction du remboursement.</p>
