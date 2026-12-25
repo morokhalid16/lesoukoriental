@@ -389,6 +389,20 @@ const D = [
 ];
 D.forEach((r) => add(...r));
 
+// Page « Idées cadeaux » (textes de Salma, donnees/produits/fiches/page-idees-cadeaux.json)
+[
+  ['Idées cadeaux', 'Gift ideas', 'Ideas de regalo', 'أفكار هدايا'],
+  ['Ramadan · Aïd · Fête des mères', "Ramadan · Eid · Mother's Day", 'Ramadán · Eid · Día de la Madre', 'رمضان · العيد · عيد الأم'],
+  ['Voir les idées', 'See the ideas', 'Ver las ideas', 'اكتشف الأفكار'],
+  ["Des pièces de l'artisanat du Maroc, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage.", "Pieces of Moroccan craftsmanship, paired up for giving and for hosting: for Eid, Mother's Day, a housewarming or a wedding.", 'Piezas de artesanía de Marruecos, reunidas de dos en dos para regalar y recibir: para el Eid, el Día de la Madre, una inauguración de casa o una boda.', 'قطع من الصناعة التقليدية المغربية، مجمّعة مثنى مثنى للإهداء والاستقبال: للعيد، أو عيد الأم، أو منزل جديد، أو حفل زفاف.'],
+  ['La table de fête', 'The festive table', 'La mesa de fiesta', 'مائدة العيد'],
+  ["Le service à thé doré (théière, plateau et six verres) et le tajine émaillé rose : de quoi servir le thé à la menthe et un plat mijoté, comme au Maroc. Une idée pour le Ramadan, l'Aïd ou une crémaillère.", 'The gold tea set (teapot, tray and six glasses) and the pink glazed tagine: everything to serve mint tea and a slow-cooked dish, just like in Morocco. A gift idea for Ramadan, Eid or a housewarming.', 'El juego de té dorado (tetera, bandeja y seis vasos) y el tajín esmaltado rosa: todo para servir el té a la menta y un guiso, como en Marruecos. Una idea para el Ramadán, el Eid o una inauguración de casa.', 'طقم الشاي الذهبي (إبريق وصينية وستة كؤوس) والطاجين المزجج الوردي: كل ما يلزم لتقديم الشاي بالنعناع وطبق مطهو على مهل، كما في المغرب. فكرة هدية لرمضان أو العيد أو منزل جديد.'],
+  ['Le duo de babouches', 'The babouche duo', 'El dúo de babuchas', 'ثنائي البلاغي'],
+  ['Des babouches en cuir suédé à pompon pour elle, des babouches berbères en cuir bleu pour lui. Chacun choisit sa pointure : du 36 au 41 pour elle, du 40 au 45 pour lui. Une idée pour un mariage ou la Saint-Valentin.', "Suede babouches with a tassel for her, blue leather Berber babouches for him. Each picks their own size: EU 36 to 41 for her, EU 40 to 45 for him. A gift idea for a wedding or Valentine's Day.", 'Babuchas de ante con borla para ella, babuchas bereberes de piel azul para él. Cada uno elige su talla: de la 36 a la 41 para ella, de la 40 a la 45 para él. Una idea para una boda o San Valentín.', 'بلغة من الجلد المخملي بشرابة لها، وبلغة أمازيغية من الجلد الأزرق له. كلٌّ يختار مقاسه: من 36 إلى 41 لها، ومن 40 إلى 45 له. فكرة هدية لحفل زفاف أو لعيد الحب.'],
+  ['Douceur pour maman', 'A treat for Mum', 'Un detalle para mamá', 'لمسة حنان لأمي'],
+  ['Des babouches en cuir suédé à pompon, dans la couleur de son choix, et la théière argentée Majester pour le thé à la menthe. Une idée pour la fête des mères.', 'Suede babouches with a tassel, in the colour of her choice, and the silver Majester teapot for mint tea. A gift idea for Mother\'s Day.', 'Babuchas de ante con borla, en el color que prefiera, y la tetera plateada Majester para el té a la menta. Una idea para el Día de la Madre.', 'بلغة من الجلد المخملي بشرابة، باللون الذي تختاره، وإبريق ماجستر الفضي للشاي بالنعناع. فكرة هدية لعيد الأم.'],
+].forEach((r) => add(...r));
+
 // Pages produit : garantie casse et mini FAQ (SOUK-81)
 [
   ['Garantie casse', 'Breakage guarantee', 'Garantía contra roturas', 'ضمان الكسر'],

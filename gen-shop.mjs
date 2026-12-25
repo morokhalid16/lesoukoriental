@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 29;
+const CSSV = 30;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -75,7 +75,7 @@ const missing = new Set();
 // Catalogue de référence du serveur (data/catalogue.json, généré, non public) : le worker y relit les vrais prix,
 // la catégorie et le stock de chaque article du panier au lieu de croire ceux envoyés par le navigateur.
 const CATALOGUE = {};
-const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
+const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
 const urlOf = (l, file) => `${SITE}${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}`;
 function build(L) {
 const nk = (x) => x.replace(/[’‘]/g, "'").replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -153,10 +153,10 @@ const ZONES = [
 const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
 const ZONES_TABLE = () => `<table class="zones" id="tarifs"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
 const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
-const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="contact.html">${t('Contact')}</a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
+const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a class="nlink" href="contact.html">${t('Contact')}</a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p></div>
-  <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>
+  <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}<a href="idees-cadeaux.html">${t('Idées cadeaux')}</a></div>
   <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
   <p class="copy">© ${new Date().getFullYear()} ${NAME} · ${t('Paiement sécurisé')} (PayPal)</p>
 </div></footer>`;
@@ -254,6 +254,7 @@ page({
     ${VALUES.map(([ic, b, s]) => `<div class="val"><span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span><span class="vtx"><b>${t(b)}</b><span>${t(s)}</span></span></div>`).join('')}
   </div></section>
   ${tiles.length ? `<section class="wrap cats"><h2>${t('Par où commencer ?')}</h2><div class="tiles">${tiles.map((x) => `<a class="tile" href="index.html?cat=${x.c.id}#boutique"><img src="${x.src}" alt="" loading="lazy" width="420" height="560"><span>${t(x.c.label)}</span></a>`).join('')}</div></section>` : ''}
+  <section class="wrap giftband"><a class="giftlink" href="idees-cadeaux.html"><span class="gtx"><span class="eyebrow">${t('Ramadan · Aïd · Fête des mères')}</span><b>${t('Idées cadeaux')}</b></span><span class="btn2">${t('Voir les idées')}</span></a></section>
   <section class="wrap shop" id="boutique">
     <h2>${t('Toutes nos pièces')}</h2>
     ${products.length ? `<div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
@@ -280,6 +281,40 @@ page({
   </section>
 </main>`,
 });
+
+// ---- Idées cadeaux (option A : suggestions de 2 produits déjà en ligne, sans prix de coffret ; textes de Salma, page-idees-cadeaux.json)
+const bySlug = (s) => products.find((p) => p.slug === s);
+const COFFRETS = [
+  ['La table de fête', "Le service à thé doré (théière, plateau et six verres) et le tajine émaillé rose : de quoi servir le thé à la menthe et un plat mijoté, comme au Maroc. Une idée pour le Ramadan, l'Aïd ou une crémaillère.", [['service-a-the-marocain-dore'], ['tajine-emaille-classique']]],
+  ['Le duo de babouches', 'Des babouches en cuir suédé à pompon pour elle, des babouches berbères en cuir bleu pour lui. Chacun choisit sa pointure : du 36 au 41 pour elle, du 40 au 45 pour lui. Une idée pour un mariage ou la Saint-Valentin.', [['babouches-femme-cuir-suede-pompon'], ['babouches-homme-cuir-bleu']]],
+  ['Douceur pour maman', 'Des babouches en cuir suédé à pompon, dans la couleur de son choix, et la théière argentée Majester pour le thé à la menthe. Une idée pour la fête des mères.', [['babouches-femme-cuir-suede-pompon', 5], ['theiere-marocaine-argentee-majester']]],
+].map(([nom, texte, items]) => ({ nom, texte, items: items.map(([s, n]) => ({ p: bySlug(s), n })).filter((x) => x.p) })).filter((c) => c.items.length === 2);
+// Carte produit habituelle, avec au besoin une autre photo (n = numéro de photo, ex. babouches vieux rose)
+const giftCard = ({ p, n }) => n ? card(p).replace(IMG(p.models[0].imgs[0], 1), IMG(`${p.slug}-${n}`, 1)) : card(p);
+const GIFT_ON = COFFRETS.length > 0;
+if (GIFT_ON) {
+  const gp = (s, n, cls) => { const p = bySlug(s); return p ? `<a class="${cls}" href="${p.slug}.html"><img src="${IMG(`${s}-${n}`)}" alt="${esc(t(p.display))}"${cls === 'harc' ? '' : ' loading="lazy"'} width="900" height="1200"></a>` : ''; };
+  page({
+    file: 'idees-cadeaux.html',
+    title: `${t('Idées cadeaux')} – ${NAME}`,
+    desc: t("Des pièces de l'artisanat du Maroc, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage."),
+    og: IMG('service-a-the-marocain-dore-1').replace('/img/', ''),
+    body: `<main>
+  <section class="hero gifthero"><div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">${t('Ramadan · Aïd · Fête des mères')}</p>
+      <h1>${t('Idées cadeaux')}</h1>
+      <p class="lead">${t("Des pièces de l'artisanat du Maroc, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage.")}</p>
+      <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
+    </div>
+    <div class="hero-pics">${gp('service-a-the-marocain-dore', 1, 'harc')}<div class="hcol">${gp('tajine-emaille-classique', 1, 'hsmall')}${gp('babouches-femme-cuir-suede-pompon', 5, 'hsmall')}</div></div>
+  </div></section>
+  <section class="wrap coffrets">
+    ${COFFRETS.map((c) => `<article class="coffret"><div class="ctext"><h2>${t(c.nom)}</h2><p>${t(c.texte)}</p></div><div class="cduo">${giftCard(c.items[0])}<span class="cplus" aria-hidden="true">+</span>${giftCard(c.items[1])}</div></article>`).join('')}
+  </section>
+</main>`,
+  });
+}
 
 // ---- Pages produit
 for (const p of products) {
@@ -480,7 +515,7 @@ for (const L of LANGS) build(L);
 writeFileSync(OUT + 'data/catalogue.json', JSON.stringify(CATALOGUE, null, 1) + '\n');
 
 // ---- Fichiers techniques
-const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'livraison-retours.html', 'contact.html'];
+const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'livraison-retours.html', 'contact.html'];
 writeFileSync(OUT + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${LANGS.flatMap((l) => sitePages.map((f) => `<url><loc>${urlOf(l, f)}</loc>${LANGS.map((m) => `<xhtml:link rel="alternate" hreflang="${m}" href="${urlOf(m, f)}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
 writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 // Icône d'onglet : le sac jaune du logo du propriétaire (img/logo-lesoukoriental.png, 500x500), sur une pastille blanche arrondie
