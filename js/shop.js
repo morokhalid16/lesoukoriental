@@ -68,8 +68,21 @@
     }
     update();
   }
+  // Photo de la variante choisie (ex. une photo par couleur : « photos » = numéros des photos du modèle)
+  function varPhoto() {
+    var m = cur(), sels = vbox ? vbox.querySelectorAll('.vsel') : [];
+    m.variants.forEach(function (v, i) {
+      if (!v.photos || !sels[i]) return;
+      var k = v.photos[v.values.indexOf(sels[i].value)] - 1;
+      var big = m.big || m.imgs.map(function (n) { return '/img/' + n + '.jpg'; });
+      if (!(k >= 0) || !big[k]) return;
+      document.getElementById('gmain').src = big[k];
+      document.querySelectorAll('.gthumbs button').forEach(function (b, j) { b.classList.toggle('on', j === k); });
+    });
+  }
   function update() {
     showPrice();
+    varPhoto();
     if (!buy) return;
     var m = cur(), price = amount();
     var sels = document.querySelectorAll('.vsel');

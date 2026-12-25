@@ -478,7 +478,7 @@
   "qty": 10,
   "materials": ["Cuir suédé"],
   "images": ["photos pro Salma : babouches-femme-cuir-suede-pompon/site/1 (noir)", "photos pro Salma : babouches-femme-cuir-suede-pompon/site/2 (bleu)", "photos pro Salma : babouches-femme-cuir-suede-pompon/site/3 (bordeaux)", "photos pro Salma : babouches-femme-cuir-suede-pompon/site/4 (marron)", "photos pro Salma : babouches-femme-cuir-suede-pompon/site/5 (vieux rose)"],
-  "variants": [{"name": "Couleur", "values": ["Noir", "Bleu", "Bordeaux", "Marron", "Vieux rose"]}, {"name": "Pointure", "values": ["36", "37", "38", "39", "40", "41"]}]
+  "variants": [{"name": "Couleur", "values": ["Noir", "Bleu", "Bordeaux", "Marron", "Vieux rose"], "photos": [1, 2, 3, 4, 5]}, {"name": "Pointure", "values": ["36", "37", "38", "39", "40", "41"]}]
  },
  {
   "slug": "babouches-homme-cuir-bleu",
