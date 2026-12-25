@@ -135,6 +135,12 @@ add('fait découvrir l\'artisanat marocain fait main. Nos pièces viennent de pl
 add('Chaque objet est fabriqué à la main, ce qui le rend unique : de légères différences de forme, de couleur ou de motif sont la marque d\'un travail artisanal. Une question sur une pièce ou sur sa taille ? Écrivez-nous, nous vous répondons personnellement.', 'Every item is made by hand, which makes it unique: slight differences in shape, colour or pattern are the mark of craftsmanship. A question about a piece or its size? Write to us, we reply personally.', 'Cada objeto está hecho a mano, lo que lo hace único: pequeñas diferencias de forma, color o motivo son la marca del trabajo artesanal. ¿Una duda sobre una pieza o su tamaño? Escríbenos, te respondemos personalmente.', 'كل قطعة مصنوعة يدويًا، ما يجعلها فريدة: فالاختلافات الطفيفة في الشكل أو اللون أو النقش هي بصمة العمل الحرفي. هل لديكم سؤال عن قطعة أو مقاسها؟ راسلونا ونجيبكم بأنفسنا.');
 add('Avis de nos clients', 'Customer reviews', 'Opiniones de nuestros clientes', 'آراء زبنائنا');
 add('Avis reçu sur notre boutique Etsy.', 'Review received on our Etsy shop.', 'Opinión recibida en nuestra tienda de Etsy.', 'رأي وارد على متجرنا في إتسي.');
+// Avis sur les fiches produits
+add('Avis clients', 'Customer reviews', 'Opiniones de clientes', 'آراء العملاء');
+add('1 avis', '1 review', '1 opinión', 'تقييم واحد');
+add('{n} avis', '{n} reviews', '{n} opiniones', '{n} تقييمات');
+add('{n} sur 5', '{n} out of 5', '{n} de 5', '{n} من 5');
+add('Note moyenne : {n} sur 5', 'Average rating: {n} out of 5', 'Valoración media: {n} de 5', 'متوسط التقييم: {n} من 5');
 add('Client Apple', 'Apple customer', 'Cliente de Apple', 'زبون آبل');
 add('Fil d\'Ariane', 'Breadcrumb', 'Ruta de navegación', 'مسار التنقل');
 add('Plus que {n}', 'Only {n} left', 'Solo quedan {n}', 'بقي {n} فقط');

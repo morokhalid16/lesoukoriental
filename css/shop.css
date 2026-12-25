@@ -274,6 +274,13 @@ html,body{overflow-x:clip}
 .rev .stars{color:#c9822b;letter-spacing:2px;font-size:1.1rem}
 .rev blockquote{margin:8px 0;font-style:italic}
 .rev figcaption{font-size:.85rem;color:#7a6a58}
+/* Avis sur les fiches produits (affichés seulement s'il y a de vrais avis) */
+.prating{display:inline-flex;align-items:center;gap:6px;margin:-4px 0 8px;font-size:.92rem;color:#7a6a58;text-decoration:none}
+.prating:hover{color:var(--brand)}
+.prating .stars,.previews .rnote .stars{color:#c9822b;letter-spacing:2px;font-size:1.05rem}
+.prating b,.previews .rnote b{color:var(--ink)}
+.previews{margin:40px 0}
+.previews .rnote{margin:0 0 16px}
 
 /* Sélecteur de langue */
 .lang{position:relative;margin-inline-start:14px}

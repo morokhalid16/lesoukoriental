@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 28;
+const CSSV = 29;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -14,7 +14,13 @@ const IMGV = 3;
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp?v=${IMGV}` : `/img/${n}${small ? '-s' : ''}.jpg?v=${IMGV}`;
 // Un produit avec "masque": true reste dans les données mais n'apparaît pas sur le site
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8')).filter((p) => !p.masque);
-const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
+// Avis clients : data/reviews.json. Un avis = { name (prénom), ville (facultatif), date (AAAA-MM-JJ), stars (1 à 5), text (facultatif),
+// produit (facultatif : slug de la fiche ou du produit d'origine), source (facultatif : « Etsy », « e-mail »…), masque (facultatif) }.
+// UNIQUEMENT de vrais avis reçus, jamais d'avis inventé. Un avis mal rempli est ignoré.
+const reviews = (existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [])
+  .filter((r) => r && !r.masque && r.name && /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') && Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 5);
+// Une fiche produit affiche ses avis et sa note moyenne dès qu'elle a au moins ce nombre de vrais avis (sinon : rien n'apparaît)
+const AVIS_MIN_FICHE = 1;
 const stripe = existsSync(OUT + 'data/stripe-links.json') ? JSON.parse(readFileSync(OUT + 'data/stripe-links.json', 'utf8')) : {};
 // Livraison par zone : table unique dans data/livraison.json (seuil de livraison offerte et tarif par zone, pays, restrictions)
 const LIV = JSON.parse(readFileSync(OUT + 'data/livraison.json', 'utf8'));
@@ -76,6 +82,13 @@ const nk = (x) => x.replace(/[’‘]/g, "'").replace(/[\u00a0\u202f]/g, ' ').re
 const NDICT = L === 'fr' ? {} : Object.fromEntries(Object.entries(DICT[L]).map(([k, v]) => [nk(k), v]));
 const t = (s) => (L === 'fr' || !s ? s : NDICT[nk(s)] ?? (missing.add(s), s));
 const tn = (s, n) => t(s).replace('{n}', n);
+// Avis : étoiles, nombres et cartes d'avis (accueil et fiches produits)
+const LOC = LOCALE[L].replace('_', '-');
+const nb = (x) => x.toLocaleString(LOC, { maximumFractionDigits: 1 });
+const nAvis = (n) => (n === 1 ? t('1 avis') : tn('{n} avis', n));
+// Étoiles pleines : jamais plus de 0,25 au-dessus de la vraie moyenne (4,5 → 4 étoiles, 4,8 → 5)
+const STARS = (n, label) => { const f = Math.floor(n + 0.25); return `<span class="stars" role="img" aria-label="${esc(label)}">${'★'.repeat(f)}${'☆'.repeat(5 - f)}</span>`; };
+const REV = (r) => `<figure class="rev"><div>${STARS(r.stars, tn('{n} sur 5', r.stars))}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)}${r.ville ? ' · ' + esc(r.ville) : ''} · ${new Date(r.date).toLocaleDateString(LOC, { month: 'long', year: 'numeric' })}${r.source ? ' · ' + esc(r.source) : ''}</figcaption></figure>`;
 // Liste des pays du formulaire, noms dans la langue de la page, triés par ordre alphabétique
 const regionName = new Intl.DisplayNames([L], { type: 'region' });
 const PAYS_OPTIONS = LIV.pays_proposes.map((c) => [c, regionName.of(c)]).sort((a, b) => a[1].localeCompare(b[1], L))
@@ -246,7 +259,7 @@ page({
     ${products.length ? `<div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
     <div class="grid">${products.map(shopCards).join('')}</div>` : `<p class="empty">${t("Aucun produit n'est disponible pour le moment.")} <a href="contact.html">${t('Une question ? Écrivez-nous.')}</a></p>`}
   </section>
-  ${reviews.length >= 3 ? `<section class="wrap reviews"><h2>${t('Ce que disent nos clients')}</h2><p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
+  ${reviews.length >= 3 ? `<section class="wrap reviews"><h2>${t('Ce que disent nos clients')}</h2>${reviews.every((r) => r.source === 'Etsy') ? `<p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p>` : ''}<div class="rgrid">${reviews.map(REV).join('')}</div></section>` : ''}
   <section class="wrap faq" id="questions">
     <div class="faq-list">
       <h2>${t('Vos questions')}</h2>
@@ -285,6 +298,10 @@ for (const p of products) {
   ce.modeles.forEach((cm, i) => cm.variantes.forEach((cv, j) => { cv.langues[L] = p.models[i].variants[j].values.map(t); }));
   const d0 = descParts(m0.desc, m0.materials);
   const disp = t(p.display);
+  // Avis de cette fiche (avis rattachés à la page ou à l'un de ses modèles), du plus récent au plus ancien
+  const pav = reviews.filter((r) => r.produit && (r.produit === p.slug || p.models.some((m) => m.from === r.produit))).sort((a, b) => b.date.localeCompare(a.date));
+  const showAv = pav.length > 0 && pav.length >= AVIS_MIN_FICHE;
+  const moy = showAv ? Math.round((pav.reduce((s, r) => s + r.stars, 0) / pav.length) * 10) / 10 : 0;
   page({
     file: `${p.slug}.html`,
     title: `${disp} – ${t('artisanat marocain')} | ${NAME}`,
@@ -296,6 +313,12 @@ for (const p of products) {
       ...(p.materials.length ? { material: p.materials.join(', ') } : {}),
       brand: { '@type': 'Brand', name: NAME },
       offers: { '@type': 'Offer', url: urlOf(L, p.slug + '.html'), priceCurrency: 'EUR', price: p.price.toFixed(2), availability: avail ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition' },
+      // Note et avis pour Google : seulement quand la fiche affiche de vrais avis
+      ...(showAv ? {
+        aggregateRating: { '@type': 'AggregateRating', ratingValue: moy, reviewCount: pav.length, bestRating: 5, worstRating: 1 },
+        review: pav.slice(0, 20).map((r) => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, datePublished: r.date,
+          reviewRating: { '@type': 'Rating', ratingValue: r.stars, bestRating: 5, worstRating: 1 }, ...(r.text ? { reviewBody: r.text } : {}) })),
+      } : {}),
     }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: t('Boutique'), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 2, name: t(p.cat.label), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 3, name: disp }] }],
     body: `<main class="wrap product">
@@ -308,6 +331,7 @@ for (const p of products) {
     <div class="pdetail">
       <p class="pcat">${t(p.cat.label)}</p>
       <h1>${esc(disp)}</h1>
+      ${showAv ? `<a class="prating" href="#avis">${STARS(moy, tn('Note moyenne : {n} sur 5', nb(moy)))} <b>${nb(moy)}</b> · ${nAvis(pav.length)}</a>` : ''}
       <p class="price"><span id="pprice">${money(m0.price)}</span></p>
       <p class="plead" id="plead"${d0.lead ? '' : ' hidden'}>${d0.lead}</p>
       <div class="pdesc" id="pdesc"${d0.rest ? '' : ' hidden'}>${d0.rest}</div>
@@ -329,6 +353,7 @@ for (const p of products) {
       <script type="application/json" id="mdata">${JSON.stringify(mdata).replace(/</g, '\\u003c')}</script>
     </div>
   </div>
+  ${showAv ? `<section class="reviews previews" id="avis"><h2>${t('Avis clients')}</h2><p class="rnote">${STARS(moy, tn('Note moyenne : {n} sur 5', nb(moy)))} <b>${nb(moy)}</b> · ${nAvis(pav.length)}</p><div class="rgrid">${pav.map(REV).join('')}</div></section>` : ''}
   <section class="more"><h2>${t('Vous aimerez aussi')}</h2><div class="grid g4">${related.map(card).join('')}</div></section>
 </main>`,
   });
