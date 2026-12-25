@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 24;
+const CSSV = 25;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -132,10 +132,10 @@ const ZONES = [
   ['Maroc', 179, 24.9],
   ['États-Unis, Canada, pays du Golfe, Australie et reste du monde', 249, 59.9],
 ];
-const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
+const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
 const ZONES_TABLE = () => `<table class="zones"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
 const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
-const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a>${langMenu(file)}</nav></div></header>`;
+const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="contact.html">${t('Contact')}</a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p></div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>

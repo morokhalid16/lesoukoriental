@@ -38,6 +38,29 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
 .nav{display:flex;gap:26px}
 .nav a{color:var(--ink);text-decoration:none;font-weight:500}
 .nav a:hover{color:var(--brand)}
+.nav{align-items:center}
+/* menu « ☰ » (téléphone uniquement) */
+.mnav{display:none;position:relative}
+.mnav summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
+.mnav summary::-webkit-details-marker{display:none}
+.mlinks{position:absolute;inset-inline-end:0;top:calc(100% + 6px);display:flex;flex-direction:column;min-width:170px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:50}
+.mlinks a{padding:10px 12px;border-radius:8px}
+.mlinks a:hover{background:var(--soft)}
+@media(max-width:600px){
+  .site-header .wrap{height:60px;gap:10px}
+  .site-header .nav{gap:8px}
+  .nav .nlink{display:none}
+  .mnav{display:block}
+  .logo .lname small{display:none}
+  .logo .lname b{font-size:1.05rem}
+  .lang{margin-inline-start:0}
+  .lang summary{padding:6px 8px;height:40px}
+  .zones{font-size:.82rem}
+  .zones th,.zones td{padding:8px 6px}
+  .zones td+td,.zones th+th{white-space:normal}
+  .annonce{font-size:12px;letter-spacing:.02em}
+  .annonce b{white-space:nowrap}
+}
 /* hero */
 .hero{position:relative;overflow:hidden;padding:56px 0 64px}
 .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;position:relative;z-index:1}
@@ -127,6 +150,9 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
 .crumbs{font-size:.88rem;color:var(--muted);margin-bottom:18px}
 .crumbs a{color:var(--muted)}
 .pgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:start}
+/* les colonnes ne s'élargissent jamais au-delà de l'écran (bande des miniatures, champs) */
+.pgrid>*{min-width:0}
+html,body{overflow-x:clip}
 .gallery{position:sticky;top:90px}
 .gmain{border-radius:var(--r);overflow:hidden;background:var(--soft);aspect-ratio:3/4;border:1px solid var(--line)}
 .gmain img{width:100%;height:100%;object-fit:cover}
