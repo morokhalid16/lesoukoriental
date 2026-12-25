@@ -431,4 +431,31 @@
   });
   window.addEventListener('storage', function (e) { if (e.key === FKEY) favShow(); });
   favShow();
+
+  // ---- Accueil en scènes : chaque section entre au défilement (.rv → .in) et léger parallaxe ([data-px] → --p).
+  // Rien d'animé si le visiteur a choisi « réduire les animations » ; sans IntersectionObserver, tout s'affiche.
+  (function () {
+    var els = document.querySelectorAll('.rv');
+    if (!els.length) return;
+    var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calme || !('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+    els.forEach(function (e) { io.observe(e); });
+    var px = document.querySelectorAll('[data-px]'), attente = false;
+    function maj() {
+      attente = false;
+      var h = window.innerHeight;
+      px.forEach(function (e) {
+        var r = e.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > h + 100) return;
+        e.style.setProperty('--p', ((r.top + r.height / 2 - h / 2) / h).toFixed(3));
+      });
+    }
+    if (px.length) {
+      window.addEventListener('scroll', function () { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+      maj();
+    }
+  })();
 })();
