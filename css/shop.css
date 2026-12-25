@@ -202,6 +202,25 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
 .recap dd{text-align:end}
 .recap .rtot{font-weight:700;border-top:1px solid #e8dcc6;padding-top:6px;margin-top:2px}
 .btn.off{opacity:.45;pointer-events:none}
+/* Panier : icône de l'entête, bouton d'ajout, page Panier */
+.cartlink{position:relative;display:inline-flex;align-items:center}
+.ccount{position:absolute;top:-6px;inset-inline-end:-9px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand-d,#b5532f);color:#fff;font-size:.72rem;font-weight:700;line-height:18px;text-align:center}
+.qtyl input{width:90px;padding:8px 10px;border:1px solid #d9cdb8;border-radius:8px;font:inherit;background:#fff}
+.buy .btn2.big{display:block;text-align:center;margin-top:8px}
+.addmsg:empty{display:none}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:.9rem;cursor:pointer}
+.cart .cgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:start}
+.citems{list-style:none;margin:0;padding:0}
+.citem{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid #eee3d0}
+.citem img{width:84px;height:112px;object-fit:cover;border-radius:8px;background:#f6efe2}
+.cinfo{display:grid;gap:4px}
+.cname{font-weight:600;color:inherit;text-decoration:none}
+.copts{font-size:.88rem;color:var(--muted)}
+.cqty{display:grid;gap:8px;justify-items:end;font-size:.88rem}
+.cqty input{width:64px;padding:6px 8px;border:1px solid #d9cdb8;border-radius:8px;font:inherit}
+.cside .addr{margin-top:0}
+.cside #cclear{display:block;margin-top:14px}
+@media (max-width:760px){.cart .cgrid{grid-template-columns:1fr}.citem{grid-template-columns:64px 1fr}.citem img{width:64px;height:85px}.cqty{grid-column:2;justify-items:start;grid-auto-flow:column;align-items:center}}
 
 .reviews{margin:48px auto}
 .rnote{color:#7a6a58;margin:-6px 0 16px}

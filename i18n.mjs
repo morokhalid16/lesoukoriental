@@ -78,6 +78,20 @@ add('Choisissez votre pays', 'Choose your country', 'Elige tu país', 'اختر 
 add('Produit', 'Product', 'Producto', 'المنتج');
 add('Total', 'Total', 'Total', 'المجموع');
 add('offerte', 'free', 'gratis', 'مجاني');
+// Panier
+add('Panier', 'Basket', 'Cesta', 'السلة');
+add('Votre panier', 'Your basket', 'Tu cesta', 'سلتك');
+add('Votre panier est vide.', 'Your basket is empty.', 'Tu cesta está vacía.', 'سلتك فارغة.');
+add('Quantité', 'Quantity', 'Cantidad', 'الكمية');
+add('Ajouter au panier', 'Add to basket', 'Añadir a la cesta', 'أضف إلى السلة');
+add('Voir le panier', 'View basket', 'Ver la cesta', 'عرض السلة');
+add('Ajouté au panier.', 'Added to your basket.', 'Añadido a la cesta.', 'تمت الإضافة إلى السلة.');
+add('Stock maximum atteint pour ce produit.', 'Maximum stock reached for this product.', 'Has alcanzado el stock máximo de este producto.', 'لقد بلغت الحد الأقصى للمخزون من هذا المنتج.');
+add('Livraison calculée dans le panier, selon votre pays.', 'Delivery is calculated in the basket, based on your country.', 'El envío se calcula en la cesta, según tu país.', 'يُحسب التوصيل في السلة حسب بلدك.');
+add('Sous-total', 'Subtotal', 'Subtotal', 'المجموع الفرعي');
+add('Adresse de livraison', 'Delivery address', 'Dirección de entrega', 'عنوان التوصيل');
+add('Vider le panier', 'Empty the basket', 'Vaciar la cesta', 'إفراغ السلة');
+add('Retirer', 'Remove', 'Quitar', 'إزالة');
 add('Tapis non livré dans ce pays pour le moment.', 'Rugs cannot be delivered to this country for the moment.', 'Por el momento no enviamos alfombras a este país.', 'لا نوصل الزرابي إلى هذا البلد حاليًا.');
 add('Par PayPal ou carte bancaire. Nous ne voyons jamais vos données bancaires.', 'By PayPal or bank card. We never see your card details.', 'Con PayPal o tarjeta bancaria. Nunca vemos tus datos bancarios.', 'عبر باي بال أو البطاقة البنكية. لا نطّلع أبدًا على بياناتكم البنكية.');
 add('Une question ?', 'A question?', '¿Una pregunta?', 'عندكم سؤال؟');

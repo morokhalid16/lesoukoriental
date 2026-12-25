@@ -23,7 +23,7 @@
   var models = []; try { models = JSON.parse(dataEl.textContent); } catch (e) {}
   var msel = document.getElementById('msel');
   var vbox = document.getElementById('vbox');
-  var btn = document.getElementById('buybtn');
+  var btn = document.getElementById('buybtn');   // seulement si un lien Stripe existe pour ce produit
   var links = {}; if (buy) { try { links = JSON.parse(buy.dataset.links || '{}'); } catch (e) {} }
   function cur() { return models[msel ? +msel.value : 0] || models[0]; }
   function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -63,8 +63,8 @@
   }
   function cents(n) { return Math.round(n * 100); }
   function fmt(c) { return (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100)) + ' €'; }
-  // Calcul de la livraison, réutilisable (aujourd'hui le prix du produit, demain le sous-total du panier) :
-  // (montant en €, code pays) → { zone, livraison, total (en €), tapis_autorise } ; null si pays inconnu
+  // Calcul de la livraison, réutilisable : (montant en €, code pays) → { zone, livraison, total (en €), tapis_autorise } ; null si pas de pays
+  // Ici, le montant est le SOUS-TOTAL DU PANIER (une seule livraison par commande).
   function calculLivraison(montant, pays) {
     var z = pays ? zoneOf(pays) : null; if (!z) return null;
     var p = cents(montant), l = p >= cents(z.seuil) ? 0 : cents(z.tarif);
@@ -72,12 +72,6 @@
     return { zone: z.id, livraison: l / 100, total: (p + l) / 100, tapis_autorise: !r || r.indexOf(z.id) >= 0 };
   }
   window.calculLivraison = calculLivraison;
-  // Pour cette page : produit, livraison et total en centimes ; bloque = tapis vers une zone non livrée
-  function quote(price) {
-    var c = calculLivraison(price, paysSel ? paysSel.value : '');
-    if (!c) return null;
-    return { zone: c.zone, produit: cents(price), livraison: cents(c.livraison), total: cents(c.total), bloque: !!(buy && buy.dataset.cat === 'tapis' && !c.tapis_autorise) };
-  }
   function showPrice() {
     var p = amount();
     var pr = document.getElementById('pprice'); if (pr) pr.textContent = (p % 1 ? p.toFixed(2).replace('.', ',') : p) + ' €';
@@ -97,63 +91,137 @@
   function update() {
     showPrice();
     if (!buy) return;
-    var m = cur(), price = amount();
-    var sels = document.querySelectorAll('.vsel');
-    var vals = Array.prototype.map.call(sels, function (s) { return s.value; });
-    var key = msel ? m.name : vals[0];
-    var link = links[key] || buy.dataset.link;
-    if (link) { btn.href = link; btn.textContent = I.buy; return; }
-    var opts = Array.prototype.map.call(sels, function (s) { return s.dataset.name + ' : ' + s.value; }).join(', ');
-    var title = buy.dataset.title + (msel ? ' – ' + m.name : '');
-    var subject = 'Commande : ' + title + (opts && !msel ? ' (' + opts + ')' : (opts ? ' (' + opts + ')' : ''));
-    var mail = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Bonjour,\n\nJ\'ai payé : ' + title + (opts ? '\n' + opts : '') + '\nQuantité : 1\nNom et adresse de livraison (Maroc ou France) : \nTéléphone : \n\nMerci.');
-    buy.dataset.mail = mail; buy.dataset.title2 = title + (opts ? ' (' + opts + ')' : '');
-    // Montant envoyé à PayPal : prix du produit + livraison de la zone du pays choisi (même compte PayPal qu'avant, seul le montant change)
-    var q = quote(price);
-    var recap = document.getElementById('recap'), nz = document.getElementById('nozone');
-    if (recap) {
-      recap.hidden = !q || q.bloque;
-      if (q) { document.getElementById('rprod').textContent = fmt(q.produit); document.getElementById('rliv').textContent = q.livraison ? fmt(q.livraison) : I.free; document.getElementById('rtot').textContent = fmt(q.total); }
+    var m = cur();
+    if (btn) {                              // lien de paiement Stripe (aucun aujourd'hui) : comportement d'origine
+      var vals = Array.prototype.map.call(document.querySelectorAll('.vsel'), function (s) { return s.value; });
+      var link = links[msel ? m.name : vals[0]] || buy.dataset.link;
+      if (link) { btn.href = link; btn.textContent = I.buy; }
+      return;
     }
-    if (nz) { nz.hidden = !(q && q.bloque); nz.textContent = I.nozone || ''; }
-    btn.classList.toggle('off', !!(q && q.bloque)); btn.setAttribute('aria-disabled', q && q.bloque ? 'true' : 'false');
-    var c = q ? q.total : cents(price);
-    btn.href = 'https://www.paypal.me/jdfaded/' + (c % 100 ? (c / 100).toFixed(2) : c / 100) + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = I.pay;
-    btn.dataset.pp = btn.href;
+    var qEl = document.getElementById('qty');
+    if (qEl && m.qty) { qEl.max = m.qty; if (+qEl.value > m.qty) qEl.value = m.qty; }
   }
-  if (paysSel) paysSel.addEventListener('change', update);
+
+  // ---- Panier : gardé dans le navigateur du client (localStorage), sans compte client
+  var CKEY = 'souk-panier';
+  var cartEl = document.getElementById('cart');
+  var payBtn = document.getElementById('paybtn');
+  function cartGet() { try { var c = JSON.parse(localStorage.getItem(CKEY) || '[]'); return Array.isArray(c) ? c : []; } catch (e) { return []; } }
+  function cartSet(c) { try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) {} cartCount(); }
+  function cartCount() {
+    var n = 0; cartGet().forEach(function (it) { n += it.qty; });
+    var b = document.getElementById('ccount'); if (b) { b.textContent = n; b.hidden = !n; }
+  }
+  // Quantité déjà dans le panier pour un même produit et un même modèle (le stock est compté par modèle)
+  function inCart(c, slug, m, sauf) { var n = 0; c.forEach(function (it) { if (it.slug === slug && it.m === m && it.id !== sauf) n += it.qty; }); return n; }
+  cartCount();
+  window.addEventListener('storage', function (e) { if (e.key === CKEY) { cartCount(); if (cartEl) renderCart(); } });
+
+  // Page produit : « Ajouter au panier »
+  var addbtn = document.getElementById('addbtn');
+  if (buy && addbtn) addbtn.addEventListener('click', function () {
+    var m = cur(), mi = msel ? +msel.value : 0, slug = buy.dataset.slug;
+    var sels = vbox ? vbox.querySelectorAll('.vsel') : [];
+    var opts = Array.prototype.map.call(sels, function (s) { return s.dataset.name + ' : ' + s.value; }).join(', ');
+    var vals = Array.prototype.map.call(sels, function (s) { return s.value; }).join('|');
+    var qEl = document.getElementById('qty'), msg = document.getElementById('addmsg');
+    var max = m.qty || +qEl.max || 1;
+    var n = Math.max(1, Math.floor(+qEl.value || 1));
+    var c = cartGet(), deja = inCart(c, slug, mi);
+    if (deja + n > max) n = max - deja;
+    if (n <= 0) { msg.textContent = I.maxed; return; }
+    var id = slug + '#' + mi + '#' + vals, it = null;
+    c.forEach(function (x) { if (x.id === id) it = x; });
+    if (it) it.qty += n;
+    else c.push({ id: id, slug: slug, m: mi, max: max, cat: buy.dataset.cat, qty: n, prix: amount(), options: opts,
+      label: buy.dataset.label + (msel ? ' – ' + m.label : ''), titre: buy.dataset.title + (msel ? ' – ' + m.name : ''),
+      img: (m.small || [])[0] || '', page: location.pathname + (msel ? '?modele=' + encodeURIComponent(m.from) : '') });
+    cartSet(c);
+    msg.textContent = deja + n >= max ? I.added + ' ' + I.maxed : I.added;
+  });
+
+  // Page Panier
+  function cartTotals() {
+    var c = cartGet(), sub = 0, tapis = false;
+    c.forEach(function (it) { sub += cents(it.prix) * it.qty; if (it.cat === 'tapis') tapis = true; });
+    var liv = calculLivraison(sub / 100, paysSel ? paysSel.value : '');
+    return { items: c, sub: sub, liv: liv, bloque: !!(liv && tapis && !liv.tapis_autorise) };
+  }
+  function cartRecap() {
+    var t = cartTotals();
+    document.getElementById('rsub').textContent = fmt(t.sub);
+    document.getElementById('rliv').textContent = t.liv ? (t.liv.livraison ? fmt(cents(t.liv.livraison)) : I.free) : I.choose;
+    document.getElementById('rtot').textContent = fmt(t.liv ? cents(t.liv.total) : t.sub);
+    var nz = document.getElementById('nozone'); nz.hidden = !t.bloque; nz.textContent = I.nozone || '';
+    payBtn.classList.toggle('off', t.bloque); payBtn.setAttribute('aria-disabled', t.bloque ? 'true' : 'false');
+    // Montant envoyé à PayPal : total du panier (sous-total + livraison de la zone), même compte PayPal qu'avant
+    var c = t.liv ? cents(t.liv.total) : t.sub;
+    payBtn.href = 'https://www.paypal.me/jdfaded/' + (c % 100 ? (c / 100).toFixed(2) : c / 100) + 'EUR'; payBtn.target = '_blank'; payBtn.rel = 'noopener';
+    return t;
+  }
+  function renderCart() {
+    var c = cartGet();
+    document.getElementById('cempty').hidden = c.length > 0;
+    document.getElementById('cbox').hidden = !c.length;
+    var ul = document.getElementById('citems');
+    ul.innerHTML = c.map(function (it) {
+      return '<li class="citem"><a class="cimg" href="' + esc(it.page) + '"><img src="' + esc(it.img) + '" alt="" width="84" height="112"></a>'
+        + '<div class="cinfo"><a class="cname" href="' + esc(it.page) + '">' + esc(it.label) + '</a>' + (it.options ? '<span class="copts">' + esc(it.options) + '</span>' : '')
+        + '<span class="cprice">' + fmt(cents(it.prix)) + '</span></div>'
+        + '<div class="cqty"><label>' + esc(I.qty) + ' <input type="number" min="1" max="' + it.max + '" value="' + it.qty + '" data-id="' + esc(it.id) + '" inputmode="numeric"></label>'
+        + '<button type="button" class="linkbtn" data-rm="' + esc(it.id) + '">' + esc(I.remove) + '</button></div></li>';
+    }).join('');
+    ul.querySelectorAll('input[data-id]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var c2 = cartGet();
+        c2.forEach(function (it) {
+          if (it.id !== inp.dataset.id) return;
+          var libre = it.max - inCart(c2, it.slug, it.m, it.id);   // stock restant pour ce modèle
+          it.qty = Math.max(1, Math.min(Math.floor(+inp.value || 1), libre));
+        });
+        cartSet(c2); renderCart();
+      });
+    });
+    ul.querySelectorAll('button[data-rm]').forEach(function (b) {
+      b.addEventListener('click', function () { cartSet(cartGet().filter(function (it) { return it.id !== b.dataset.rm; })); renderCart(); });
+    });
+    if (c.length) cartRecap();
+  }
   // Message sous le bouton (sans fenêtre d'alerte)
   function note(html) {
     var p = document.getElementById('after') || document.createElement('p');
     p.id = 'after'; p.className = 'fine after'; p.innerHTML = html;
-    btn.parentNode.insertBefore(p, btn.nextSibling);
+    payBtn.parentNode.insertBefore(p, payBtn.nextSibling);
   }
-  if (buy) btn.addEventListener('click', function (e) {
-    if (!btn.dataset.pp) return;           // lien Stripe : comportement normal
-    e.preventDefault();
-    var f = document.getElementById('addr');
-    if (!f.reportValidity()) return;
-    var d = {}; new FormData(f).forEach(function (v, k) { d[k] = v; });
-    var price = amount(), q = quote(price);
-    if (!q || q.bloque) return;            // pays obligatoire ; tapis hors zones livrées : pas de commande
-    update();                              // lien PayPal recalculé avec le total du pays choisi
-    var pay = btn.dataset.pp;
-    var w = window.open('', '_blank');     // ouvert tout de suite pour ne pas être bloqué par le navigateur
-    function go() { if (w) w.location = pay; else location.href = pay; }
-    // Si l'enregistrement échoue : PayPal s'ouvre quand même, et un simple message (texte, sans lien ni messagerie) donne l'adresse de la boutique
-    function secours() { note(esc(I.err) + ' ' + esc(buy.dataset.email)); }
-    var sels = document.querySelectorAll('.vsel');
-    var order = { nom: d.nom, email: d.email, tel: d.tel, adresse: d.adresse, cp: d.cp, ville: d.ville, pays: d.pays, site: d.site || '',
-      produit: buy.dataset.title2, options: Array.prototype.map.call(sels, function (s) { return s.dataset.name + ' : ' + s.value; }).join(', '),
-      montant: price, livraison: q.livraison / 100, total: q.total / 100, zone: q.zone, langue: I.lang || '', page: location.pathname };
-    btn.textContent = I.sending;
-    var fini = false;
-    var minuteur = setTimeout(function () { if (!fini) { fini = true; btn.textContent = I.pay; go(); secours(); } }, 6000);
-    fetch('/api/commande', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) })
-      .then(function (r) { return r.json(); })
-      .then(function (r) { if (fini) return; fini = true; clearTimeout(minuteur); btn.textContent = I.pay; go(); if (r && r.ok) note(esc(I.saved)); else secours(); })
-      .catch(function () { if (fini) return; fini = true; clearTimeout(minuteur); btn.textContent = I.pay; go(); secours(); });
-  });
+  if (cartEl && payBtn) {
+    if (paysSel) paysSel.addEventListener('change', cartRecap);
+    document.getElementById('cclear').addEventListener('click', function () { cartSet([]); var a = document.getElementById('after'); if (a) a.remove(); renderCart(); });
+    payBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var f = document.getElementById('addr');
+      if (!f.reportValidity()) return;
+      var t = cartRecap();
+      if (!t.items.length || !t.liv || t.bloque) return;   // pays obligatoire ; tapis hors zones livrées : pas de paiement
+      var d = {}; new FormData(f).forEach(function (v, k) { d[k] = v; });
+      var pay = payBtn.href;
+      var w = window.open('', '_blank');     // ouvert tout de suite pour ne pas être bloqué par le navigateur
+      function go() { if (w) w.location = pay; else location.href = pay; }
+      // Si l'enregistrement échoue : PayPal s'ouvre quand même, et un simple message (texte, sans lien ni messagerie) donne l'adresse de la boutique
+      function secours() { note(esc(I.err) + ' ' + esc(cartEl.dataset.email)); }
+      var order = { nom: d.nom, email: d.email, tel: d.tel, adresse: d.adresse, cp: d.cp, ville: d.ville, pays: d.pays, site: d.site || '',
+        articles: t.items.map(function (it) { return { produit: it.titre, options: it.options, prix: it.prix, quantite: it.qty, categorie: it.cat }; }),
+        langue: I.lang || '', page: location.pathname };
+      payBtn.textContent = I.sending;
+      var fini = false;
+      var minuteur = setTimeout(function () { if (!fini) { fini = true; payBtn.textContent = I.pay; go(); secours(); } }, 6000);
+      fetch('/api/commande', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { if (fini) return; fini = true; clearTimeout(minuteur); payBtn.textContent = I.pay; go(); if (r && r.ok) note(esc(I.saved)); else secours(); })
+        .catch(function () { if (fini) return; fini = true; clearTimeout(minuteur); payBtn.textContent = I.pay; go(); secours(); });
+    });
+    renderCart();
+  }
+
   if (dataEl) {
     bindThumbs();
     // Adresse « ?modele=… » : lien partageable et conservé au changement de langue

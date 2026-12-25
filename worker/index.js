@@ -29,6 +29,8 @@ export default {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM commandes WHERE payee = 0 AND cree_le < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 days')"),
       env.DB.prepare("DELETE FROM commandes WHERE payee = 1 AND cree_le < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-3 years')"),
+      // Articles des commandes effacées ci-dessus
+      env.DB.prepare('DELETE FROM commande_articles WHERE commande_id NOT IN (SELECT id FROM commandes)'),
     ]);
   },
 };
@@ -42,23 +44,39 @@ async function commande(request, env, url) {
   if (!origin || new URL(origin).host !== url.host) return json({ ok: false, erreur: 'origine' }, 403);
   if (!env.DB) return json({ ok: false, erreur: 'base non configurée' }, 503);
   const brut = await request.text();
-  if (brut.length > 4000) return json({ ok: false, erreur: 'trop long' }, 413);
+  if (brut.length > 20000) return json({ ok: false, erreur: 'trop long' }, 413);
   let d;
   try { d = JSON.parse(brut); } catch { return json({ ok: false, erreur: 'format' }, 400); }
   if (d.site) return json({ ok: true }); // champ piège anti-robots : on ne garde rien
   const v = {};
   for (const [k, max] of Object.entries(LIMITES)) v[k] = String(d[k] ?? '').trim().slice(0, max);
-  const montant = Number(d.montant);
-  if (!v.nom || !v.adresse || !v.cp || !v.ville || !v.produit || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return json({ ok: false, erreur: 'champs' }, 400);
+  if (!v.nom || !v.adresse || !v.cp || !v.ville || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return json({ ok: false, erreur: 'champs' }, 400);
   const code = v.pays;
   if (!/^[A-Z]{2}$/.test(code) || !PAYS.has(code)) return json({ ok: false, erreur: 'pays' }, 400);
-  if (!Number.isFinite(montant) || montant <= 0 || montant > 10000) return json({ ok: false, erreur: 'montant' }, 400);
+  // Panier : 1 à 30 articles ; le sous-total, la livraison et le total sont recalculés ici
+  const brutArticles = Array.isArray(d.articles) ? d.articles : [];
+  if (!brutArticles.length || brutArticles.length > 30) return json({ ok: false, erreur: 'panier' }, 400);
+  const articles = [];
+  for (const a of brutArticles) {
+    const prix = Number(a && a.prix), quantite = Number(a && a.quantite);
+    const produit = String((a && a.produit) ?? '').trim().slice(0, 200);
+    if (!produit || !Number.isFinite(prix) || prix <= 0 || prix > 10000 || !Number.isInteger(quantite) || quantite < 1 || quantite > 20) return json({ ok: false, erreur: 'article' }, 400);
+    articles.push({ produit, options: String(a.options ?? '').trim().slice(0, 300), prix, quantite, categorie: String(a.categorie ?? '').trim().slice(0, 30) });
+  }
   const z = zoneDe(code);
-  const pc = Math.round(montant * 100), lc = pc >= Math.round(z.seuil * 100) ? 0 : Math.round(z.tarif * 100);
+  // Règle d'Omar : tapis livrés seulement dans certaines zones
+  const tapisOk = LIV.restrictions && LIV.restrictions.tapis;
+  if (tapisOk && !tapisOk.includes(z.id) && articles.some((a) => a.categorie === 'tapis')) return json({ ok: false, erreur: 'tapis' }, 400);
+  const pc = articles.reduce((s, a) => s + Math.round(a.prix * 100) * a.quantite, 0);
+  if (pc > 2000000) return json({ ok: false, erreur: 'montant' }, 400);
+  const lc = pc >= Math.round(z.seuil * 100) ? 0 : Math.round(z.tarif * 100);
+  const resume = articles.map((a) => `${a.quantite} × ${a.produit}${a.options ? ' (' + a.options + ')' : ''}`).join(' ; ').slice(0, 1000);
   const r = await env.DB.prepare(
     'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page, pays_code, zone, livraison, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  ).bind(new Date().toISOString(), v.produit, v.options, montant, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, nomPays(code), v.langue, v.page, code, z.id, lc / 100, (pc + lc) / 100).run();
-  return json({ ok: true, numero: r.meta && r.meta.last_row_id });
+  ).bind(new Date().toISOString(), resume, '', pc / 100, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, nomPays(code), v.langue, v.page, code, z.id, lc / 100, (pc + lc) / 100).run();
+  const id = r.meta && r.meta.last_row_id;
+  await env.DB.batch(articles.map((a) => env.DB.prepare('INSERT INTO commande_articles (commande_id, produit, options, prix, quantite, categorie) VALUES (?, ?, ?, ?, ?, ?)').bind(id, a.produit, a.options, a.prix, a.quantite, a.categorie)));
+  return json({ ok: true, numero: id });
 }
 
 // Comparaison à temps constant du mot de passe
@@ -91,7 +109,8 @@ async function admin(request, env, url) {
     return new Response(null, { status: 303, headers: { ...PRIVE, location: '/admin/commandes' } });
   }
   const { results } = await env.DB.prepare('SELECT * FROM commandes ORDER BY id DESC LIMIT 1000').all();
-  const cols = ['id', 'cree_le', 'payee', 'produit', 'options', 'montant', 'livraison', 'total', 'nom', 'email', 'tel', 'adresse', 'cp', 'ville', 'pays', 'zone', 'langue'];
+  // « produit » = la liste des articles (quantité × produit (options)) ; montant = sous-total du panier
+  const cols = ['id', 'cree_le', 'payee', 'produit', 'montant', 'livraison', 'total', 'nom', 'email', 'tel', 'adresse', 'cp', 'ville', 'pays', 'zone', 'langue'];
   if (url.pathname.endsWith('.csv')) {
     const cell = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
     const csv = '﻿' + [cols.join(';'), ...results.map((r) => cols.map((c) => cell(r[c])).join(';'))].join('\r\n');

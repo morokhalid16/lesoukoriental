@@ -121,7 +121,7 @@ const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slic
 const MARK = globalThis.MARKSVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
 const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – ${t('accueil')}"><span class="lbag"><img src="/img/logo-lesoukoriental.png" alt="" width="500" height="500"></span><span class="lname"><b>LeSoukOriental</b><small>online store</small></span></a>`;
 const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
-const header = (file) => `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a>${langMenu(file)}</nav></div></header>`;
+const header = (file) => `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}</nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p></div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>
@@ -154,7 +154,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 ${header(file)}
 ${body}
 ${footer}
-<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), free: t('offerte'), nozone: t('Tapis non livré dans ce pays pour le moment.'), lang: L })};window.LIVRAISON=${JSON.stringify(LIVJS)}</script>
+<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), free: t('offerte'), nozone: t('Tapis non livré dans ce pays pour le moment.'), added: t('Ajouté au panier.'), maxed: t('Stock maximum atteint pour ce produit.'), remove: t('Retirer'), qty: t('Quantité'), choose: t('Choisissez votre pays'), lang: L })};window.LIVRAISON=${JSON.stringify(LIVJS)}</script>
 <script src="/js/shop.js?v=${CSSV}" defer></script>
 ${script || ''}
 </body>
@@ -286,18 +286,13 @@ for (const p of products) {
       <p class="pnote">${t('Livraison incluse · Paiement sécurisé')}</p>
       ${p.models.length > 1 ? `<label class="vlabel">${t('Modèle')}<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select></label>` : ''}
       <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel" data-name="${esc(t(v.name))}">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</div>
-      ${avail ? `<div class="buy" id="buy" data-cat="${p.cat.id}" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
-        <form class="addr" id="addr" autocomplete="on"><h3>${t('Livraison')}</h3><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-        <input name="nom" placeholder="${t('Nom et prénom')}" required autocomplete="name">
-        <input name="email" type="email" placeholder="${t('E-mail')}" required autocomplete="email">
-        <input name="tel" type="tel" placeholder="${t('Téléphone')}" required autocomplete="tel">
-        <input name="adresse" placeholder="${t('Adresse (numéro et rue)')}" required autocomplete="street-address">
-        <div class="two"><input name="cp" placeholder="${t('Code postal')}" required autocomplete="postal-code"><input name="ville" placeholder="${t('Ville')}" required autocomplete="address-level2"></div>
-        <label class="vlabel">${t('Pays de livraison')}<select name="pays" id="pays" required autocomplete="country"><option value="">${t('Choisissez votre pays')}</option>${PAYS_OPTIONS}</select></label></form>
-        <dl class="recap" id="recap" hidden><dt>${t('Produit')}</dt><dd id="rprod"></dd><dt>${t('Livraison')}</dt><dd id="rliv"></dd><dt class="rtot">${t('Total')}</dt><dd class="rtot" id="rtot"></dd></dl>
-        <p class="stock out" id="nozone" hidden></p>
-        <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? t('Acheter') : t('Payer avec PayPal')}</a>
-        <p class="fine" id="buyfine">${single || Object.keys(map).length ? t('Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.') : t('Paiement par PayPal ou carte bancaire. Votre adresse nous est transmise avant le paiement.')}</p>
+      ${avail ? `<div class="buy" id="buy" data-cat="${p.cat.id}" data-slug="${p.slug}" data-title="${esc(p.display)}" data-label="${esc(disp)}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
+        ${single || Object.keys(map).length ? `<a class="btn big" id="buybtn" href="#">${t('Acheter')}</a>
+        <p class="fine" id="buyfine">${t('Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.')}</p>` : `<label class="vlabel qtyl">${t('Quantité')}<input type="number" id="qty" min="1" max="${p.qty}" value="1" inputmode="numeric"></label>
+        <button type="button" class="btn big" id="addbtn">${t('Ajouter au panier')}</button>
+        <a class="btn2 big" href="panier.html">${t('Voir le panier')}</a>
+        <p class="fine addmsg" id="addmsg" role="status"></p>
+        <p class="fine">${t('Livraison calculée dans le panier, selon votre pays.')}</p>`}
       </div>${p.qty <= 3 ? `<p class="stock">${tn('Plus que {n} en stock.', p.qty)}</p>` : ''}` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
       <ul class="trust"><li>${t('Artisanat du Maroc')}</li><li>${t('Livraison offerte au Maroc et en France')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
       <section class="pspecs" id="pspecs"${d0.specs ? '' : ' hidden'}><h2>${t('Caractéristiques')}</h2><dl id="pspecsl">${d0.specs}</dl></section>
@@ -308,6 +303,36 @@ for (const p of products) {
 </main>`,
   });
 }
+
+// ---- Page Panier : contenu rempli par js/shop.js à partir du panier gardé dans le navigateur (localStorage)
+page({
+  file: 'panier.html', noindex: true,
+  title: `${t('Votre panier')} – ${NAME}`,
+  desc: t('Votre panier'),
+  body: `<main class="wrap cart" id="cart" data-email="${EMAIL}">
+  <h1>${t('Votre panier')}</h1>
+  <p class="cempty" id="cempty" hidden>${t('Votre panier est vide.')} <a href="index.html#boutique">${t('Découvrir la boutique')}</a></p>
+  <div class="cgrid" id="cbox" hidden>
+    <ul class="citems" id="citems"></ul>
+    <div class="cside">
+      <form class="addr" id="addr" autocomplete="on"><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <label class="vlabel">${t('Pays de livraison')}<select name="pays" id="pays" required autocomplete="country"><option value="">${t('Choisissez votre pays')}</option>${PAYS_OPTIONS}</select></label>
+        <dl class="recap" id="recap"><dt>${t('Sous-total')}</dt><dd id="rsub"></dd><dt>${t('Livraison')}</dt><dd id="rliv">${t('Choisissez votre pays')}</dd><dt class="rtot">${t('Total')}</dt><dd class="rtot" id="rtot"></dd></dl>
+        <p class="stock out" id="nozone" hidden></p>
+        <h3>${t('Adresse de livraison')}</h3>
+        <input name="nom" placeholder="${t('Nom et prénom')}" required autocomplete="name">
+        <input name="email" type="email" placeholder="${t('E-mail')}" required autocomplete="email">
+        <input name="tel" type="tel" placeholder="${t('Téléphone')}" required autocomplete="tel">
+        <input name="adresse" placeholder="${t('Adresse (numéro et rue)')}" required autocomplete="street-address">
+        <div class="two"><input name="cp" placeholder="${t('Code postal')}" required autocomplete="postal-code"><input name="ville" placeholder="${t('Ville')}" required autocomplete="address-level2"></div>
+      </form>
+      <a class="btn big" id="paybtn" href="#">${t('Payer avec PayPal')}</a>
+      <p class="fine">${t('Paiement par PayPal ou carte bancaire. Votre adresse nous est transmise avant le paiement.')}</p>
+      <button type="button" class="linkbtn" id="cclear">${t('Vider le panier')}</button>
+    </div>
+  </div>
+</main>`,
+});
 
 // ---- Pages légales (à compléter avant mise en ligne)
 const FRONLY = new Set(['cgv.html', 'mentions-legales.html', 'confidentialite.html']);
