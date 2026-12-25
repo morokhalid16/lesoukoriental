@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 36;
+const CSSV = 37;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -275,6 +275,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}<meta property="og:tit
 <link rel="icon" href="/img/favicon.svg?v=${CSSV}" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/logo-lesoukoriental.png">
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/shop.css?v=${CSSV}">
+<script>document.documentElement.classList.add('js')</script>
 <script>(function(){try{var a=${altMap},c=document.documentElement.lang,s=localStorage.getItem('lang');if(/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent))return;var l=s;if(!l){var n=(navigator.language||'${DEF}').slice(0,2).toLowerCase();l=a[n]?n:'${DEF}';}if(l!==c&&a[l])location.replace(a[l]+location.search+location.hash);}catch(e){}})();</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 </head>
@@ -329,27 +330,69 @@ const PFAQ = (p) => [
 const SHIELD = '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>';
 // Tuiles de catégories (photo du premier produit de la catégorie)
 const tiles = ['the', 'tajines', 'tapis'].map((id) => { const c = CATS.find((x) => x.id === id); const p = products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean);
-page({
+// ---- Accueil en scènes (refonte « style 3D », demande du propriétaire du 25/12) : un produit qui flotte par scène,
+// sections qui entrent au défilement (js/shop.js, classe .rv), léger parallaxe ([data-px]), rien d'animé si « réduire les animations ».
+// Photo détourée img/detoure/<modèle>.png (livrée par Salma) si elle existe ; sinon la photo actuelle, dans un cadre en arche.
+const DETOURE = (slug) => (existsSync(OUT + 'img/detoure/' + slug + '.png') ? `/img/detoure/${slug}.png?v=${IMGV}` : null);
+// Sans détourage : version plein cadre de Salma (img/ig/, sans bandes blanches) si elle existe, sinon la photo du site
+const PLEIN = (img) => (existsSync(OUT + 'img/ig/' + img + '.jpg') ? `/img/ig/${img}.jpg?v=${IMGV}` : IMG(img));
+const floatImg = (from, img, alt, eager) => { const d = DETOURE(from); return `<figure class="float ${d ? 'cut' : 'framed'}" data-px><img src="${d || PLEIN(img)}" alt="${esc(alt)}" width="900" height="1200"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}><span class="fshadow" aria-hidden="true"></span></figure>`; };
+// [page, modèle (from), titre, texte] ; une scène n'apparaît que si le produit est en ligne
+const SCENES = [
+  ['service-a-the-marocain-dore', 'service-a-the-marocain-dore', 'Le thé', 'Une théière, un plateau et six verres assortis : tout pour servir le thé à la menthe.'],
+  ['theiere-marocaine-argentee-majester', 'theiere-marocaine-argentee-majester', 'La théière', 'Argentée, au dessin classique : pour préparer le thé, puis belle sur un plateau entre deux services.'],
+  ['tajine-emaille-classique', 'tajine-emaille-classique', 'Le tajine', 'En céramique émaillée, pour présenter et servir couscous et plats mijotés à table.'],
+  ['tapis-beni-ourain', 'tapis-beni-ourain-carreaux-orange', 'Le tapis', "Un tapis Beni Ourain en laine, dans l'esprit des tapis berbères du Moyen Atlas."],
+  ['babouches-femme-cuir-suede-pompon', 'babouches-femme-cuir-suede-pompon', 'Les babouches', 'En cuir suédé à pompon pour elle, en cuir bleu pour lui : à enfiler à la maison.'],
+].map(([s, from, titre, texte]) => { const p = products.find((x) => x.slug === s); const m = p && p.models.find((y) => y.from === from); return m ? { p, m, titre, texte } : null; }).filter(Boolean);
+const NSC = String(SCENES.length + 1).padStart(2, '0');
+const num = (i) => `<p class="snum"><b>${String(i).padStart(2, '0')}</b> / ${NSC}</p>`;
+const sceneHref = (p, m) => `${p.slug}.html${p.models.length > 1 ? '?modele=' + m.from : ''}`;
+const scenePrix = (p, m) => `${hasVarPrices(m) || (p.models.length > 1 && p.priceVaries) ? t('À partir de') + ' ' : ''}${money(minPrice(m))}`;
+// « La table marocaine » (façon « Try the Look ») : photos du service à thé et du tajine qui glissent + panneau du set (coffret « La table de fête »)
+const TABLE = ['service-a-the-marocain-dore', 'tajine-emaille-classique'].map((s) => products.find((x) => x.slug === s)).filter(Boolean);
+const pageAccueil = () => page({
   file: 'index.html',
   title: L === 'en' ? SEO_EN['index.html'][0] : `${NAME} – ${t("Décoration d'inspiration marocaine : services à thé, tajines, tapis")}`,
   desc: L === 'en' ? SEO_EN['index.html'][1] : t("Boutique de décoration d'inspiration marocaine : services à thé, théières, tajines, tapis berbères et babouches. Paiement sécurisé."),
   ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L },
     { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })) }],
-  body: `<main>
-  <section class="hero"><div class="wrap hero-grid${heroBig ? '' : ' solo'}">
-    <div class="hero-text">
+  body: `<main class="scenes">
+  ${SCENES.length ? `<section class="scene shero"><div class="wrap sgrid">
+    <div class="stext rv">
+      ${num(1)}
       <p class="eyebrow">${t('Style marocain')}</p>
       <h1>${t('Le thé, le tajine, le tapis.')}<br><em>${t('À la marocaine, chez vous.')}</em></h1>
       <p class="lead">${t('Services à thé, tajines et tapis berbères : des pièces de style marocain pour recevoir, cuisiner et réchauffer votre intérieur.')}</p>
-      <p class="hero-cta"><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a>${tiles.some((x) => x.c.id === 'tapis') ? `<a class="btn2" href="index.html?cat=tapis#boutique">${t('Voir les tapis')}</a>` : ''}</p>
-      <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
+      <p class="hero-cta"><a class="btn big" href="#boutique">${t('Découvrir la boutique')}</a><a class="btn2" href="${sceneHref(SCENES[0].p, SCENES[0].m)}">${esc(t(SCENES[0].p.display))} · ${scenePrix(SCENES[0].p, SCENES[0].m)}</a></p>
     </div>
-    ${heroBig ? `<div class="hero-pics"><a class="harc" href="${heroBig.href}"><img src="${heroBig.src}" alt="${esc(heroBig.alt)}" width="900" height="1200"></a>${heroSmall.length ? `<div class="hcol">${heroSmall.map((h) => `<a class="hsmall" href="${h.href}"><img src="${h.src}" alt="${esc(h.alt)}" loading="lazy" width="900" height="1200"></a>`).join('')}</div>` : ''}</div>` : ''}
-  </div></section>
+    <a class="svis rv" href="${sceneHref(SCENES[0].p, SCENES[0].m)}">${floatImg(SCENES[0].m.from, SCENES[0].m.imgs[0], t(SCENES[0].p.display), true)}</a>
+  </div><p class="scue" aria-hidden="true"><span>${t('Faites défiler')}</span><i></i></p></section>
+  ${SCENES.slice(1).map(({ p, m, titre, texte }, i) => `<section class="scene${i % 2 ? '' : ' flip'}${p.cat.id === 'tapis' ? ' slide' : ''}"><div class="wrap sgrid">
+    <div class="stext rv">
+      ${num(i + 2)}
+      <h2 class="stitle">${t(titre)}<span aria-hidden="true">.</span></h2>
+      <p class="lead">${t(texte)}</p>
+      <p class="sbuy"><a class="pill" href="${sceneHref(p, m)}">${t('Découvrir')}</a><span class="sprix">${esc(t(m.carte || p.display))} · ${scenePrix(p, m)}</span></p>
+    </div>
+    <a class="svis rv" href="${sceneHref(p, m)}" tabindex="-1" aria-hidden="true">${floatImg(m.from, m.imgs[0], '', false)}</a>
+  </div></section>`).join('')}
+  <div class="orbband" aria-hidden="true"><span class="orb" data-px></span></div>` : ''}
+  ${TABLE.length === 2 ? `<section class="wrap tlook rv" id="table">
+    <div class="tlhead">${num(SCENES.length + 1)}<h2 class="stitle">${t('La table marocaine')}<span aria-hidden="true">.</span></h2><p class="lead">${t('Le service à thé doré et le tajine émaillé rose, réunis pour recevoir comme au Maroc.')}</p></div>
+    <div class="tlgrid">
+      <div class="tlrail" tabindex="0" aria-label="${t('Faites glisser pour voir la table')}">${TABLE.flatMap((p) => p.models[0].imgs.slice(0, 3).map((n) => `<a href="${p.slug}.html"><img src="${PLEIN(n)}" alt="${esc(t(p.display))}" loading="lazy" width="900" height="1200"></a>`)).join('')}</div>
+      <aside class="tlpanel">
+        <h3>${t('Dans ce set')}</h3>
+        <ul>${TABLE.map((p) => `<li><a href="${p.slug}.html"><img src="${IMG(p.models[0].imgs[0], 1)}" alt="" loading="lazy" width="420" height="560"><span><b>${esc(t(p.display))}</b>${money(p.price)}</span></a></li>`).join('')}</ul>
+        ${COFFRETS_EN_VENTE ? coffretBuy('La table de fête') : `<a class="pill" href="idees-cadeaux.html">${t('Voir les idées')}</a>`}
+      </aside>
+    </div>
+  </section>` : ''}
+  <section class="bigword rv"><div class="wrap"><p class="bw">${t('Marhaba.')}</p><p class="lead">${t('« Bienvenue », en arabe : la porte du souk est ouverte.')}</p></div></section>
   <section class="values"><div class="wrap">
     ${VALUES.map(([ic, b, s]) => `<div class="val"><span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span><span class="vtx"><b>${t(b)}</b><span>${t(s)}</span></span></div>`).join('')}
   </div></section>
-  ${tiles.length ? `<section class="wrap cats"><h2>${t('Par où commencer ?')}</h2><div class="tiles">${tiles.map((x) => `<a class="tile" href="index.html?cat=${x.c.id}#boutique"><img src="${x.src}" alt="" loading="lazy" width="420" height="560"><span>${t(x.c.label)}</span></a>`).join('')}</div></section>` : ''}
   <section class="wrap giftband"><a class="giftlink" href="idees-cadeaux.html"><span class="gtx"><span class="eyebrow">${t('Ramadan · Aïd · Fête des mères')}</span><b>${t('Idées cadeaux')}</b></span><span class="btn2">${t('Voir les idées')}</span></a></section>
   <section class="wrap shop" id="boutique">
     <h2>${t('Toutes nos pièces')}</h2>
@@ -430,6 +473,8 @@ if (GIFT_ON) {
 </main>`,
   });
 }
+// Accueil écrit ici : il réutilise coffretBuy (« La table marocaine »), défini juste au-dessus
+pageAccueil();
 
 // ---- Mes favoris : toutes les cartes produits, cachées ; js/shop.js affiche celles gardées dans le navigateur
 page({
