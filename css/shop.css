@@ -177,6 +177,17 @@ html,body{overflow-x:clip}
 .pdesc h3{font-size:1.1rem;margin-top:1.2em}
 .mat{color:#4a3b30}
 .plead{color:#4a3b30;font-size:1.02rem;line-height:1.6;margin:-6px 0 20px}
+.garantie{display:flex;gap:14px;align-items:center;margin:18px 0 0;padding:14px 16px;background:var(--soft);border:1px solid var(--line);border-radius:14px}
+.garantie .vic{width:42px;height:42px}
+.garantie p{margin:0;font-size:.92rem;line-height:1.45;color:#4a3b30}
+.garantie b{display:block;color:var(--ink);font-size:.98rem}
+.garantie a{color:var(--brand)}
+.pfaq.faq{display:block;padding-top:0;margin:26px 0 8px}
+.pfaq.faq h2{font-size:1.1rem;margin:0 0 4px}
+.pfaq.faq summary{font-size:16px;padding:14px 0}
+.pfaq.faq summary::after{font-size:20px}
+.pfaq.faq details p{margin:-2px 0 14px;font-size:.93rem}
+.pfaq.faq details p a{color:var(--brand)}
 .pspecs{margin:22px 0 8px}
 .pspecs h2{font-size:1.1rem;margin:0 0 10px}
 .pspecs dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:0;font-size:.95rem}

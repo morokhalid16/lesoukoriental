@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 27;
+const CSSV = 28;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -138,7 +138,7 @@ const ZONES = [
   ['États-Unis, Canada, pays du Golfe, Australie et reste du monde', 249, 59.9],
 ];
 const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
-const ZONES_TABLE = () => `<table class="zones"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
+const ZONES_TABLE = () => `<table class="zones" id="tarifs"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
 const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
 const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="contact.html">${t('Contact')}</a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
@@ -211,6 +211,13 @@ const FAQ = [
   ['Et si mon colis arrive abîmé ?', 'Envoyez-nous une photo dans les 48 h suivant la réception : nous vous proposons un échange ou un remboursement, et les frais de retour sont à notre charge.'],
   ['Les pièces sont-elles toutes identiques ?', 'Ce sont des pièces artisanales : de légères différences de forme, de couleur ou de motif sont normales et font leur charme.'],
 ];
+// Mini FAQ des pages produit (SOUK-81) : mêmes réponses que la FAQ de l'accueil et la page Livraison et retours
+const PFAQ = (p) => [
+  ['Livrez-vous dans mon pays ?', p.cat.id === 'tapis' ? "Les tapis sont livrés en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc. La livraison est offerte dès 99 € en France ; pour les autres pays, le seuil et les frais dépendent de la zone." : FAQ[1][1], `<a href="livraison-retours.html#tarifs">${t('Voir les tarifs par pays')}</a>`],
+  FAQ[0], FAQ[3], FAQ[2],
+];
+// Garantie casse (règle déjà publiée : « Produit abîmé ou non conforme », page Livraison et retours)
+const SHIELD = '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>';
 // Tuiles de catégories (photo du premier produit de la catégorie)
 const tiles = ['the', 'tajines', 'tapis'].map((id) => { const c = CATS.find((x) => x.id === id); const p = products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean);
 page({
@@ -301,10 +308,10 @@ for (const p of products) {
     <div class="pdetail">
       <p class="pcat">${t(p.cat.label)}</p>
       <h1>${esc(disp)}</h1>
-      <p class="price"><span id="pprice">${money(m0.price)}</span> <small>${t('livraison calculée selon votre pays')}</small></p>
+      <p class="price"><span id="pprice">${money(m0.price)}</span></p>
       <p class="plead" id="plead"${d0.lead ? '' : ' hidden'}>${d0.lead}</p>
       <div class="pdesc" id="pdesc"${d0.rest ? '' : ' hidden'}>${d0.rest}</div>
-      <p class="pnote">${t('Livraison calculée selon votre pays · Paiement sécurisé')}</p>
+      <p class="pnote">${t('Paiement sécurisé')}</p>
       ${p.models.length > 1 ? `<label class="vlabel">${t('Modèle')}<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select></label>` : ''}
       <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel" data-name="${esc(t(v.name))}">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</div>
       ${avail ? `<div class="buy" id="buy" data-cat="${p.cat.id}" data-slug="${p.slug}" data-title="${esc(p.display)}" data-label="${esc(disp)}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
@@ -315,8 +322,10 @@ for (const p of products) {
         <p class="fine addmsg" id="addmsg" role="status"></p>
         <p class="fine">${t('Livraison calculée dans le panier, selon votre pays.')}</p>`}
       </div>${p.qty <= 3 ? `<p class="stock">${tn('Plus que {n} en stock.', p.qty)}</p>` : ''}` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
+      <div class="garantie"><span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24">${SHIELD}</svg></span><p><b>${t('Garantie casse')}</b> ${t('Produit abîmé à la livraison ? Échangé ou remboursé (photo sous 48 h).')} <a href="livraison-retours.html">${t('Voir les conditions')}</a></p></div>
       <ul class="trust"><li>${t('Artisanat du Maroc')}</li><li>${p.cat.id === 'tapis' ? t("Livré en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc") : t('Livraison dans le monde entier')}</li><li>${t('Délai de livraison : 2 à 3 semaines')}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
       <section class="pspecs" id="pspecs"${d0.specs ? '' : ' hidden'}><h2>${t('Caractéristiques')}</h2><dl id="pspecsl">${d0.specs}</dl></section>
+      <section class="pfaq faq"><h2>${t('Questions fréquentes')}</h2>${PFAQ(p).map(([q, a, more]) => `<details><summary>${t(q)}</summary><p>${t(a)}${more ? ' ' + more : ''}</p></details>`).join('')}</section>
       <script type="application/json" id="mdata">${JSON.stringify(mdata).replace(/</g, '\\u003c')}</script>
     </div>
   </div>

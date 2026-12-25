@@ -383,4 +383,15 @@ const D = [
 ];
 D.forEach((r) => add(...r));
 
+// Pages produit : garantie casse et mini FAQ (SOUK-81)
+[
+  ['Garantie casse', 'Breakage guarantee', 'Garantía contra roturas', 'ضمان الكسر'],
+  ['Produit abîmé à la livraison ? Échangé ou remboursé (photo sous 48 h).', 'Item damaged on delivery? Exchanged or refunded (photo within 48 hours).', '¿Producto dañado en la entrega? Se cambia o se reembolsa (foto en 48 h).', 'وصل المنتج تالفًا؟ نستبدله أو نرد ثمنه (صورة خلال 48 ساعة).'],
+  ['Voir les conditions', 'See the conditions', 'Ver las condiciones', 'الاطلاع على الشروط'],
+  ['Questions fréquentes', 'Frequently asked questions', 'Preguntas frecuentes', 'أسئلة شائعة'],
+  ['Livrez-vous dans mon pays ?', 'Do you deliver to my country?', '¿Hacen envíos a mi país?', 'هل توصلون إلى بلدي؟'],
+  ["Les tapis sont livrés en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc. La livraison est offerte dès 99 € en France ; pour les autres pays, le seuil et les frais dépendent de la zone.", 'Rugs are delivered to France, the European Union, the United Kingdom, Switzerland and Morocco. Delivery is free from €99 in France; for other countries, the threshold and the fees depend on the zone.', 'Las alfombras se envían a Francia, la Unión Europea, el Reino Unido, Suiza y Marruecos. El envío es gratuito a partir de 99 € en Francia; para los demás países, el umbral y los gastos dependen de la zona.', 'تُوصَّل الزرابي إلى فرنسا والاتحاد الأوروبي والمملكة المتحدة وسويسرا والمغرب. التوصيل مجاني ابتداءً من 99 € في فرنسا؛ أما في البلدان الأخرى فيتوقف الحد الأدنى والرسوم على المنطقة.'],
+  ['Voir les tarifs par pays', 'See rates by country', 'Ver las tarifas por país', 'الاطلاع على الأسعار حسب البلد'],
+].forEach((r) => add(...r));
+
 export const DICT = { en: E, es: S, ar: A };
