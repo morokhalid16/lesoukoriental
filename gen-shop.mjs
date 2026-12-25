@@ -1,7 +1,7 @@
 // Générateur du site « Le Souk Oriental » (boutique statique, paiement via liens Stripe)
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { LANGS, LANG_LABEL, LOCALE, DICT } from './i18n.mjs';
-const OUT = '/Users/khalidmoro/Desktop/Projects/lesoukoriental/';
+const OUT = decodeURIComponent(new URL('./', import.meta.url).pathname); // dossier du générateur (marche aussi dans un espace de travail git)
 const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
