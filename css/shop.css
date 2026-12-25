@@ -423,7 +423,7 @@ html,body{overflow-x:clip}
 html.js .rv{opacity:0;transform:translateY(42px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 html.js .scene.slide .svis.rv{transform:translateX(-18%)}
 html[dir=rtl].js .scene.slide .svis.rv{transform:translateX(18%)}
-html.js .rv.in,html.js .scene.slide .svis.rv.in{opacity:1;transform:none}
+html.js .rv.in{opacity:1;transform:none}
 html.js .svis.rv{transition-delay:.12s}
 html.js .rv:not(.in){animation:rvsecours 0s 4s forwards}
 @keyframes rvsecours{to{opacity:1;transform:none}}
@@ -435,12 +435,6 @@ html.js .rv:not(.in){animation:rvsecours 0s 4s forwards}
   .scue{display:none}
   .tlgrid{grid-template-columns:1fr}
   .tlpanel{position:static}
-}
-/* Téléphone : les grands titres tiennent sur la largeur (ex. « LAS BABUCHAS. » à 375 px) */
-@media (max-width:480px){
-  .stitle{font-size:9.2vw}
-  .shero h1{font-size:9.6vw}
-  .bw{font-size:15vw}
 }
 @media (prefers-reduced-motion:reduce){
   .float img,.fshadow,.scue i{animation:none}
