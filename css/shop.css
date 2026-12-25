@@ -196,6 +196,12 @@ h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;l
 .addr h3{margin:0;font-size:1rem}
 .addr input,.addr select{width:100%;padding:10px 12px;border:1px solid #d9cdb8;border-radius:8px;font:inherit;background:#fff}
 .addr .two{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+/* Récapitulatif produit + livraison = total (livraison par zone) */
+.recap{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0 0 14px;padding:12px 14px;border:1px solid #e8dcc6;border-radius:8px;background:#fbf6ee;font-size:.95rem}
+.recap dt,.recap dd{margin:0}
+.recap dd{text-align:end}
+.recap .rtot{font-weight:700;border-top:1px solid #e8dcc6;padding-top:6px;margin-top:2px}
+.btn.off{opacity:.45;pointer-events:none}
 
 .reviews{margin:48px auto}
 .rnote{color:#7a6a58;margin:-6px 0 16px}

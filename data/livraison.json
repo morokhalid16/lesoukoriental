@@ -1,0 +1,18 @@
+{
+  "_lisez_moi": "Livraison par zone (règle d'Omar validée par le propriétaire, 25/12). Si le prix du produit >= seuil : livraison offerte ; sinon : livraison = tarif. Montants en euros. Un pays (code ISO à 2 lettres) absent de toutes les zones va dans la zone 'defaut'. Pour changer un seuil ou un tarif, modifiez seulement ce fichier, puis régénérez le site.",
+  "defaut": "reste-du-monde",
+  "zones": [
+    { "id": "france", "nom": "France", "seuil": 99, "tarif": 9.90, "pays": ["FR", "MC", "AD"] },
+    { "id": "union-europeenne", "nom": "Union européenne", "seuil": 149, "tarif": 19.90, "pays": ["DE", "AT", "BE", "BG", "CY", "HR", "DK", "ES", "EE", "FI", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "CZ", "RO", "SK", "SI", "SE"] },
+    { "id": "royaume-uni-suisse", "nom": "Royaume-Uni et Suisse", "seuil": 149, "tarif": 19.90, "pays": ["GB", "CH"] },
+    { "id": "maroc", "nom": "Maroc", "seuil": 179, "tarif": 24.90, "pays": ["MA"] },
+    { "id": "etats-unis-canada", "nom": "États-Unis et Canada", "seuil": 249, "tarif": 59.90, "pays": ["US", "CA"] },
+    { "id": "golfe", "nom": "Golfe", "seuil": 249, "tarif": 59.90, "pays": ["SA", "AE", "QA", "KW", "BH", "OM"] },
+    { "id": "australie", "nom": "Australie", "seuil": 249, "tarif": 59.90, "pays": ["AU"] },
+    { "id": "reste-du-monde", "nom": "Reste du monde", "seuil": 249, "tarif": 59.90, "pays": [] }
+  ],
+  "_restrictions": "Catégories livrées seulement dans certaines zones (ailleurs : commande bloquée avec un message).",
+  "restrictions": { "tapis": ["france", "union-europeenne", "royaume-uni-suisse", "maroc"] },
+  "_pays_proposes": "Liste des pays du formulaire (codes ISO). Les noms sont traduits automatiquement dans chaque langue. L'outre-mer français a ses propres codes (GP, MQ, GF, RE, YT, PM, BL, MF, WF, PF, NC) : zone 'defaut'. Volontairement absents, en attendant la décision du propriétaire (sanctions internationales, PayPal) : Russie (RU), Biélorussie (BY), Iran (IR), Corée du Nord (KP), Syrie (SY), Cuba (CU).",
+  "pays_proposes": ["AF", "ZA", "AL", "DZ", "DE", "AD", "AO", "AG", "SA", "AR", "AM", "AU", "AT", "AZ", "BS", "BH", "BD", "BB", "BE", "BZ", "BJ", "BT", "BO", "BA", "BW", "BR", "BN", "BG", "BF", "BI", "KH", "CM", "CA", "CV", "CL", "CN", "CY", "CO", "KM", "CG", "CD", "KR", "CR", "CI", "HR", "DK", "DJ", "DM", "EG", "AE", "EC", "ER", "ES", "EE", "SZ", "US", "ET", "FJ", "FI", "FR", "GA", "GM", "GE", "GH", "GR", "GD", "GT", "GN", "GW", "GQ", "GY", "HT", "HN", "HK", "HU", "IN", "ID", "IQ", "IE", "IS", "IL", "IT", "JM", "JP", "JO", "KZ", "KE", "KG", "KI", "XK", "KW", "LA", "LS", "LV", "LB", "LR", "LY", "LI", "LT", "LU", "MO", "MK", "MG", "MY", "MW", "MV", "ML", "MT", "MA", "MH", "MU", "MR", "MX", "FM", "MD", "MC", "MN", "ME", "MZ", "MM", "NA", "NR", "NP", "NI", "NE", "NG", "NO", "NZ", "OM", "UG", "UZ", "PK", "PW", "PS", "PA", "PG", "PY", "NL", "PE", "PH", "PL", "PT", "QA", "RO", "GB", "RW", "KN", "SM", "VC", "LC", "SB", "SV", "WS", "ST", "SN", "RS", "SC", "SL", "SG", "SK", "SI", "SO", "SD", "SS", "LK", "SE", "CH", "SR", "TJ", "TW", "TZ", "TD", "CZ", "TH", "TL", "TG", "TO", "TT", "TN", "TM", "TR", "TV", "UA", "UY", "VU", "VA", "VE", "VN", "YE", "ZM", "ZW", "GP", "MQ", "GF", "RE", "YT", "PM", "BL", "MF", "WF", "PF", "NC"]
+}

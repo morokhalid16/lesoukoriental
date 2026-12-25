@@ -72,6 +72,13 @@ add('Fait main au Maroc', 'Handmade in Morocco', 'Hecho a mano en Marruecos', '�
 add('Artisanat du Maroc', 'Moroccan craftsmanship', 'Artesanía de Marruecos', 'صناعة تقليدية مغربية');
 add('Des pièces artisanales, jamais deux tout à fait identiques.', 'Handcrafted pieces, no two exactly alike.', 'Piezas artesanales, nunca dos exactamente iguales.', 'قطع يدوية، لا تتطابق قطعتان تمامًا.');
 add('Paiement par PayPal', 'Pay with PayPal', 'Pago con PayPal', 'الدفع عبر باي بال');
+// Livraison par zone (formulaire de commande)
+add('Pays de livraison', 'Delivery country', 'País de entrega', 'بلد التوصيل');
+add('Choisissez votre pays', 'Choose your country', 'Elige tu país', 'اختر بلدك');
+add('Produit', 'Product', 'Producto', 'المنتج');
+add('Total', 'Total', 'Total', 'المجموع');
+add('offerte', 'free', 'gratis', 'مجاني');
+add('Tapis non livré dans ce pays pour le moment.', 'Rugs cannot be delivered to this country for the moment.', 'Por el momento no enviamos alfombras a este país.', 'لا نوصل الزرابي إلى هذا البلد حاليًا.');
 add('Par PayPal ou carte bancaire. Nous ne voyons jamais vos données bancaires.', 'By PayPal or bank card. We never see your card details.', 'Con PayPal o tarjeta bancaria. Nunca vemos tus datos bancarios.', 'عبر باي بال أو البطاقة البنكية. لا نطّلع أبدًا على بياناتكم البنكية.');
 add('Une question ?', 'A question?', '¿Una pregunta?', 'عندكم سؤال؟');
 add('Écrivez-nous, nous répondons personnellement.', 'Write to us, we reply personally.', 'Escríbenos, respondemos personalmente.', 'راسلونا، نجيب بأنفسنا.');
