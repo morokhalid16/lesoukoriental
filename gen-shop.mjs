@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 21;
+const CSSV = 23;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -33,7 +33,7 @@ const CATS = [
   { id: 'mode', label: 'Foulards & sacs', re: /foulard|sac/ },
   { id: 'tapis', label: 'Tapis', re: /tapis/ },
 ];
-const norm = (p) => ({ ...p, variants: p.variants.map((v) => ({ name: VNAME[v.name] || v.name, values: v.values.map((x) => VVAL[x] || x), ...(v.prices ? { prices: v.prices } : {}) })) });
+const norm = (p) => ({ ...p, variants: p.variants.map((v) => ({ name: VNAME[v.name] || v.name, values: v.values.map((x) => VVAL[x] || x), ...(v.prices ? { prices: v.prices } : {}), ...(v.photos ? { photos: v.photos } : {}) })) });
 // Prix le plus bas d'un modèle (une variante peut avoir un prix par valeur : « prices »)
 const minPrice = (m) => Math.min(m.price, ...m.variants.flatMap((v) => v.prices || []));
 const hasVarPrices = (m) => m.variants.some((v) => v.prices && v.prices.some((x) => x !== m.price));
@@ -91,8 +91,9 @@ function descParts(d, materials = []) {
   const lines = d.replace(/\p{Extended_Pictographic}/gu, '').split(/\n+/).map((l) => t(l.trim())).filter(Boolean);
   const specs = [], rest = [];
   for (const l of lines) {
-    const m = l.match(/^([^:.]{2,28}) : (.+)$/);
-    if (m) specs.push([m[1], m[2]]); else rest.push(l);
+    // « Clé : valeur » en français, « Key: value » dans les traductions (clé courte, sans point)
+    const m = l.match(/^([^:.：]{2,28})\s?[:：]\s(.+)$/);
+    if (m) specs.push([m[1].trim(), m[2]]); else rest.push(l);
   }
   let lead = '';
   if (rest.length) {
@@ -249,7 +250,7 @@ for (const p of products) {
   const m0 = p.models[0];
   const imgs = m0.imgs;
   const allImgs = p.models.flatMap((m) => m.imgs);
-  const mdata = p.models.map((m) => ({ name: m.name, from: m.from, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, big: m.imgs.map((n) => IMG(n)), small: m.imgs.map((n) => IMG(n, 1)), variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}) })), ...descParts(m.desc, m.materials) }));
+  const mdata = p.models.map((m) => ({ name: m.name, from: m.from, label: t(m.name), price: m.price, qty: m.qty, imgs: m.imgs, big: m.imgs.map((n) => IMG(n)), small: m.imgs.map((n) => IMG(n, 1)), variants: m.variants.map((v) => ({ name: t(v.name), values: v.values.map(t), ...(v.prices ? { prices: v.prices } : {}), ...(v.photos ? { photos: v.photos } : {}) })), ...descParts(m.desc, m.materials) }));
   const d0 = descParts(m0.desc, m0.materials);
   const disp = t(p.display);
   page({
