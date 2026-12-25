@@ -403,6 +403,17 @@ D.forEach((r) => add(...r));
   ['Des babouches en cuir suédé à pompon, dans la couleur de son choix, et la théière argentée Majester pour le thé à la menthe. Une idée pour la fête des mères.', 'Suede babouches with a tassel, in the colour of her choice, and the silver Majester teapot for mint tea. A gift idea for Mother\'s Day.', 'Babuchas de ante con borla, en el color que prefiera, y la tetera plateada Majester para el té a la menta. Una idea para el Día de la Madre.', 'بلغة من الجلد المخملي بشرابة، باللون الذي تختاره، وإبريق ماجستر الفضي للشاي بالنعناع. فكرة هدية لعيد الأم.'],
 ].forEach((r) => add(...r));
 
+// Recherche et favoris
+[
+  ['Rechercher une pièce', 'Search for a piece', 'Buscar una pieza', 'ابحث عن قطعة'],
+  ['Aucune pièce ne correspond à votre recherche.', 'No piece matches your search.', 'Ninguna pieza coincide con su búsqueda.', 'لا توجد قطعة تطابق بحثك.'],
+  ['Ajouter aux favoris', 'Add to favourites', 'Añadir a favoritos', 'أضف إلى المفضلة'],
+  ['Retirer des favoris', 'Remove from favourites', 'Quitar de favoritos', 'إزالة من المفضلة'],
+  ['Mes favoris', 'My favourites', 'Mis favoritos', 'مفضلتي'],
+  ['Les pièces que vous avez gardées, sur cet appareil.', 'The pieces you have saved, on this device.', 'Las piezas que ha guardado, en este dispositivo.', 'القطع التي احتفظت بها، على هذا الجهاز.'],
+  ["Vous n'avez pas encore de favori. Touchez le cœur sur une fiche produit pour la garder ici.", "You don't have any favourites yet. Tap the heart on a product page to keep it here.", 'Todavía no tiene favoritos. Toque el corazón en la ficha de un producto para guardarlo aquí.', 'ليست لديك مفضلات بعد. المس القلب في صفحة المنتج للاحتفاظ به هنا.'],
+].forEach((r) => add(...r));
+
 // Page « Professionnels »
 [
   ['Professionnels', 'Businesses', 'Profesionales', 'المهنيون'],

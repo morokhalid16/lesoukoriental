@@ -221,6 +221,22 @@ html,body{overflow-x:clip}
   .logo .lname b{font-size:.98rem}
   .lang summary{padding:6px 7px}
 }
+/* Recherche dans la boutique */
+.psearch{display:flex;align-items:center;gap:10px;max-width:420px;margin:0 0 16px;padding:0 16px;height:46px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.psearch:focus-within{border-color:var(--brand)}
+.psearch svg{flex:none;width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round}
+.psearch input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:1rem;color:var(--ink)}
+.noresult[hidden],.favpage [hidden]{display:none}
+/* Favoris */
+.favlink{position:relative;display:inline-flex;align-items:center;color:inherit}
+.favbtn{display:inline-flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:6px 14px 6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:.88rem;color:var(--ink);cursor:pointer}
+.favbtn svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:1.8;stroke-linejoin:round}
+.favbtn[aria-pressed="true"] svg{fill:var(--brand)}
+.favbtn:hover{border-color:var(--brand)}
+.favpage{padding-block:44px 70px}
+.favpage h1{font-size:2.3rem;margin-bottom:.2em}
+.fnote{color:var(--muted);margin:0 0 26px}
+@media(max-width:600px){.favlink{display:none}}
 /* Réseaux sociaux (pied de page) */
 .socials{display:flex;gap:10px;margin:14px 0 0}
 .socials a{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}

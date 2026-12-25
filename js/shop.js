@@ -4,15 +4,24 @@
   // Filtre par catégorie (accueil)
   var chips = document.querySelectorAll('.chip');
   var cards = document.querySelectorAll('.shop .pcard');
+  var search = document.getElementById('psearch'), noRes = document.getElementById('noresult'), curF = 'all';
+  // Texte sans accents ni majuscules, pour la recherche
+  function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function setFilter(f) {
+    curF = f;
     chips.forEach(function (c) { var on = c.dataset.filter === f; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    // « Tout » : une carte par page ; catégorie : une carte par modèle
+    // « Tout » : une carte par page ; catégorie : une carte par modèle. Recherche : tous les mots tapés doivent se trouver dans la carte
+    var words = norm(search ? search.value : '').split(/\s+/).filter(Boolean), n = 0;
     cards.forEach(function (c) {
       var v = c.dataset.view;
-      var show = f === 'all' ? v !== 'modele' : (v !== 'groupe' && c.dataset.cat === f);
+      var show = f === 'all' && !words.length ? v !== 'modele' : (v !== 'groupe' && (f === 'all' || c.dataset.cat === f));
+      if (show && words.length) { var txt = norm(c.textContent); show = words.every(function (w) { return txt.indexOf(w) >= 0; }); }
+      if (show) n++;
       c.classList.toggle('hide', !show);
     });
+    if (noRes) noRes.hidden = n > 0;
   }
+  if (search) search.addEventListener('input', function () { setFilter(curF); });
   chips.forEach(function (c) { c.addEventListener('click', function () { setFilter(c.dataset.filter); }); });
   var q = new URLSearchParams(location.search).get('cat');
   if (q && chips.length) setFilter(q);
@@ -257,4 +266,31 @@
     if (msel && mi > 0) { msel.value = String(mi); onModel(); syncUrl(); }
     else { if (msel && mi === 0) syncUrl(); update(); }
   }
+
+  // Favoris : liste de pages produits gardée dans le navigateur (aucun compte, aucune donnée personnelle)
+  var FKEY = 'souk_favoris';
+  function favGet() { try { var f = JSON.parse(localStorage.getItem(FKEY) || '[]'); return Array.isArray(f) ? f : []; } catch (e) { return []; } }
+  function favSet(f) { try { localStorage.setItem(FKEY, JSON.stringify(f)); } catch (e) {} favShow(); }
+  var favBtn = document.getElementById('favbtn'), favGrid = document.getElementById('favgrid');
+  function favShow() {
+    var f = favGet(), fc = document.getElementById('fcount');
+    if (fc) { fc.textContent = f.length; fc.hidden = !f.length; }
+    if (favBtn) {
+      var on = f.indexOf(favBtn.dataset.slug) >= 0;
+      favBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      favBtn.querySelector('span').textContent = on ? favBtn.dataset.on : favBtn.dataset.off;
+    }
+    if (favGrid) {
+      var n = 0;
+      favGrid.querySelectorAll('.pcard').forEach(function (c) { var on = f.indexOf(c.dataset.slug) >= 0; c.classList.toggle('hide', !on); if (on) n++; });
+      var em = document.getElementById('favempty'); if (em) em.hidden = n > 0;
+    }
+  }
+  if (favBtn) favBtn.addEventListener('click', function () {
+    var f = favGet(), s = favBtn.dataset.slug, i = f.indexOf(s);
+    if (i >= 0) f.splice(i, 1); else f.push(s);
+    favSet(f);
+  });
+  window.addEventListener('storage', function (e) { if (e.key === FKEY) favShow(); });
+  favShow();
 })();

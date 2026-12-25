@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 31;
+const CSSV = 32;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -21,6 +21,8 @@ const reviews = (existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync
   .filter((r) => r && !r.masque && r.name && /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') && Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 5);
 // Une fiche produit affiche ses avis et sa note moyenne dès qu'elle a au moins ce nombre de vrais avis (sinon : rien n'apparaît)
 const AVIS_MIN_FICHE = 1;
+// Favoris (gardés dans le navigateur du visiteur, sans compte)
+const HEART = '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>';
 // Réseaux sociaux du pied de page : seuls les comptes remplis dans data/reseaux.json (adresses https données par le propriétaire) s'affichent
 const SOCIAL = existsSync(OUT + 'data/reseaux.json') ? JSON.parse(readFileSync(OUT + 'data/reseaux.json', 'utf8')) : {};
 const SOCIAL_ICONS = {
@@ -166,7 +168,7 @@ const ZONES = [
 const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
 const ZONES_TABLE = () => `<table class="zones" id="tarifs"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
 const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
-const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a class="nlink" href="contact.html">${t('Contact')}</a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
+const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a class="nlink" href="contact.html">${t('Contact')}</a><a class="favlink" href="favoris.html" aria-label="${t('Mes favoris')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${HEART}</svg><span class="ccount" id="fcount" hidden>0</span></a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="favoris.html">${t('Mes favoris')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p>${SOCIAL_HTML}</div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}<a href="idees-cadeaux.html">${t('Idées cadeaux')}</a></div>
@@ -270,8 +272,10 @@ page({
   <section class="wrap giftband"><a class="giftlink" href="idees-cadeaux.html"><span class="gtx"><span class="eyebrow">${t('Ramadan · Aïd · Fête des mères')}</span><b>${t('Idées cadeaux')}</b></span><span class="btn2">${t('Voir les idées')}</span></a></section>
   <section class="wrap shop" id="boutique">
     <h2>${t('Toutes nos pièces')}</h2>
-    ${products.length ? `<div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
-    <div class="grid">${products.map(shopCards).join('')}</div>` : `<p class="empty">${t("Aucun produit n'est disponible pour le moment.")} <a href="contact.html">${t('Une question ? Écrivez-nous.')}</a></p>`}
+    ${products.length ? `<label class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="psearch" placeholder="${t('Rechercher une pièce')}" aria-label="${t('Rechercher une pièce')}" autocomplete="off"></label>
+    <div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
+    <div class="grid">${products.map(shopCards).join('')}</div>
+    <p class="empty noresult" id="noresult" hidden>${t('Aucune pièce ne correspond à votre recherche.')}</p>` :`<p class="empty">${t("Aucun produit n'est disponible pour le moment.")} <a href="contact.html">${t('Une question ? Écrivez-nous.')}</a></p>`}
   </section>
   ${reviews.length >= 3 ? `<section class="wrap reviews"><h2>${t('Ce que disent nos clients')}</h2>${reviews.every((r) => r.source === 'Etsy') ? `<p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p>` : ''}<div class="rgrid">${reviews.map(REV).join('')}</div></section>` : ''}
   <section class="wrap faq" id="questions">
@@ -328,6 +332,20 @@ if (GIFT_ON) {
 </main>`,
   });
 }
+
+// ---- Mes favoris : toutes les cartes produits, cachées ; js/shop.js affiche celles gardées dans le navigateur
+page({
+  file: 'favoris.html',
+  title: `${t('Mes favoris')} – ${NAME}`,
+  desc: t('Les pièces que vous avez gardées, sur cet appareil.'),
+  noindex: true,
+  body: `<main class="wrap favpage">
+  <h1>${t('Mes favoris')}</h1>
+  <p class="fnote">${t('Les pièces que vous avez gardées, sur cet appareil.')}</p>
+  <div class="grid" id="favgrid">${products.map((p) => card(p).replace('class="pcard"', `class="pcard hide" data-slug="${p.slug}"`)).join('')}</div>
+  <div class="empty" id="favempty"><p>${t("Vous n'avez pas encore de favori. Touchez le cœur sur une fiche produit pour la garder ici.")}</p><p><a class="btn" href="index.html#boutique">${t('Découvrir la boutique')}</a></p></div>
+</main>`,
+});
 
 // ---- Professionnels (hôtels, riads, restaurants, cadeaux d'entreprise) : présentation simple, renvoi vers Contact, aucune condition chiffrée
 page({
@@ -395,6 +413,7 @@ for (const p of products) {
     <div class="pdetail">
       <p class="pcat">${t(p.cat.label)}</p>
       <h1>${esc(disp)}</h1>
+      <button type="button" class="favbtn" id="favbtn" data-slug="${p.slug}" aria-pressed="false" data-on="${t('Retirer des favoris')}" data-off="${t('Ajouter aux favoris')}"><svg viewBox="0 0 24 24" aria-hidden="true">${HEART}</svg><span>${t('Ajouter aux favoris')}</span></button>
       ${showAv ? `<a class="prating" href="#avis">${STARS(moy, tn('Note moyenne : {n} sur 5', nb(moy)))} <b>${nb(moy)}</b> · ${nAvis(pav.length)}</a>` : ''}
       <p class="price"><span id="pprice">${money(m0.price)}</span></p>
       <p class="plead" id="plead"${d0.lead ? '' : ' hidden'}>${d0.lead}</p>
