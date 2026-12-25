@@ -1,0 +1,55 @@
+/* Fiches produits « style 3D » (refonte, partie 2) : chargé seulement sur les pages produits.
+   Même langage que l'accueil refait : blanc cassé chaud, terracotta, titres Fraunces, boutons pilule foncés, ombres douces. */
+
+/* ---- Grande photo : cadre en arche ; photo détourée « flottante » avec une ombre au sol (tablette et ordinateur) */
+@media (min-width:861px){.p3d .pgrid{grid-template-columns:1.15fr 1fr;gap:56px}}
+.p3d .gmain{position:relative;border:0;border-radius:999px 999px 28px 28px;background:linear-gradient(180deg,#f7efe3 0%,#fbf7f1 70%);box-shadow:0 30px 60px -40px rgba(43,29,20,.45)}
+.p3d .gmain #gmain{transition:opacity .35s ease}
+.p3d .gcut{display:none}
+.p3d .gshadow{display:none}
+@media (min-width:700px){
+  .p3d .gmain.cut{overflow:visible;background:radial-gradient(60% 45% at 50% 46%,#f6ead8 0%,rgba(246,234,216,0) 70%);box-shadow:none}
+  .p3d .gmain.cut #gmain{opacity:0;pointer-events:none}
+  .p3d .gmain.cut .gcut{display:block;position:absolute;inset:6% 6% 16%;width:88%;height:78%;object-fit:contain;filter:drop-shadow(0 26px 28px rgba(43,29,20,.22));animation:p3dflotte 6s ease-in-out infinite}
+  .p3d .gmain.cut .gshadow{display:block;position:absolute;left:22%;right:22%;bottom:7%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(43,29,20,.28),rgba(43,29,20,0));animation:p3dombre 6s ease-in-out infinite}
+}
+@keyframes p3dflotte{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-14px) rotate(.6deg)}}
+@keyframes p3dombre{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.86);opacity:.7}}
+
+/* ---- Compteur « 01 / 04 » et miniatures */
+.p3d .gcount{margin:14px 0 0;font:500 .85rem/1 "Inter",sans-serif;letter-spacing:.14em;color:var(--muted)}
+.p3d .gcount b{color:var(--ink);font-weight:700}
+.p3d .gthumbs{gap:10px;margin-top:10px}
+.p3d .gthumbs button{flex-basis:64px;height:80px;border-radius:14px;border:0;outline:2px solid transparent;outline-offset:2px;opacity:.6;transition:opacity .2s,outline-color .2s}
+.p3d .gthumbs button.on{outline-color:var(--ink);opacity:1}
+
+/* ---- Nom en grand, prix bien visible */
+.p3d .pdetail h1{font-size:clamp(2rem,4.2vw,3.2rem);line-height:1.05;letter-spacing:-.01em;margin:.2em 0 .25em}
+.p3d .price{font:700 clamp(1.8rem,3vw,2.3rem)/1.1 "Inter",sans-serif;margin:10px 0 20px}
+
+/* ---- Variantes et tailles en pastilles (la liste d'origine reste dans la page, cachée, et commande le panier) */
+.p3d .vsel-pills{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0}
+.p3d .vlabel{position:relative}
+.p3d .vlabel.has-pills{margin-bottom:8px}
+.p3d .pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.p3d .pill{min-width:48px;padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:500 .95rem "Inter",sans-serif;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.p3d .pill:hover{border-color:var(--ink)}
+.p3d .pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.p3d .pill:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ---- Bouton pilule foncé « Ajouter au panier » */
+.p3d #addbtn{background:var(--ink);border-radius:999px;box-shadow:0 14px 30px -16px rgba(43,29,20,.7)}
+.p3d #addbtn:hover{background:#000}
+
+/* ---- Entrée en douceur au défilement (classes posées par js/fiche-3d.js) */
+.p3d .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.p3d .rv.in{opacity:1;transform:none}
+
+@media (min-width:700px) and (max-width:860px){.p3d .gallery{max-width:520px;margin:0 auto}}
+@media (max-width:699px){
+  .p3d .gmain{border-radius:999px 999px 22px 22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .p3d .gmain.cut .gcut,.p3d .gmain.cut .gshadow{animation:none}
+  .p3d .rv{opacity:1;transform:none;transition:none}
+}
