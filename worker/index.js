@@ -261,7 +261,8 @@ async function suiviPage(request, env, url) {
   const date = new Date(c.cree_le).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
   const prenom = String(c.nom || '').trim().split(/\s+/)[0] || '';   // prénom seulement : ni nom de famille, ni adresse, ni téléphone, ni e-mail
   const base = lang === 'fr' ? '/' : `/${lang}/`;
-  // Remises : différence entre les articles (prix normaux) et le montant enregistré
+  // Remises non visibles sur les lignes d'articles (en pratique : l'offre de bienvenue ; coffrets, lots et précommande
+  // sont déjà dans le prix de chaque ligne, avec leur mention dans les options) = somme des lignes − montant enregistré
   const remise = Math.round(arts.reduce((s, a) => s + Number(a.prix) * Number(a.quantite), 0) * 100 - Number(c.montant) * 100) / 100;
   let pays = c.pays;
   try { if (c.pays_code) pays = new Intl.DisplayNames([loc], { type: 'region' }).of(c.pays_code) || c.pays; } catch {}
