@@ -365,6 +365,9 @@ html,body{overflow-x:clip}
 .cpart legend{font-weight:600;font-size:.9rem;padding:0 4px}
 .cpart .vsel{display:block;margin-top:4px}
 .cmsg:empty{display:none}
+.cprix{margin:0 0 12px;color:var(--muted)}
+.cprix strong{font-size:1.5rem;color:var(--ink,#1f1a14);margin-inline-end:4px}
+.cprix s{white-space:nowrap}
 .ccoffret .copts{white-space:pre-line}
 
 /* Sélecteur de langue */

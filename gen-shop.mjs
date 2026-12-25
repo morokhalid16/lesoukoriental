@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 35;
+const CSSV = 36;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -46,7 +46,7 @@ const lotDe = (slug) => { const l = REM.lots.produits[slug]; return l && l.actif
 // Précommande active seulement si « actif » ET le délai est écrit dans les 4 langues (même règle dans le worker)
 const preDe = (slug) => { const x = REM.precommande.produits[slug]; return x && x.actif && x.delai && ['fr', 'en', 'es', 'ar'].every((l) => x.delai[l]) ? x : null; };
 // Bouton « Ajouter le coffret au panier » sur la page Idées cadeaux : prêt, mais affiché seulement quand Nora l'active (ticket remises)
-const COFFRETS_EN_VENTE = false;
+const COFFRETS_EN_VENTE = true;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const money = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
@@ -324,7 +324,7 @@ page({
 </main>`,
 });
 
-// ---- Idées cadeaux (option A : suggestions de 2 produits déjà en ligne, sans prix de coffret ; textes de Salma, page-idees-cadeaux.json)
+// ---- Idées cadeaux : 2 produits déjà en ligne par coffret (textes de Salma) ; prix et bouton du coffret (data/remises.json, option B validée le 25/12)
 const bySlug = (s) => products.find((p) => p.slug === s);
 const COFFRETS = [
   ['La table de fête', "Le service à thé doré (théière, plateau et six verres) et le tajine émaillé rose : de quoi servir le thé à la menthe et un plat mijoté, comme au Maroc. Une idée pour le Ramadan, l'Aïd ou une crémaillère.", [['service-a-the-marocain-dore'], ['tajine-emaille-classique']]],
@@ -344,7 +344,7 @@ const coffretBuy = (nom) => {
   const dispo = parts.every((x) => x.m.qty > 0);
   const data = { id: c.id, label: t(c.nom), prix: c.prix, parts: parts.map(({ p, m, a }) => ({ slug: a.slug, m: a.modele, label: t(p.display), titre: p.display, prix: m.price, max: m.qty, cat: p.cat.id, img: IMG(m.imgs[0], 1), page: `${p.slug}.html`, vnames: m.variants.map((v) => t(v.name)) })) };
   return `<div class="cbuy" data-coffret="${c.id}">
-      <p class="cprix">${esc(t('{p} au lieu de {s} pour les deux articles achetés séparément').replace('{p}', money(c.prix)).replace('{s}', money(somme)))}</p>
+      <p class="cprix">${esc(t('{p} au lieu de {s} pour les deux articles achetés séparément')).replace('{p}', `<strong>${esc(money(c.prix))}</strong>`).replace('{s}', `<s>${esc(money(somme))}</s>`)}</p>
       ${parts.map(({ p, m }) => m.variants.length ? `<fieldset class="cpart"><legend>${esc(t(p.display))}</legend>${m.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</fieldset>` : '').join('')}
       ${dispo ? `<button type="button" class="btn big cadd">${t('Ajouter le coffret au panier')}</button> <a class="btn2" href="panier.html">${t('Voir le panier')}</a>` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
       <p class="fine cmsg" role="status"></p>
@@ -565,6 +565,13 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <p>Nos produits sont des pièces artisanales du Maroc. De légères variations de forme, de couleur ou de motif par rapport aux photos sont normales et ne constituent pas un défaut. Les stocks étant limités, un produit peut devenir indisponible ; nous vous en informons alors rapidement et vous remboursons intégralement si vous avez déjà payé.</p>
 <h2>4. Prix</h2>
 <p>Les prix sont indiqués en euros, hors frais de livraison. Les frais de livraison dépendent de la zone de livraison ; ils sont comptés une seule fois par commande, sont offerts lorsque le montant total des articles de la commande (avant livraison) atteint le seuil de la zone, et sont indiqués avant le paiement : France (avec Monaco et Andorre) : offerts dès 99 €, sinon 9,90 € ; Union européenne (hors France), Royaume-Uni et Suisse : offerts dès 149 €, sinon 19,90 € ; Maroc : offerts dès 179 €, sinon 24,90 € ; reste du monde (dont États-Unis, Canada, pays du Golfe et Australie) : offerts dès 249 €, sinon 59,90 €. Hors Union européenne, les droits de douane et taxes du pays d'arrivée sont à la charge de l'acheteur. Nous pouvons modifier nos prix à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
+<h2>4 bis. Offres et remises</h2>
+<p>Les offres ci-dessous sont valables jusqu'à nouvel ordre. Leur modification ou leur arrêt n'a aucun effet sur les commandes déjà passées. Toutes les remises sont calculées et affichées dans le panier avant le paiement. Les frais de livraison sont calculés sur le montant des articles <strong>après</strong> remises (voir l'article 4).</p>
+<p><strong>1. Offre de bienvenue.</strong> Toute personne inscrite à notre newsletter bénéficie de 5 € de réduction sur sa première commande, si le montant de ses articles atteint au moins 50 € après les autres remises éventuelles et avant les frais de livraison. La réduction est appliquée automatiquement lorsque la commande est passée avec l'adresse e-mail inscrite à la newsletter, à condition que cette inscription soit faite avant la commande. Elle ne vaut qu'une seule fois par personne et par adresse e-mail, pour la première commande payée. Elle n'est ni échangeable, ni remboursable, ni convertible en argent.</p>
+<p><strong>2. Coffrets.</strong> Les coffrets réunissent deux articles du catalogue à un prix propre, inférieur à la somme de leurs prix séparés : La table de fête (service à thé marocain et tajine émaillé rose), Le duo de babouches (babouches femme et babouches homme) et Douceur pour maman (babouches femme et théière Majester). Le prix du coffret est celui affiché sur le site au moment de la commande. Chaque article d'un coffret peut être retourné selon les conditions de l'article 7 ; le remboursement d'un seul article d'un coffret se calcule au prorata de son prix séparé dans le prix du coffret.</p>
+<p><strong>3. Remise par lot.</strong> Dès 2 pièces identiques (même produit, même modèle et mêmes variantes) dans une même commande, une remise de 10 % s'applique à chacune de ces pièces, pour les articles signalés sur leur fiche : babouches femme, babouches homme, théières Majester et Charaf.</p>
+<p><strong>4. Précommande.</strong> Certains articles signalés sur leur fiche peuvent être proposés en précommande, avec une remise de 15 % et un délai d'expédition indiqué sur la fiche, qui remplace le délai de l'article 6. La commande est payée au moment de la précommande.</p>
+<p><strong>5. Pas de cumul sur un même article.</strong> Un même article ne bénéficie que d'une seule remise : un article vendu dans un coffret ne bénéficie ni de la remise par lot, ni de la remise de précommande. L'offre de bienvenue s'ajoute aux autres remises, dans les conditions du point 1.</p>
 <h2>5. Commande et paiement</h2>
 <p>Pour commander, ajoutez le ou les produits (et la variante éventuelle) à votre panier, puis réglez en ligne par carte bancaire via un prestataire de paiement sécurisé. La commande est confirmée à réception du paiement ; un e-mail de confirmation vous est envoyé. Nous n'avons jamais accès aux données de votre carte bancaire. Nous nous réservons le droit d'annuler toute commande en cas de paiement incomplet ou frauduleux.</p>
 <h2>6. Livraison</h2>
@@ -580,7 +587,7 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <h2>10. Responsabilité</h2>
 <p>Notre responsabilité ne saurait être engagée en cas d'inexécution due à un cas de force majeure ou au fait d'un tiers (transporteur, douane). Les couleurs affichées dépendent de votre écran.</p>
 <h2>11. Données personnelles</h2>
-<p>Les données collectées servent uniquement à traiter votre commande. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+<p>Les données collectées servent uniquement à traiter votre commande et, si vous vous inscrivez à notre newsletter, à vous l'envoyer jusqu'à votre désinscription. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
 <h2>12. Réclamations et médiation</h2>
 <p>Pour toute réclamation, écrivez-nous d'abord à <a href="mailto:${EMAIL}">${EMAIL}</a>. Pour les acheteurs résidant en France, vous pouvez ensuite recourir gratuitement à un médiateur de la consommation : le CNPM – Médiation de la consommation (<a href="https://cnpm-mediation-consommation.eu" rel="noopener">cnpm-mediation-consommation.eu</a>).</p>
 <h2>13. Droit applicable</h2>
