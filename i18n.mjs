@@ -25,6 +25,7 @@ add('En France et au Maroc', 'To France and Morocco', 'A Francia y Marruecos', '
 add('PayPal ou carte bancaire', 'PayPal or bank card', 'PayPal o tarjeta bancaria', 'باي بال أو بطاقة بنكية');
 add('Réponse personnelle', 'A personal reply', 'Respuesta personal', 'رد شخصي');
 add('Voir les tapis', 'See the rugs', 'Ver las alfombras', 'شاهدوا الزرابي');
+add('Menu', 'Menu', 'Menú', 'القائمة');
 add("En France et au Maroc. La livraison est offerte dès 99 € d'achat.", 'To France and Morocco. Delivery is free on orders of €99 or more.', 'A Francia y Marruecos. El envío es gratuito a partir de 99 € de compra.', 'إلى فرنسا والمغرب. التوصيل مجاني ابتداءً من 99 € من المشتريات.');
 // Livraison dans le monde entier, règle par zone (Omar, 25/12)
 [

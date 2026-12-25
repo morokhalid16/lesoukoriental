@@ -6,10 +6,12 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 25;
+const CSSV = 26;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
-const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
+// IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
+const IMGV = 3;
+const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp?v=${IMGV}` : `/img/${n}${small ? '-s' : ''}.jpg?v=${IMGV}`;
 // Un produit avec "masque": true reste dans les données mais n'apparaît pas sur le site
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8')).filter((p) => !p.masque);
 const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
@@ -132,10 +134,10 @@ const ZONES = [
   ['Maroc', 179, 24.9],
   ['États-Unis, Canada, pays du Golfe, Australie et reste du monde', 249, 59.9],
 ];
-const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
+const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
 const ZONES_TABLE = () => `<table class="zones"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
 const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
-const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}</nav></div></header>`;
+const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="contact.html">${t('Contact')}</a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p></div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}</div>
@@ -234,7 +236,7 @@ page({
     ${products.length ? `<div class="chips" role="group" aria-label="${t('Catégories')}"><button type="button" class="chip on" data-filter="all" aria-pressed="true">${t('Tout')}</button>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="false">${t(c.label)}</button>`).join('')}</div>
     <div class="grid">${products.map(shopCards).join('')}</div>` : `<p class="empty">${t("Aucun produit n'est disponible pour le moment.")} <a href="contact.html">${t('Une question ? Écrivez-nous.')}</a></p>`}
   </section>
-  ${reviews.length ? `<section class="wrap reviews"><h2>${t('Ce que disent nos clients')}</h2><p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
+  ${reviews.length >= 3 ? `<section class="wrap reviews"><h2>${t('Ce que disent nos clients')}</h2><p class="rnote">${t('Avis reçu sur notre boutique Etsy.')}</p><div class="rgrid">${reviews.map((r) => `<figure class="rev"><div class="stars" aria-label="${r.stars} sur 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)} · ${new Date(r.date).toLocaleDateString(LOCALE[L].replace('_', '-'), { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('')}</div></section>` : ''}
   <section class="wrap faq" id="questions">
     <div class="faq-list">
       <h2>${t('Vos questions')}</h2>
