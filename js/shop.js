@@ -134,9 +134,73 @@
     var n = 0; cartGet().forEach(function (it) { n += it.qty; });
     var b = document.getElementById('ccount'); if (b) { b.textContent = n; b.hidden = !n; }
   }
-  // Quantité déjà dans le panier pour un même produit et un même modèle (le stock est compté par modèle)
-  function inCart(c, slug, m, sauf) { var n = 0; c.forEach(function (it) { if (it.slug === slug && it.m === m && it.id !== sauf) n += it.qty; }); return n; }
+  // Quantité déjà dans le panier pour un même produit et un même modèle (le stock est compté par modèle),
+  // y compris les articles qui font partie d'un coffret
+  function inCart(c, slug, m, sauf) {
+    var n = 0;
+    c.forEach(function (it) {
+      if (it.id === sauf) return;
+      if (it.type === 'coffret') (it.parts || []).forEach(function (p) { if (p.slug === slug && p.m === m) n += it.qty; });
+      else if (it.slug === slug && it.m === m) n += it.qty;
+    });
+    return n;
+  }
+  // Stock encore libre pour une ligne du panier (coffret : le plus petit des stocks de ses articles)
+  function libreDe(c, it) {
+    if (it.type !== 'coffret') return it.max - inCart(c, it.slug, it.m, it.id);
+    var l = Infinity; (it.parts || []).forEach(function (p) { l = Math.min(l, p.max - inCart(c, p.slug, p.m, it.id)); });
+    return l === Infinity ? 0 : l;
+  }
   cartCount();
+
+  // ---- Remises (règles de data/remises.json, injectées dans window.REMISES ; le serveur refait le même calcul)
+  var REMI = window.REMISES || { coffrets: [], lots: { produits: [] }, pre: { produits: [] }, bienvenue: null };
+  // Une seule remise par article : coffret, sinon précommande, sinon lot (dès N pièces identiques = même ligne du panier)
+  function remises(items) {
+    var sub = 0, lignes = [], tapis = false;
+    items.forEach(function (it) {
+      if (it.type === 'coffret') {
+        var somme = 0;
+        (it.parts || []).forEach(function (p) { somme += cents(p.prix); if (p.cat === 'tapis') tapis = true; });
+        sub += somme * it.qty;
+        var ec = (somme - cents(it.prix)) * it.qty;
+        if (ec > 0) lignes.push({ l: it.label, c: -ec });
+        return;
+      }
+      var u = cents(it.prix);
+      sub += u * it.qty; if (it.cat === 'tapis') tapis = true;
+      if (REMI.pre.produits.indexOf(it.slug) >= 0) lignes.push({ l: I.pre + ' · ' + it.label, c: -Math.round(u * REMI.pre.taux / 100) * it.qty });
+      else if (REMI.lots.produits.indexOf(it.slug) >= 0 && it.qty >= REMI.lots.minimum) lignes.push({ l: I.lot + ' · ' + it.label, c: -Math.round(u * REMI.lots.taux / 100) * it.qty });
+    });
+    var r = 0; lignes.forEach(function (x) { r += x.c; });
+    return { sub: sub, lignes: lignes, apres: sub + r, tapis: tapis };
+  }
+  // Lien de paiement : même compte PayPal qu'avant, seul le montant (en centimes ici) change
+  function lienPaypal(c) { return 'https://www.paypal.me/jdfaded/' + (c % 100 ? (c / 100).toFixed(2) : c / 100) + 'EUR'; }
+
+  // Coffrets (page Idées cadeaux) : « Ajouter le coffret au panier » avec le choix des variantes de chaque article
+  document.querySelectorAll('.cbuy').forEach(function (box) {
+    var data; try { data = JSON.parse(box.querySelector('.cdata').textContent); } catch (e) { return; }
+    var btnc = box.querySelector('.cadd'), msg = box.querySelector('.cmsg');
+    if (!btnc) return;
+    btnc.addEventListener('click', function () {
+      var sets = box.querySelectorAll('.cpart'), k = 0;
+      var parts = data.parts.map(function (p) {
+        var sels = p.vnames.length ? sets[k++].querySelectorAll('.vsel') : [];
+        return { slug: p.slug, m: p.m, label: p.label, titre: p.titre, prix: p.prix, max: p.max, cat: p.cat, img: p.img, page: p.page,
+          vi: Array.prototype.map.call(sels, function (s) { return s.selectedIndex; }),
+          options: Array.prototype.map.call(sels, function (s, i) { return p.vnames[i] + ' : ' + s.value; }).join(', ') };
+      });
+      var id = 'coffret#' + data.id + '#' + parts.map(function (p) { return p.vi.join('.'); }).join('|');
+      var c = cartGet(), it = null;
+      c.forEach(function (x) { if (x.id === id) it = x; });
+      var nouveau = { type: 'coffret', id: id, coffret: data.id, qty: 1, prix: data.prix, label: (I.coffret || '{n}').replace('{n}', data.label), parts: parts, img: parts[0].img, page: location.pathname };
+      if (libreDe(c, it || nouveau) < 1) { msg.textContent = I.maxed; return; }
+      if (it) it.qty += 1; else c.push(nouveau);
+      cartSet(c);
+      msg.textContent = I.cadded || I.added;
+    });
+  });
   window.addEventListener('storage', function (e) { if (e.key === CKEY) { cartCount(); if (cartEl) renderCart(); } });
 
   // Page produit : « Ajouter au panier »
@@ -164,22 +228,28 @@
   });
 
   // Page Panier
+  // Livraison calculée sur le montant des articles APRÈS remises (règle d'Omar)
   function cartTotals() {
-    var c = cartGet(), sub = 0, tapis = false;
-    c.forEach(function (it) { sub += cents(it.prix) * it.qty; if (it.cat === 'tapis') tapis = true; });
-    var liv = calculLivraison(sub / 100, paysSel ? paysSel.value : '');
-    return { items: c, sub: sub, liv: liv, bloque: !!(liv && tapis && !liv.tapis_autorise) };
+    var c = cartGet(), R = remises(c);
+    var liv = calculLivraison(R.apres / 100, paysSel ? paysSel.value : '');
+    return { items: c, sub: R.sub, R: R, liv: liv, bloque: !!(liv && R.tapis && !liv.tapis_autorise) };
   }
-  function cartRecap() {
+  function cartRecap(bienv) {
     var t = cartTotals();
     document.getElementById('rsub').textContent = fmt(t.sub);
-    document.getElementById('rliv').textContent = t.liv ? (t.liv.livraison ? fmt(cents(t.liv.livraison)) : I.free) : I.choose;
-    document.getElementById('rtot').textContent = fmt(t.liv ? cents(t.liv.total) : t.sub);
+    var lignes = t.R.lignes.slice(); if (bienv) lignes.push({ l: I.bienv, c: -bienv.remise });
+    document.getElementById('rrem').innerHTML = lignes.map(function (x) { return '<dt>' + esc(x.l) + '</dt><dd>−' + fmt(-x.c) + '</dd>'; }).join('');
+    var liv = bienv ? { livraison: bienv.livraison / 100, total: bienv.total / 100 } : t.liv;
+    document.getElementById('rliv').textContent = liv ? (liv.livraison ? fmt(cents(liv.livraison)) : I.free) : I.choose;
+    document.getElementById('rtot').textContent = fmt(liv ? cents(liv.total) : t.R.apres);
     var nz = document.getElementById('nozone'); nz.hidden = !t.bloque; nz.textContent = I.nozone || '';
+    // Offre de bienvenue : vérifiée par le serveur à l'enregistrement (e-mail inscrit à la newsletter, 1re commande payée)
+    var bi = document.getElementById('binfo');
+    if (bi) { bi.hidden = !!bienv || !(REMI.bienvenue && t.R.apres >= cents(REMI.bienvenue.minimum)); bi.textContent = I.binfo || ''; }
     payBtn.classList.toggle('off', t.bloque); payBtn.setAttribute('aria-disabled', t.bloque ? 'true' : 'false');
-    // Montant envoyé à PayPal : total du panier (sous-total + livraison de la zone), même compte PayPal qu'avant
-    var c = t.liv ? cents(t.liv.total) : t.sub;
-    payBtn.href = 'https://www.paypal.me/jdfaded/' + (c % 100 ? (c / 100).toFixed(2) : c / 100) + 'EUR'; payBtn.target = '_blank'; payBtn.rel = 'noopener';
+    // Montant envoyé à PayPal : total du panier (articles après remises + livraison de la zone)
+    var c = bienv ? bienv.total : (t.liv ? cents(t.liv.total) : t.R.apres);
+    payBtn.href = lienPaypal(c); payBtn.target = '_blank'; payBtn.rel = 'noopener';
     return t;
   }
   function renderCart() {
@@ -188,10 +258,14 @@
     document.getElementById('cbox').hidden = !c.length;
     var ul = document.getElementById('citems');
     ul.innerHTML = c.map(function (it) {
-      return '<li class="citem"><a class="cimg" href="' + esc(it.page) + '"><img src="' + esc(it.img) + '" alt="" width="84" height="112"></a>'
-        + '<div class="cinfo"><a class="cname" href="' + esc(it.page) + '">' + esc(it.label) + '</a>' + (it.options ? '<span class="copts">' + esc(it.options) + '</span>' : '')
+      // Coffret : une ligne avec ses 2 articles (et leurs options), au prix du coffret
+      var details = it.type === 'coffret'
+        ? (it.parts || []).map(function (p) { return '<span class="copts">' + esc(p.label) + (p.options ? ' (' + esc(p.options) + ')' : '') + '</span>'; }).join('')
+        : (it.options ? '<span class="copts">' + esc(it.options) + '</span>' : '');
+      return '<li class="citem' + (it.type === 'coffret' ? ' ccoffret' : '') + '"><a class="cimg" href="' + esc(it.page) + '"><img src="' + esc(it.img) + '" alt="" width="84" height="112"></a>'
+        + '<div class="cinfo"><a class="cname" href="' + esc(it.page) + '">' + esc(it.label) + '</a>' + details
         + '<span class="cprice">' + fmt(cents(it.prix)) + '</span></div>'
-        + '<div class="cqty"><label>' + esc(I.qty) + ' <input type="number" min="1" max="' + it.max + '" value="' + it.qty + '" data-id="' + esc(it.id) + '" inputmode="numeric"></label>'
+        + '<div class="cqty"><label>' + esc(I.qty) + ' <input type="number" min="1" max="' + (it.qty + Math.max(0, libreDe(c, it) - it.qty)) + '" value="' + it.qty + '" data-id="' + esc(it.id) + '" inputmode="numeric"></label>'
         + '<button type="button" class="linkbtn" data-rm="' + esc(it.id) + '">' + esc(I.remove) + '</button></div></li>';
     }).join('');
     ul.querySelectorAll('input[data-id]').forEach(function (inp) {
@@ -199,7 +273,7 @@
         var c2 = cartGet();
         c2.forEach(function (it) {
           if (it.id !== inp.dataset.id) return;
-          var libre = it.max - inCart(c2, it.slug, it.m, it.id);   // stock restant pour ce modèle
+          var libre = libreDe(c2, it);   // stock restant (coffret : celui de chacun de ses articles)
           it.qty = Math.max(1, Math.min(Math.floor(+inp.value || 1), libre));
         });
         cartSet(c2); renderCart();
@@ -255,9 +329,14 @@
       var order = { nom: d.nom, email: d.email, tel: d.tel, adresse: d.adresse, cp: d.cp, ville: d.ville, pays: d.pays, site: d.site || '',
         // Le serveur retrouve lui-même le prix, la catégorie et le stock dans le catalogue (slug, modèle, choix) ;
         // le prix et le total affichés ne servent qu'à repérer un écart.
-        articles: t.items.map(function (it) { return { slug: it.slug, modele: it.m, choix: it.vi || null, valeurs: String(it.id || '').split('#').slice(2).join('#').split('|'),
-          produit: it.titre, options: it.options, prix: it.prix, quantite: it.qty }; }),
-        total_affiche: t.liv ? t.liv.total : t.sub / 100,
+        articles: t.items.map(function (it) {
+          if (it.type === 'coffret') return { coffret: it.coffret, quantite: it.qty, prix: it.prix,
+            parts: (it.parts || []).map(function (p) { return { slug: p.slug, modele: p.m, choix: p.vi || [] }; }) };
+          return { slug: it.slug, modele: it.m, choix: it.vi || null, valeurs: String(it.id || '').split('#').slice(2).join('#').split('|'),
+            produit: it.titre, options: it.options, prix: it.prix, quantite: it.qty };
+        }),
+        // Total affiché AVANT l'offre de bienvenue (que seul le serveur peut accorder)
+        total_affiche: t.liv ? t.liv.total : t.R.apres / 100,
         langue: I.lang || '', page: location.pathname };
       payBtn.textContent = I.sending;
       var fini = false;
@@ -265,12 +344,19 @@
       fetch('/api/commande', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) })
         .then(function (r) { return r.json(); })
         .then(function (r) {
-          if (fini) return; fini = true; clearTimeout(minuteur); payBtn.textContent = I.pay; go();
+          if (fini) return; fini = true; clearTimeout(minuteur); payBtn.textContent = I.pay;
+          // Offre de bienvenue accordée par le serveur : PayPal reçoit le total recalculé par le serveur
+          var bienv = null;
+          if (r && r.ok && r.bienvenue > 0 && r.total > 0) {
+            bienv = { remise: cents(r.bienvenue), livraison: cents(r.livraison || 0), total: cents(r.total) };
+            cartRecap(bienv); pay = payBtn.href;
+          }
+          go();
           if (!(r && r.ok)) { secours(); return; }
           // Lien privé de suivi (code aléatoire créé par le serveur), gardé dans ce navigateur
           var ok = typeof r.suivi === 'string' && /^[A-Za-z0-9_-]{43}$/.test(r.suivi);
           if (ok) suiviAjout(r.suivi);
-          note(esc(I.saved) + (ok ? ' <a href="/commande/' + r.suivi + '" target="_blank" rel="noopener">' + esc(I.track) + '</a>' : ''));
+          note((bienv ? esc((I.bapplied || '').replace('{t}', fmt(bienv.total))) + ' ' : '') + esc(I.saved) + (ok ? ' <a href="/commande/' + r.suivi + '" target="_blank" rel="noopener">' + esc(I.track) + '</a>' : ''));
         })
         .catch(function () { if (fini) return; fini = true; clearTimeout(minuteur); payBtn.textContent = I.pay; go(); secours(); });
     });

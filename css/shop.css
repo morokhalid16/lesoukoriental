@@ -337,6 +337,20 @@ html,body{overflow-x:clip}
 .prating b,.previews .rnote b{color:var(--ink)}
 .previews{margin:40px 0}
 .previews .rnote{margin:0 0 16px}
+/* Remises : lignes du récapitulatif, mentions sur les fiches, coffrets */
+.rrem{display:contents}
+.rrem dd{color:#2e7d4f;font-weight:600}
+.binfo{background:#f1f7ee;border:1px solid #cfe3c4;border-radius:8px;padding:8px 12px;color:#2b4d2b}
+.lotnote{margin:4px 0 10px;font-size:.92rem;color:#2e7d4f}
+.lotnote small{display:block;color:var(--muted)}
+.prebadge{margin:4px 0 10px;padding:8px 12px;border-radius:8px;background:#fff7e0;border:1px solid #ecd9a0;font-size:.92rem}
+.prebadge b{display:block;color:var(--brand-d)}
+.cbuy{margin-top:14px;padding-top:12px;border-top:1px solid #eee3d0}
+.cpart{border:1px solid #e6dcc9;border-radius:8px;padding:8px 12px 0;margin:0 0 10px}
+.cpart legend{font-weight:600;font-size:.9rem;padding:0 4px}
+.cpart .vsel{display:block;margin-top:4px}
+.cmsg:empty{display:none}
+.ccoffret .copts{white-space:pre-line}
 
 /* Sélecteur de langue */
 .lang{position:relative;margin-inline-start:14px}

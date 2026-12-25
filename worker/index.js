@@ -7,6 +7,38 @@
 import LIV from '../data/livraison.json';
 // Catalogue généré par gen-shop.mjs (produits visibles seulement) : vrais prix, catégories, stock et variantes
 import CAT from '../data/catalogue.json';
+// Remises du panier (coffrets, lots, précommande, bienvenue) : même fichier que la page
+import REM from '../data/remises.json';
+
+// Retrouve un article dans le catalogue : page, modèle, choix des variantes (par position, ou par texte dans l'une des 4 langues
+// pour les paniers plus anciens). Renvoie le vrai prix (en centimes) et les options en français, ou null si l'article n'existe pas.
+function resoudre(slug, modele, choix, valeurs) {
+  const fiche = typeof slug === 'string' && Object.hasOwn(CAT, slug) ? CAT[slug] : null;
+  const mi = Number(modele);
+  const mod = fiche && Number.isInteger(mi) && mi >= 0 && mi < fiche.modeles.length ? fiche.modeles[mi] : null;
+  if (!mod) return null;
+  const ch = Array.isArray(choix) ? choix : null, vals = Array.isArray(valeurs) ? valeurs : [];
+  let prix = mod.prix; const opts = [], ks = [];
+  for (let j = 0; j < mod.variantes.length; j++) {
+    const va = mod.variantes[j];
+    let k = ch ? Number(ch[j]) : -1;
+    if (!Number.isInteger(k) || k < 0 || k >= va.valeurs.length) {
+      const txt = String(vals[j] ?? '');
+      k = va.valeurs.indexOf(txt);
+      for (const l of Object.values(va.langues)) if (k < 0) k = l.indexOf(txt);
+    }
+    if (k < 0 || k >= va.valeurs.length) return null;
+    if (va.prix && va.prix[k] != null) prix = va.prix[k];
+    opts.push(`${va.nom} : ${va.valeurs[k]}`); ks.push(k);
+  }
+  const produit = fiche.titre + (fiche.modeles.length > 1 && mod.nom ? ' – ' + mod.nom : '');
+  return { fiche, mod, mi, slug, prixC: Math.round(prix * 100), options: opts.join(', '), produit, cle: `${slug}#${mi}#${ks.join('.')}` };
+}
+// Précommande active : « actif » ET délai écrit dans les 4 langues (même règle que la page)
+function preActive(slug) {
+  const x = REM.precommande.produits[slug];
+  return !!(x && x.actif && x.delai && ['fr', 'en', 'es', 'ar'].every((l) => x.delai[l]));
+}
 
 const LIMITES = { nom: 120, email: 160, tel: 40, adresse: 200, cp: 20, ville: 100, pays: 40, produit: 200, options: 300, langue: 5, page: 200 };
 // Pays acceptés : ceux du formulaire (data/livraison.json) ; la livraison est recalculée ici avec la même table que la page
@@ -62,54 +94,93 @@ async function commande(request, env, url) {
   if (!brutArticles.length || brutArticles.length > 30) return json({ ok: false, erreur: 'panier' }, 400);
   // Chaque article est retrouvé dans le catalogue (page, modèle, choix des variantes) : le prix, la catégorie et le stock
   // viennent du catalogue, jamais du navigateur. Article inconnu ou produit masqué : commande refusée.
-  const articles = [], alertes = [], parModele = new Map();
+  // Montants en CENTIMES. Remises (data/remises.json) : une seule par article (coffret, sinon précommande, sinon lot).
+  const articles = [], alertes = [], remisesTxt = [], parModele = new Map(), groupes = new Map();
+  const stock = (x, q) => { const k = x.slug + '#' + x.mi; parModele.set(k, { produit: x.produit, stock: x.mod.stock, qte: ((parModele.get(k) || {}).qte || 0) + q }); };
   for (const a of brutArticles) {
     const quantite = Number(a && a.quantite);
     if (!Number.isInteger(quantite) || quantite < 1 || quantite > 20) return json({ ok: false, erreur: 'article' }, 400);
-    const fiche = a && typeof a.slug === 'string' && Object.hasOwn(CAT, a.slug) ? CAT[a.slug] : null;
-    const mi = Number(a && a.modele);
-    const mod = fiche && Number.isInteger(mi) && mi >= 0 && mi < fiche.modeles.length ? fiche.modeles[mi] : null;
-    if (!mod) return json({ ok: false, erreur: 'article' }, 400);
-    const choix = Array.isArray(a.choix) ? a.choix : null, valeurs = Array.isArray(a.valeurs) ? a.valeurs : [];
-    let prix = mod.prix; const opts = [];
-    for (let j = 0; j < mod.variantes.length; j++) {
-      const va = mod.variantes[j];
-      let k = choix ? Number(choix[j]) : -1;
-      if (!Number.isInteger(k) || k < 0 || k >= va.valeurs.length) {
-        // Panier ajouté avant cette version : choix retrouvé par son texte, dans l'une des 4 langues
-        const txt = String(valeurs[j] ?? '');
-        k = va.valeurs.indexOf(txt);
-        for (const l of Object.values(va.langues)) if (k < 0) k = l.indexOf(txt);
-      }
-      if (k < 0 || k >= va.valeurs.length) return json({ ok: false, erreur: 'article' }, 400);
-      if (va.prix && va.prix[k] != null) prix = va.prix[k];
-      opts.push(`${va.nom} : ${va.valeurs[k]}`);
+    if (a && a.coffret != null) {
+      // Coffret : composition et prix fixes (data/remises.json) ; chaque article garde ses variantes et compte dans le stock.
+      // Une ligne par article dans la base, au prorata de son prix séparé (la somme fait exactement le prix du coffret).
+      const def = REM.coffrets.find((c) => c.actif && c.id === a.coffret);
+      const parts = Array.isArray(a.parts) ? a.parts : [];
+      if (!def || parts.length !== def.articles.length) return json({ ok: false, erreur: 'article' }, 400);
+      const res = def.articles.map((da, i) => (parts[i] && parts[i].slug === da.slug && Number(parts[i].modele) === da.modele ? resoudre(parts[i].slug, parts[i].modele, parts[i].choix, parts[i].valeurs) : null));
+      if (res.some((x) => !x)) return json({ ok: false, erreur: 'article' }, 400);
+      const somme = res.reduce((s, x) => s + x.prixC, 0), pcof = Math.round(def.prix * 100);
+      let reste = pcof;
+      res.forEach((x, i) => {
+        const part = i === res.length - 1 ? reste : Math.round((pcof * x.prixC) / somme);
+        reste -= part;
+        stock(x, quantite);
+        articles.push({ produit: x.produit, options: [x.options, `Coffret « ${def.nom} »`].filter(Boolean).join(' ; '), prixC: part, quantite, categorie: x.fiche.cat });
+      });
+      if (somme > pcof) remisesTxt.push(`Coffret « ${def.nom} » −${eur(((somme - pcof) * quantite) / 100)}`);
+      if (a.prix != null && Math.round(Number(a.prix) * 100) !== pcof) alertes.push(`prix modifié par le client : coffret « ${def.nom} » ${eur(Number(a.prix))} affiché, ${eur(def.prix)} attendu`);
+      continue;
     }
-    const produit = fiche.titre + (fiche.modeles.length > 1 && mod.nom ? ' – ' + mod.nom : '');
-    const cle = a.slug + '#' + mi;
-    parModele.set(cle, { produit, stock: mod.stock, qte: ((parModele.get(cle) || {}).qte || 0) + quantite });
-    const affiche = Number(a.prix);
-    if (a.prix != null && Math.round(affiche * 100) !== Math.round(prix * 100)) alertes.push(`prix modifié par le client : ${produit} ${eur(affiche)} affiché, ${eur(prix)} attendu`);
-    articles.push({ produit, options: opts.join(', '), prix, quantite, categorie: fiche.cat });
+    const x = resoudre(a && a.slug, a && a.modele, a && a.choix, a && a.valeurs);
+    if (!x) return json({ ok: false, erreur: 'article' }, 400);
+    stock(x, quantite);
+    if (a.prix != null && Math.round(Number(a.prix) * 100) !== x.prixC) alertes.push(`prix modifié par le client : ${x.produit} ${eur(Number(a.prix))} affiché, ${eur(x.prixC / 100)} attendu`);
+    const ligne = { produit: x.produit, options: x.options, prixC: x.prixC, quantite, categorie: x.fiche.cat, slug: x.slug };
+    articles.push(ligne);
+    // Pièces identiques = même produit, même modèle, mêmes variantes (même si le navigateur les envoie sur plusieurs lignes)
+    const g = groupes.get(x.cle) || { qte: 0, lignes: [] };
+    g.qte += quantite; g.lignes.push(ligne); groupes.set(x.cle, g);
+  }
+  for (const g of groupes.values()) {
+    const slug = g.lignes[0].slug;
+    const pre = preActive(slug), lot = REM.lots.produits[slug];
+    const taux = pre ? REM.precommande.taux : lot && lot.actif && g.qte >= REM.lots.minimum ? REM.lots.taux : 0;
+    if (!taux) continue;
+    const nom = pre ? `Précommande −${taux} %` : `Remise lot −${taux} %`;
+    let total = 0;
+    for (const l of g.lignes) {
+      const r = Math.round((l.prixC * taux) / 100);
+      l.prixC -= r; total += r * l.quantite;
+      l.options = [l.options, nom].filter(Boolean).join(' ; ');
+    }
+    remisesTxt.push(`${nom} (${g.lignes[0].produit}) −${eur(total / 100)}`);
   }
   for (const m of parModele.values()) if (m.qte > m.stock) alertes.push(`stock dépassé : ${m.produit}, ${m.qte} demandé(s), ${m.stock} en stock`);
   const z = zoneDe(code);
   // Règle d'Omar : tapis livrés seulement dans certaines zones (catégorie lue dans le catalogue)
   const tapisOk = LIV.restrictions && LIV.restrictions.tapis;
   if (tapisOk && !tapisOk.includes(z.id) && articles.some((a) => a.categorie === 'tapis')) return json({ ok: false, erreur: 'tapis' }, 400);
-  const pc = articles.reduce((s, a) => s + Math.round(a.prix * 100) * a.quantite, 0);
-  if (pc > 2000000) return json({ ok: false, erreur: 'montant' }, 400);
-  const lc = pc >= Math.round(z.seuil * 100) ? 0 : Math.round(z.tarif * 100);
-  // Total affiché au client (et donc envoyé à PayPal) différent du vrai total : la commande est gardée avec le VRAI total et une alerte
-  if (d.total_affiche != null && Math.round(Number(d.total_affiche) * 100) !== pc + lc) alertes.push(`total modifié : ${eur(Number(d.total_affiche))} affiché, ${eur((pc + lc) / 100)} attendu`);
+  const apres = articles.reduce((s, a) => s + a.prixC * a.quantite, 0);   // articles après remises (coffrets, lots, précommande)
+  if (apres > 2000000) return json({ ok: false, erreur: 'montant' }, 400);
+  const livDe = (m) => (m >= Math.round(z.seuil * 100) ? 0 : Math.round(z.tarif * 100));
+  // Total affiché au client, AVANT l'offre de bienvenue (que seul le serveur accorde) : s'il diffère, alerte (la commande garde le VRAI total)
+  const sansBienv = apres + livDe(apres);
+  if (d.total_affiche != null && Math.round(Number(d.total_affiche) * 100) !== sansBienv) alertes.push(`total modifié : ${eur(Number(d.total_affiche))} affiché, ${eur(sansBienv / 100)} attendu`);
+  // Offre de bienvenue : e-mail inscrit à la newsletter (table abonnes de Nora, état en_attente ou confirme) et aucune commande payée
+  // avec cet e-mail ; montant des articles après les autres remises ≥ minimum. Table absente (newsletter pas encore en ligne) : pas d'offre.
+  let bienv = 0;
+  const B = REM.bienvenue;
+  if (B && B.actif && apres >= Math.round(B.minimum * 100)) {
+    const mail = v.email.toLowerCase();
+    let ab = null;
+    try { ab = await env.DB.prepare('SELECT etat FROM abonnes WHERE email = ?').bind(mail).first(); } catch { ab = null; }
+    if (ab && (ab.etat === 'en_attente' || ab.etat === 'confirme')) {
+      const deja = await env.DB.prepare('SELECT 1 AS x FROM commandes WHERE lower(email) = ? AND payee = 1 LIMIT 1').bind(mail).first();
+      if (deja) alertes.push('bienvenue non appliquée : cet e-mail a déjà une commande payée');
+      else { bienv = Math.round(B.montant * 100); remisesTxt.push(`Bienvenue −${eur(B.montant)}`); }
+    }
+  }
+  const pc = apres - bienv;          // montant des articles à payer
+  const lc = livDe(pc);              // livraison calculée APRÈS toutes les remises (règle d'Omar)
   const suivi = codeSuivi();
   const resume = articles.map((a) => `${a.quantite} × ${a.produit}${a.options ? ' (' + a.options + ')' : ''}`).join(' ; ').slice(0, 1000);
   const r = await env.DB.prepare(
-    'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page, pays_code, zone, livraison, total, alerte, suivi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  ).bind(new Date().toISOString(), resume, '', pc / 100, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, nomPays(code), v.langue, v.page, code, z.id, lc / 100, (pc + lc) / 100, alertes.length ? alertes.join(' ; ').slice(0, 1000) : null, suivi).run();
+    'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page, pays_code, zone, livraison, total, alerte, suivi, remises) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  ).bind(new Date().toISOString(), resume, '', pc / 100, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, nomPays(code), v.langue, v.page, code, z.id, lc / 100, (pc + lc) / 100,
+    alertes.length ? alertes.join(' ; ').slice(0, 1000) : null, suivi, remisesTxt.length ? remisesTxt.join(' ; ').slice(0, 1000) : null).run();
   const id = r.meta && r.meta.last_row_id;
-  await env.DB.batch(articles.map((a) => env.DB.prepare('INSERT INTO commande_articles (commande_id, produit, options, prix, quantite, categorie) VALUES (?, ?, ?, ?, ?, ?)').bind(id, a.produit, a.options, a.prix, a.quantite, a.categorie)));
-  return json({ ok: true, numero: id, suivi });
+  await env.DB.batch(articles.map((a) => env.DB.prepare('INSERT INTO commande_articles (commande_id, produit, options, prix, quantite, categorie) VALUES (?, ?, ?, ?, ?, ?)').bind(id, a.produit, a.options, a.prixC / 100, a.quantite, a.categorie)));
+  // Le navigateur reçoit le total recalculé (utilisé pour PayPal quand l'offre de bienvenue s'applique)
+  return json({ ok: true, numero: id, suivi, total: (pc + lc) / 100, livraison: lc / 100, bienvenue: bienv / 100 });
 }
 
 // Comparaison à temps constant du mot de passe
@@ -143,7 +214,7 @@ async function admin(request, env, url) {
   }
   const { results } = await env.DB.prepare('SELECT * FROM commandes ORDER BY id DESC LIMIT 1000').all();
   // « produit » = la liste des articles (quantité × produit (options)) ; montant = sous-total du panier
-  const cols = ['id', 'cree_le', 'payee', 'alerte', 'produit', 'montant', 'livraison', 'total', 'nom', 'email', 'tel', 'adresse', 'cp', 'ville', 'pays', 'zone', 'langue'];
+  const cols = ['id', 'cree_le', 'payee', 'alerte', 'produit', 'remises', 'montant', 'livraison', 'total', 'nom', 'email', 'tel', 'adresse', 'cp', 'ville', 'pays', 'zone', 'langue'];
   if (url.pathname.endsWith('.csv')) {
     const cell = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
     const csv = '﻿' + [cols.join(';'), ...results.map((r) => cols.map((c) => cell(r[c])).join(';'))].join('\r\n');
@@ -171,6 +242,7 @@ const TXT = {
   ar: { t: 'تتبّع طلبك', bonjour: 'مرحبًا {p}،', num: 'الطلب رقم {n} بتاريخ {d}', etat: 'الحالة', recue: 'تم استلام الطلب: في انتظار تأكيد الدفع عبر PayPal.', payee: 'تم استلام الدفع: طلبك قيد التحضير.', art: 'المنتجات', sous: 'المجموع الفرعي', liv: 'التوصيل', off: 'مجاني', tot: 'المجموع', pays: 'بلد التوصيل', prive: 'هذا الرابط خاص: يمكن لأي شخص يملكه رؤية هذه الصفحة. لا تشاركه.', q: 'لديك سؤال؟', contact: 'راسلنا', retour: 'العودة إلى المتجر' },
 };
 const LOCALES = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', ar: 'ar-MA' };
+const REMTXT = { fr: 'Remises', en: 'Discounts', es: 'Descuentos', ar: 'التخفيضات' };
 
 async function suiviPage(request, env, url) {
   const code = url.pathname.slice('/commande/'.length);
@@ -189,12 +261,14 @@ async function suiviPage(request, env, url) {
   const date = new Date(c.cree_le).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
   const prenom = String(c.nom || '').trim().split(/\s+/)[0] || '';   // prénom seulement : ni nom de famille, ni adresse, ni téléphone, ni e-mail
   const base = lang === 'fr' ? '/' : `/${lang}/`;
+  // Remises : différence entre les articles (prix normaux) et le montant enregistré
+  const remise = Math.round(arts.reduce((s, a) => s + Number(a.prix) * Number(a.quantite), 0) * 100 - Number(c.montant) * 100) / 100;
   let pays = c.pays;
   try { if (c.pays_code) pays = new Intl.DisplayNames([loc], { type: 'region' }).of(c.pays_code) || c.pays; } catch {}
   return page(lang, T.t, `<p><a href="${base}">Le Souk Oriental</a></p><h1>${e(T.t)}</h1>
 <p>${e(T.bonjour.replace('{p}', prenom))}</p>
 <div class="box"><p>${e(T.num.replace('{n}', c.id).replace('{d}', date))}</p><p>${e(T.etat)} : <span class="etat">${e(c.payee ? T.payee : T.recue)}</span></p></div>
 <div class="box"><h2 style="font-size:1.05rem;margin:0 0 6px">${e(T.art)}</h2><ul>${arts.map((a) => `<li><span>${e(a.quantite)} × ${e(a.produit)}${a.options ? `<small>${e(a.options)}</small>` : ''}</span><span>${m(a.prix * a.quantite)}</span></li>`).join('')}</ul>
-<dl style="margin-top:12px"><dt>${e(T.sous)}</dt><dd>${m(c.montant)}</dd><dt>${e(T.liv)}</dt><dd>${Number(c.livraison) ? m(c.livraison) : e(T.off)}</dd><dt class="tot">${e(T.tot)}</dt><dd class="tot">${m(c.total ?? c.montant)}</dd><dt>${e(T.pays)}</dt><dd>${e(pays)}</dd></dl></div>
+<dl style="margin-top:12px">${remise > 0.004 ? `<dt>${e(REMTXT[lang])}</dt><dd>−${m(remise)}</dd>` : ''}<dt>${e(T.sous)}</dt><dd>${m(c.montant)}</dd><dt>${e(T.liv)}</dt><dd>${Number(c.livraison) ? m(c.livraison) : e(T.off)}</dd><dt class="tot">${e(T.tot)}</dt><dd class="tot">${m(c.total ?? c.montant)}</dd><dt>${e(T.pays)}</dt><dd>${e(pays)}</dd></dl></div>
 <p class="fine">${e(T.prive)}</p><p>${e(T.q)} <a href="${base}contact.html">${e(T.contact)}</a> · <a href="${base}">${e(T.retour)}</a></p>`);
 }

@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 33;
+const CSSV = 34;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -40,6 +40,13 @@ const stripe = existsSync(OUT + 'data/stripe-links.json') ? JSON.parse(readFileS
 // Livraison par zone : table unique dans data/livraison.json (seuil de livraison offerte et tarif par zone, pays, restrictions)
 const LIV = JSON.parse(readFileSync(OUT + 'data/livraison.json', 'utf8'));
 const LIVJS = { defaut: LIV.defaut, zones: LIV.zones.map((z) => ({ id: z.id, seuil: z.seuil, tarif: z.tarif, pays: z.pays })), restrictions: LIV.restrictions };
+// Remises du panier : table unique dans data/remises.json (coffrets, lots, précommande, bienvenue), lue aussi par le worker
+const REM = JSON.parse(readFileSync(OUT + 'data/remises.json', 'utf8'));
+const lotDe = (slug) => { const l = REM.lots.produits[slug]; return l && l.actif ? l : null; };
+// Précommande active seulement si « actif » ET le délai est écrit dans les 4 langues (même règle dans le worker)
+const preDe = (slug) => { const x = REM.precommande.produits[slug]; return x && x.actif && x.delai && ['fr', 'en', 'es', 'ar'].every((l) => x.delai[l]) ? x : null; };
+// Bouton « Ajouter le coffret au panier » sur la page Idées cadeaux : prêt, mais affiché seulement quand Nora l'active (ticket remises)
+const COFFRETS_EN_VENTE = false;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const money = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
@@ -101,6 +108,18 @@ const tn = (s, n) => t(s).replace('{n}', n);
 const LOC = LOCALE[L].replace('_', '-');
 const nb = (x) => x.toLocaleString(LOC, { maximumFractionDigits: 1 });
 const nAvis = (n) => (n === 1 ? t('1 avis') : tn('{n} avis', n));
+// Remises : données envoyées au navigateur (règles actives seulement, noms des coffrets traduits)
+const REMJS = {
+  coffrets: REM.coffrets.filter((c) => c.actif).map((c) => ({ id: c.id, label: t(c.nom), prix: c.prix, articles: c.articles })),
+  lots: { taux: REM.lots.taux, minimum: REM.lots.minimum, produits: Object.keys(REM.lots.produits).filter(lotDe) },
+  pre: { taux: REM.precommande.taux, produits: Object.keys(REM.precommande.produits).filter(preDe) },
+  bienvenue: REM.bienvenue.actif ? { montant: REM.bienvenue.montant, minimum: REM.bienvenue.minimum } : null,
+};
+const LOTTXT = {
+  paires: ['−10 % dès 2 paires identiques', "Même modèle, même couleur et même pointure ; la remise s'applique à chaque paire, dans le panier."],
+  theieres: ['−10 % dès 2 théières identiques', "Même modèle ; la remise s'applique à chaque théière, dans le panier."],
+  pieces: ['−10 % dès 2 pièces identiques', "Même modèle et mêmes options ; la remise s'applique à chaque pièce, dans le panier."],
+};
 // Étoiles pleines : jamais plus de 0,25 au-dessus de la vraie moyenne (4,5 → 4 étoiles, 4,8 → 5)
 const STARS = (n, label) => { const f = Math.floor(n + 0.25); return `<span class="stars" role="img" aria-label="${esc(label)}">${'★'.repeat(f)}${'☆'.repeat(5 - f)}</span>`; };
 const REV = (r) => `<figure class="rev"><div>${STARS(r.stars, tn('{n} sur 5', r.stars))}</div>${r.text ? `<blockquote>${esc(r.text)}</blockquote>` : ''}<figcaption>${esc(r.name === 'Client Apple' ? t(r.name) : r.name)}${r.ville ? ' · ' + esc(r.ville) : ''} · ${new Date(r.date).toLocaleDateString(LOC, { month: 'long', year: 'numeric' })}${r.source ? ' · ' + esc(r.source) : ''}</figcaption></figure>`;
@@ -201,7 +220,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 ${header(file)}
 ${body}
 ${footer}
-<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), free: t('offerte'), nozone: t('Tapis non livré dans ce pays pour le moment.'), added: t('Ajouté au panier.'), maxed: t('Stock maximum atteint pour ce produit.'), remove: t('Retirer'), qty: t('Quantité'), choose: t('Choisissez votre pays'), track: t('Suivre ma commande'), trackof: t('Commande du {d}'), lang: L })};window.LIVRAISON=${JSON.stringify(LIVJS)}</script>
+<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), free: t('offerte'), nozone: t('Tapis non livré dans ce pays pour le moment.'), added: t('Ajouté au panier.'), maxed: t('Stock maximum atteint pour ce produit.'), remove: t('Retirer'), qty: t('Quantité'), choose: t('Choisissez votre pays'), track: t('Suivre ma commande'), trackof: t('Commande du {d}'), lot: t('Remise lot −10 %'), coffret: t('Coffret « {n} »'), bienv: t('Bienvenue −5 €'), pre: t('Précommande −15 %'), binfo: t("Les 5 € de bienvenue s'appliquent à la première commande dès 50 €, passée avec l'adresse inscrite à la newsletter."), bapplied: t('Bienvenue −5 € appliquée : total à payer {t}.'), cadded: t('Coffret ajouté au panier.'), lang: L })};window.LIVRAISON=${JSON.stringify(LIVJS)};window.REMISES=${JSON.stringify(REMJS)}</script>
 <script src="/js/shop.js?v=${CSSV}" defer></script>
 ${script || ''}
 </body>
@@ -309,6 +328,23 @@ const COFFRETS = [
 // Carte produit habituelle, avec au besoin une autre photo (n = numéro de photo, ex. babouches vieux rose)
 const giftCard = ({ p, n }) => n ? card(p).replace(IMG(p.models[0].imgs[0], 1), IMG(`${p.slug}-${n}`, 1)) : card(p);
 const GIFT_ON = COFFRETS.length > 0;
+// Achat d'un coffret (data/remises.json) : choix des variantes de chaque article + bouton ; le panier garde les 2 articles, au prix du coffret
+const coffretBuy = (nom) => {
+  const c = REM.coffrets.find((x) => x.actif && x.nom === nom);
+  if (!c) return '';
+  const parts = c.articles.map((a) => { const p = bySlug(a.slug); const m = p && p.models[a.modele]; return p && m ? { p, m, a } : null; });
+  if (parts.some((x) => !x)) return '';
+  const somme = parts.reduce((s, x) => s + x.m.price, 0);
+  const dispo = parts.every((x) => x.m.qty > 0);
+  const data = { id: c.id, label: t(c.nom), prix: c.prix, parts: parts.map(({ p, m, a }) => ({ slug: a.slug, m: a.modele, label: t(p.display), titre: p.display, prix: m.price, max: m.qty, cat: p.cat.id, img: IMG(m.imgs[0], 1), page: `${p.slug}.html`, vnames: m.variants.map((v) => t(v.name)) })) };
+  return `<div class="cbuy" data-coffret="${c.id}">
+      <p class="cprix">${esc(t('{p} au lieu de {s} pour les deux articles achetés séparément').replace('{p}', money(c.prix)).replace('{s}', money(somme)))}</p>
+      ${parts.map(({ p, m }) => m.variants.length ? `<fieldset class="cpart"><legend>${esc(t(p.display))}</legend>${m.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</fieldset>` : '').join('')}
+      ${dispo ? `<button type="button" class="btn big cadd">${t('Ajouter le coffret au panier')}</button> <a class="btn2" href="panier.html">${t('Voir le panier')}</a>` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
+      <p class="fine cmsg" role="status"></p>
+      <script type="application/json" class="cdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+    </div>`;
+};
 if (GIFT_ON) {
   const gp = (s, n, cls) => { const p = bySlug(s); return p ? `<a class="${cls}" href="${p.slug}.html"><img src="${IMG(`${s}-${n}`)}" alt="${esc(t(p.display))}"${cls === 'harc' ? '' : ' loading="lazy"'} width="900" height="1200"></a>` : ''; };
   page({
@@ -327,7 +363,7 @@ if (GIFT_ON) {
     <div class="hero-pics">${gp('service-a-the-marocain-dore', 1, 'harc')}<div class="hcol">${gp('tajine-emaille-classique', 1, 'hsmall')}${gp('babouches-femme-cuir-suede-pompon', 5, 'hsmall')}</div></div>
   </div></section>
   <section class="wrap coffrets">
-    ${COFFRETS.map((c) => `<article class="coffret"><div class="ctext"><h2>${t(c.nom)}</h2><p>${t(c.texte)}</p></div><div class="cduo">${giftCard(c.items[0])}<span class="cplus" aria-hidden="true">+</span>${giftCard(c.items[1])}</div></article>`).join('')}
+    ${COFFRETS.map((c) => `<article class="coffret"><div class="ctext"><h2>${t(c.nom)}</h2><p>${t(c.texte)}</p>${COFFRETS_EN_VENTE ? coffretBuy(c.nom) : ''}</div><div class="cduo">${giftCard(c.items[0])}<span class="cplus" aria-hidden="true">+</span>${giftCard(c.items[1])}</div></article>`).join('')}
   </section>
 </main>`,
   });
@@ -416,6 +452,8 @@ for (const p of products) {
       <button type="button" class="favbtn" id="favbtn" data-slug="${p.slug}" aria-pressed="false" data-on="${t('Retirer des favoris')}" data-off="${t('Ajouter aux favoris')}"><svg viewBox="0 0 24 24" aria-hidden="true">${HEART}</svg><span>${t('Ajouter aux favoris')}</span></button>
       ${showAv ? `<a class="prating" href="#avis">${STARS(moy, tn('Note moyenne : {n} sur 5', nb(moy)))} <b>${nb(moy)}</b> · ${nAvis(pav.length)}</a>` : ''}
       <p class="price"><span id="pprice">${money(m0.price)}</span></p>
+      ${preDe(p.slug) ? `<p class="prebadge"><b>${t('Précommande −15 %')}</b> ${esc(t("En précommande : expédition prévue {d}. Vous payez aujourd'hui avec 15 % de réduction.").replace('{d}', preDe(p.slug).delai[L]))}</p>` : ''}
+      ${!preDe(p.slug) && lotDe(p.slug) ? `<p class="lotnote"><b>${t(LOTTXT[lotDe(p.slug).mention][0])}</b> <small>${t(LOTTXT[lotDe(p.slug).mention][1])}</small></p>` : ''}
       <p class="plead" id="plead"${d0.lead ? '' : ' hidden'}>${d0.lead}</p>
       <div class="pdesc" id="pdesc"${d0.rest ? '' : ' hidden'}>${d0.rest}</div>
       <p class="pnote">${t('Paiement sécurisé')}</p>
@@ -455,8 +493,9 @@ page({
     <div class="cside">
       <form class="addr" id="addr" autocomplete="on"><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <label class="vlabel">${t('Pays de livraison')}<select name="pays" id="pays" required autocomplete="country"><option value="">${t('Choisissez votre pays')}</option>${PAYS_OPTIONS}</select></label>
-        <dl class="recap" id="recap"><dt>${t('Sous-total')}</dt><dd id="rsub"></dd><dt>${t('Livraison')}</dt><dd id="rliv">${t('Choisissez votre pays')}</dd><dt class="rtot">${t('Total')}</dt><dd class="rtot" id="rtot"></dd></dl>
+        <dl class="recap" id="recap"><dt>${t('Sous-total')}</dt><dd id="rsub"></dd><div class="rrem" id="rrem"></div><dt>${t('Livraison')}</dt><dd id="rliv">${t('Choisissez votre pays')}</dd><dt class="rtot">${t('Total')}</dt><dd class="rtot" id="rtot"></dd></dl>
         <p class="stock out" id="nozone" hidden></p>
+        <p class="fine binfo" id="binfo" hidden></p>
         <h3>${t('Adresse de livraison')}</h3>
         <input name="nom" placeholder="${t('Nom et prénom')}" required autocomplete="name">
         <input name="email" type="email" placeholder="${t('E-mail')}" required autocomplete="email">
