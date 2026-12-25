@@ -4,8 +4,17 @@
 // - GET /admin/commandes (et .csv) : consultation par le propriétaire, protégée par mot de passe (secret ADMIN_PASSWORD).
 // Aucune donnée de paiement n'est reçue ici : le paiement se fait uniquement chez PayPal.
 
+import LIV from '../data/livraison.json';
+
 const LIMITES = { nom: 120, email: 160, tel: 40, adresse: 200, cp: 20, ville: 100, pays: 40, produit: 200, options: 300, langue: 5, page: 200 };
-const PAYS = ['France', 'Maroc'];
+// Pays acceptés : ceux du formulaire (data/livraison.json) ; la livraison est recalculée ici avec la même table que la page
+const PAYS = new Set(LIV.pays_proposes);
+function zoneDe(code) {
+  return LIV.zones.find((z) => z.pays.includes(code)) || LIV.zones.find((z) => z.id === LIV.defaut);
+}
+function nomPays(code) {
+  try { return new Intl.DisplayNames(['fr'], { type: 'region' }).of(code); } catch { return code; }
+}
 
 export default {
   async fetch(request, env) {
@@ -41,11 +50,14 @@ async function commande(request, env, url) {
   for (const [k, max] of Object.entries(LIMITES)) v[k] = String(d[k] ?? '').trim().slice(0, max);
   const montant = Number(d.montant);
   if (!v.nom || !v.adresse || !v.cp || !v.ville || !v.produit || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return json({ ok: false, erreur: 'champs' }, 400);
-  if (!PAYS.includes(v.pays)) return json({ ok: false, erreur: 'pays' }, 400);
+  const code = v.pays;
+  if (!/^[A-Z]{2}$/.test(code) || !PAYS.has(code)) return json({ ok: false, erreur: 'pays' }, 400);
   if (!Number.isFinite(montant) || montant <= 0 || montant > 10000) return json({ ok: false, erreur: 'montant' }, 400);
+  const z = zoneDe(code);
+  const pc = Math.round(montant * 100), lc = pc >= Math.round(z.seuil * 100) ? 0 : Math.round(z.tarif * 100);
   const r = await env.DB.prepare(
-    'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  ).bind(new Date().toISOString(), v.produit, v.options, montant, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, v.pays, v.langue, v.page).run();
+    'INSERT INTO commandes (cree_le, produit, options, montant, nom, email, tel, adresse, cp, ville, pays, langue, page, pays_code, zone, livraison, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  ).bind(new Date().toISOString(), v.produit, v.options, montant, v.nom, v.email, v.tel, v.adresse, v.cp, v.ville, nomPays(code), v.langue, v.page, code, z.id, lc / 100, (pc + lc) / 100).run();
   return json({ ok: true, numero: r.meta && r.meta.last_row_id });
 }
 
@@ -79,7 +91,7 @@ async function admin(request, env, url) {
     return new Response(null, { status: 303, headers: { ...PRIVE, location: '/admin/commandes' } });
   }
   const { results } = await env.DB.prepare('SELECT * FROM commandes ORDER BY id DESC LIMIT 1000').all();
-  const cols = ['id', 'cree_le', 'payee', 'produit', 'options', 'montant', 'nom', 'email', 'tel', 'adresse', 'cp', 'ville', 'pays', 'langue'];
+  const cols = ['id', 'cree_le', 'payee', 'produit', 'options', 'montant', 'livraison', 'total', 'nom', 'email', 'tel', 'adresse', 'cp', 'ville', 'pays', 'zone', 'langue'];
   if (url.pathname.endsWith('.csv')) {
     const cell = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
     const csv = '﻿' + [cols.join(';'), ...results.map((r) => cols.map((c) => cell(r[c])).join(';'))].join('\r\n');

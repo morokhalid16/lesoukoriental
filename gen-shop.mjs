@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 23;
+const CSSV = 24;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp` : `/img/${n}${small ? '-s' : ''}.jpg`;
@@ -14,6 +14,9 @@ const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.we
 const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8')).filter((p) => !p.masque);
 const reviews = existsSync(OUT + 'data/reviews.json') ? JSON.parse(readFileSync(OUT + 'data/reviews.json', 'utf8')) : [];
 const stripe = existsSync(OUT + 'data/stripe-links.json') ? JSON.parse(readFileSync(OUT + 'data/stripe-links.json', 'utf8')) : {};
+// Livraison par zone : table unique dans data/livraison.json (seuil de livraison offerte et tarif par zone, pays, restrictions)
+const LIV = JSON.parse(readFileSync(OUT + 'data/livraison.json', 'utf8'));
+const LIVJS = { defaut: LIV.defaut, zones: LIV.zones.map((z) => ({ id: z.id, seuil: z.seuil, tarif: z.tarif, pays: z.pays })), restrictions: LIV.restrictions };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const money = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
@@ -68,6 +71,10 @@ const nk = (x) => x.replace(/[’‘]/g, "'").replace(/[\u00a0\u202f]/g, ' ').re
 const NDICT = L === 'fr' ? {} : Object.fromEntries(Object.entries(DICT[L]).map(([k, v]) => [nk(k), v]));
 const t = (s) => (L === 'fr' || !s ? s : NDICT[nk(s)] ?? (missing.add(s), s));
 const tn = (s, n) => t(s).replace('{n}', n);
+// Liste des pays du formulaire, noms dans la langue de la page, triés par ordre alphabétique
+const regionName = new Intl.DisplayNames([L], { type: 'region' });
+const PAYS_OPTIONS = LIV.pays_proposes.map((c) => [c, regionName.of(c)]).sort((a, b) => a[1].localeCompare(b[1], L))
+  .map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('');
 const dir = L === 'fr' ? '' : L + '/';
 if (dir) mkdirSync(OUT + dir, { recursive: true });
 const NAMEL = NAME;
@@ -161,7 +168,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 ${header(file)}
 ${body}
 ${footer}
-<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), lang: L })}</script>
+<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), free: t('offerte'), nozone: t('Tapis non livré dans ce pays pour le moment.'), lang: L })};window.LIVRAISON=${JSON.stringify(LIVJS)}</script>
 <script src="/js/shop.js?v=${CSSV}" defer></script>
 ${script || ''}
 </body>
@@ -292,14 +299,16 @@ for (const p of products) {
       <p class="pnote">${t('Livraison calculée selon votre pays · Paiement sécurisé')}</p>
       ${p.models.length > 1 ? `<label class="vlabel">${t('Modèle')}<select class="vsel" id="msel" data-name="Modèle">${p.models.map((m, i) => `<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select></label>` : ''}
       <div id="vbox">${m0.variants.map((v) => `<label class="vlabel">${esc(t(v.name))}<select class="vsel" data-name="${esc(t(v.name))}">${v.values.map((x) => `<option>${esc(t(x))}</option>`).join('')}</select></label>`).join('')}</div>
-      ${avail ? `<div class="buy" id="buy" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
+      ${avail ? `<div class="buy" id="buy" data-cat="${p.cat.id}" data-title="${esc(p.display)}" data-email="${EMAIL}" data-price="${m0.price}" data-link="${esc(single)}" data-links='${esc(JSON.stringify(map))}'>
         <form class="addr" id="addr" autocomplete="on"><h3>${t('Livraison')}</h3><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <input name="nom" placeholder="${t('Nom et prénom')}" required autocomplete="name">
         <input name="email" type="email" placeholder="${t('E-mail')}" required autocomplete="email">
         <input name="tel" type="tel" placeholder="${t('Téléphone')}" required autocomplete="tel">
         <input name="adresse" placeholder="${t('Adresse (numéro et rue)')}" required autocomplete="street-address">
         <div class="two"><input name="cp" placeholder="${t('Code postal')}" required autocomplete="postal-code"><input name="ville" placeholder="${t('Ville')}" required autocomplete="address-level2"></div>
-        <select name="pays" required><option value="France">${t('France')}</option><option value="Maroc">${t('Maroc')}</option></select></form>
+        <label class="vlabel">${t('Pays de livraison')}<select name="pays" id="pays" required autocomplete="country"><option value="">${t('Choisissez votre pays')}</option>${PAYS_OPTIONS}</select></label></form>
+        <dl class="recap" id="recap" hidden><dt>${t('Produit')}</dt><dd id="rprod"></dd><dt>${t('Livraison')}</dt><dd id="rliv"></dd><dt class="rtot">${t('Total')}</dt><dd class="rtot" id="rtot"></dd></dl>
+        <p class="stock out" id="nozone" hidden></p>
         <a class="btn big" id="buybtn" href="#">${single || Object.keys(map).length ? t('Acheter') : t('Payer avec PayPal')}</a>
         <p class="fine" id="buyfine">${single || Object.keys(map).length ? t('Paiement sécurisé par Stripe. Adresse de livraison saisie au paiement.') : t('Paiement par PayPal ou carte bancaire. Votre adresse nous est transmise avant le paiement.')}</p>
       </div>${p.qty <= 3 ? `<p class="stock">${tn('Plus que {n} en stock.', p.qty)}</p>` : ''}` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}

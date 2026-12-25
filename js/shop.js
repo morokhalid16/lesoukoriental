@@ -52,6 +52,32 @@
     m.variants.forEach(function (v, i) { if (v.prices && sels[i]) { var k = v.values.indexOf(sels[i].value); if (k >= 0) p = v.prices[k]; } });
     return p;
   }
+  // Livraison par zone (table data/livraison.json, injectée dans window.LIVRAISON) : calculs en centimes
+  var LIV = window.LIVRAISON || { defaut: '', zones: [], restrictions: {} };
+  var paysSel = document.getElementById('pays');
+  function zoneOf(code) {
+    var z = null;
+    LIV.zones.forEach(function (x) { if (!z && x.pays.indexOf(code) >= 0) z = x; });
+    if (!z) LIV.zones.forEach(function (x) { if (x.id === LIV.defaut) z = x; });
+    return z;
+  }
+  function cents(n) { return Math.round(n * 100); }
+  function fmt(c) { return (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100)) + ' €'; }
+  // Calcul de la livraison, réutilisable (aujourd'hui le prix du produit, demain le sous-total du panier) :
+  // (montant en €, code pays) → { zone, livraison, total (en €), tapis_autorise } ; null si pays inconnu
+  function calculLivraison(montant, pays) {
+    var z = pays ? zoneOf(pays) : null; if (!z) return null;
+    var p = cents(montant), l = p >= cents(z.seuil) ? 0 : cents(z.tarif);
+    var r = LIV.restrictions && LIV.restrictions.tapis;
+    return { zone: z.id, livraison: l / 100, total: (p + l) / 100, tapis_autorise: !r || r.indexOf(z.id) >= 0 };
+  }
+  window.calculLivraison = calculLivraison;
+  // Pour cette page : produit, livraison et total en centimes ; bloque = tapis vers une zone non livrée
+  function quote(price) {
+    var c = calculLivraison(price, paysSel ? paysSel.value : '');
+    if (!c) return null;
+    return { zone: c.zone, produit: cents(price), livraison: cents(c.livraison), total: cents(c.total), bloque: !!(buy && buy.dataset.cat === 'tapis' && !c.tapis_autorise) };
+  }
   function showPrice() {
     var p = amount();
     var pr = document.getElementById('pprice'); if (pr) pr.textContent = (p % 1 ? p.toFixed(2).replace('.', ',') : p) + ' €';
@@ -95,9 +121,20 @@
     var subject = 'Commande : ' + title + (opts && !msel ? ' (' + opts + ')' : (opts ? ' (' + opts + ')' : ''));
     var mail = 'mailto:' + buy.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Bonjour,\n\nJ\'ai payé : ' + title + (opts ? '\n' + opts : '') + '\nQuantité : 1\nNom et adresse de livraison (Maroc ou France) : \nTéléphone : \n\nMerci.');
     buy.dataset.mail = mail; buy.dataset.title2 = title + (opts ? ' (' + opts + ')' : '');
-    btn.href = 'https://www.paypal.me/jdfaded/' + price + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = I.pay;
+    // Montant envoyé à PayPal : prix du produit + livraison de la zone du pays choisi (même compte PayPal qu'avant, seul le montant change)
+    var q = quote(price);
+    var recap = document.getElementById('recap'), nz = document.getElementById('nozone');
+    if (recap) {
+      recap.hidden = !q || q.bloque;
+      if (q) { document.getElementById('rprod').textContent = fmt(q.produit); document.getElementById('rliv').textContent = q.livraison ? fmt(q.livraison) : I.free; document.getElementById('rtot').textContent = fmt(q.total); }
+    }
+    if (nz) { nz.hidden = !(q && q.bloque); nz.textContent = I.nozone || ''; }
+    btn.classList.toggle('off', !!(q && q.bloque)); btn.setAttribute('aria-disabled', q && q.bloque ? 'true' : 'false');
+    var c = q ? q.total : cents(price);
+    btn.href = 'https://www.paypal.me/jdfaded/' + (c % 100 ? (c / 100).toFixed(2) : c / 100) + 'EUR'; btn.target = '_blank'; btn.rel = 'noopener'; btn.textContent = I.pay;
     btn.dataset.pp = btn.href;
   }
+  if (paysSel) paysSel.addEventListener('change', update);
   // Message sous le bouton (sans fenêtre d'alerte)
   function note(html) {
     var p = document.getElementById('after') || document.createElement('p');
@@ -110,7 +147,10 @@
     var f = document.getElementById('addr');
     if (!f.reportValidity()) return;
     var d = {}; new FormData(f).forEach(function (v, k) { d[k] = v; });
-    var pay = btn.dataset.pp, price = amount();
+    var price = amount(), q = quote(price);
+    if (!q || q.bloque) return;            // pays obligatoire ; tapis hors zones livrées : pas de commande
+    update();                              // lien PayPal recalculé avec le total du pays choisi
+    var pay = btn.dataset.pp;
     var w = window.open('', '_blank');     // ouvert tout de suite pour ne pas être bloqué par le navigateur
     function go() { if (w) w.location = pay; else location.href = pay; }
     // Si l'enregistrement échoue : PayPal s'ouvre quand même, et un simple message (texte, sans lien ni messagerie) donne l'adresse de la boutique
@@ -118,7 +158,7 @@
     var sels = document.querySelectorAll('.vsel');
     var order = { nom: d.nom, email: d.email, tel: d.tel, adresse: d.adresse, cp: d.cp, ville: d.ville, pays: d.pays, site: d.site || '',
       produit: buy.dataset.title2, options: Array.prototype.map.call(sels, function (s) { return s.dataset.name + ' : ' + s.value; }).join(', '),
-      montant: price, langue: I.lang || '', page: location.pathname };
+      montant: price, livraison: q.livraison / 100, total: q.total / 100, zone: q.zone, langue: I.lang || '', page: location.pathname };
     btn.textContent = I.sending;
     var fini = false;
     var minuteur = setTimeout(function () { if (!fini) { fini = true; btn.textContent = I.pay; go(); secours(); } }, 6000);
