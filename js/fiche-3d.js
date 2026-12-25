@@ -9,6 +9,7 @@
   var stage = main.querySelector('.gmain');
   var gmain = document.getElementById('gmain');
   var gcut = document.getElementById('gcut');
+  var gcuta = document.getElementById('gcuta');
   var msel = document.getElementById('msel');
   var vbox = document.getElementById('vbox');
   var models = []; try { models = JSON.parse(document.getElementById('mdata').textContent); } catch (e) {}
@@ -67,8 +68,11 @@
   function stageMode() {
     var m = cur(), c = cuts[m.from];
     var first = m.big && m.big[0] && gmain && gmain.getAttribute('src') === m.big[0];
+    if (c && typeof c === 'string') c = { p: c, a: '' };
     if (gcut) {
-      if (c && gcut.getAttribute('src') !== c) gcut.setAttribute('src', c);
+      // AVIF léger d'abord (balise <source>), PNG en secours pour les anciens navigateurs
+      if (c && gcuta && gcuta.getAttribute('srcset') !== c.a) gcuta.setAttribute('srcset', c.a);
+      if (c && gcut.getAttribute('src') !== c.p) gcut.setAttribute('src', c.p);
       gcut.hidden = !c;
     }
     stage.classList.toggle('cut', !!(c && first));
