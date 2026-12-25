@@ -221,6 +221,11 @@ html,body{overflow-x:clip}
   .logo .lname b{font-size:.98rem}
   .lang summary{padding:6px 7px}
 }
+/* Réseaux sociaux (pied de page) */
+.socials{display:flex;gap:10px;margin:14px 0 0}
+.socials a{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}
+.socials a:hover{border-color:var(--brand);color:var(--brand)}
+.socials svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* Page Professionnels */
 .pro .lead{font-size:1.1rem;color:#4a3b30}
 .prolist{padding-inline-start:1.2em;color:#4a3b30;display:grid;gap:4px}
