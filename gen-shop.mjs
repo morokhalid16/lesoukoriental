@@ -198,7 +198,7 @@ const ZONES_TABLE = () => `<table class="zones" id="tarifs"><thead><tr><th>${t('
 const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
 const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a class="nlink" href="contact.html">${t('Contact')}</a><a class="favlink" href="favoris.html" aria-label="${t('Mes favoris')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${HEART}</svg><span class="ccount" id="fcount" hidden>0</span></a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="favoris.html">${t('Mes favoris')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
-  <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p>${SOCIAL_HTML}</div>
+  <div class="foot-brand">${logo()}<p>${t("Décoration d'inspiration marocaine : services à thé, théières, tajines, tapis et babouches.")}</p>${SOCIAL_HTML}</div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}<a href="idees-cadeaux.html">${t('Idées cadeaux')}</a></div>
   <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="professionnels.html">${t('Professionnels')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
   <form class="nlform" id="nlform" novalidate data-ok="${t('Merci ! Votre inscription est enregistrée. Vos 5 € de bienvenue seront déduits automatiquement de votre première commande dès 50 €, passée avec cette adresse e-mail.')}" data-invalide="${t('Cette adresse e-mail ne semble pas valide.')}" data-erreur="${t("L'inscription n'a pas pu être enregistrée. Réessayez dans un instant.")}">
@@ -260,7 +260,7 @@ const heroBig = heroFind('service-a-the-marocain-dore', 'service-a-the-marocain-
 const heroSmall = [heroFind('tajine-de-cuisson-traditionnel', 'tajine-de-cuisson-traditionnel-1'), heroFind('tapis-beni-ourain', 'tapis-beni-ourain-carreaux-orange-3')].filter(Boolean);
 // Bandeau de réassurance : icône au trait (étoile, colis, cadenas, bulle), titre, ligne
 const VALUES = [
-  ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Artisanat du Maroc', 'Des pièces choisies une à une'],
+  ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Style marocain', 'Des pièces choisies une à une'],
   ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison dans le monde entier', 'Offerte dès 99 € en France'],
   ['<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>', 'Paiement sécurisé', 'PayPal ou carte bancaire'],
   ['<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5v4h-4"/>', 'Colis abîmé ?', 'Échange ou remboursement'],
@@ -284,16 +284,16 @@ const SHIELD = '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d=
 const tiles = ['the', 'tajines', 'tapis'].map((id) => { const c = CATS.find((x) => x.id === id); const p = products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean);
 page({
   file: 'index.html',
-  title: `${NAME} – ${t('Artisanat du Maroc : services à thé, tajines, tapis')}`,
-  desc: t("Boutique d'artisanat du Maroc : services à thé, théières, tajines, tapis berbères et babouches. Paiement sécurisé."),
+  title: `${NAME} – ${t("Décoration d'inspiration marocaine : services à thé, tajines, tapis")}`,
+  desc: t("Boutique de décoration d'inspiration marocaine : services à thé, théières, tajines, tapis berbères et babouches. Paiement sécurisé."),
   ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L },
     { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })) }],
   body: `<main>
   <section class="hero"><div class="wrap hero-grid${heroBig ? '' : ' solo'}">
     <div class="hero-text">
-      <p class="eyebrow">${t('Artisanat du Maroc')}</p>
+      <p class="eyebrow">${t('Style marocain')}</p>
       <h1>${t('Le thé, le tajine, le tapis.')}<br><em>${t('À la marocaine, chez vous.')}</em></h1>
-      <p class="lead">${t('Services à thé, tajines et tapis berbères : des pièces du Maroc pour recevoir, cuisiner et réchauffer votre intérieur.')}</p>
+      <p class="lead">${t('Services à thé, tajines et tapis berbères : des pièces de style marocain pour recevoir, cuisiner et réchauffer votre intérieur.')}</p>
       <p class="hero-cta"><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a>${tiles.some((x) => x.c.id === 'tapis') ? `<a class="btn2" href="index.html?cat=tapis#boutique">${t('Voir les tapis')}</a>` : ''}</p>
       <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
     </div>
@@ -327,7 +327,7 @@ page({
   </section>
   <section class="wrap story">
     <h2>${t('Qui sommes-nous')}</h2>
-    <p>${t("Le Souk Oriental est une boutique en ligne d'artisanat marocain, installée entre Marrakech et Antony, près de Paris. Nous choisissons des pièces pour la table et la maison : services à thé, tajines et tapis berbères.")}</p>
+    <p>${t("Le Souk Oriental est une boutique en ligne de décoration d'inspiration marocaine, installée entre Marrakech et Antony, près de Paris. Nous choisissons des pièces pour la table et la maison : services à thé, tajines et tapis berbères.")}</p>
     <p>${t("Ce sont des pièces artisanales : de légères différences d'une pièce à l'autre font partie de leur charme. Une question sur un produit, une taille ou une livraison ? Écrivez-nous, nous vous répondons personnellement.")}</p>
   </section>
 </main>`,
@@ -365,14 +365,14 @@ if (GIFT_ON) {
   page({
     file: 'idees-cadeaux.html',
     title: `${t('Idées cadeaux')} – ${NAME}`,
-    desc: t("Des pièces de l'artisanat du Maroc, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage."),
+    desc: t("Des pièces de style marocain, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage."),
     og: IMG('service-a-the-marocain-dore-1').replace('/img/', ''),
     body: `<main>
   <section class="hero gifthero"><div class="wrap hero-grid">
     <div class="hero-text">
       <p class="eyebrow">${t('Ramadan · Aïd · Fête des mères')}</p>
       <h1>${t('Idées cadeaux')}</h1>
-      <p class="lead">${t("Des pièces de l'artisanat du Maroc, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage.")}</p>
+      <p class="lead">${t("Des pièces de style marocain, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage.")}</p>
       <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
     </div>
     <div class="hero-pics">${gp('service-a-the-marocain-dore', 1, 'harc')}<div class="hcol">${gp('tajine-emaille-classique', 1, 'hsmall')}${gp('babouches-femme-cuir-suede-pompon', 5, 'hsmall')}</div></div>
@@ -402,11 +402,11 @@ page({
 page({
   file: 'professionnels.html',
   title: `${t('Professionnels')} – ${NAME}`,
-  desc: t("Hôtels, riads, restaurants, cadeaux d'entreprise : écrivez-nous pour vos besoins en artisanat du Maroc."),
+  desc: t("Hôtels, riads, restaurants, cadeaux d'entreprise : écrivez-nous pour vos besoins en décoration d'inspiration marocaine."),
   body: `<main class="wrap article pro">
   <p class="eyebrow">${t('Hôtels · Riads · Restaurants · Entreprises')}</p>
   <h1>${t('Pour les professionnels')}</h1>
-  <p class="lead">${t("Vous équipez un hôtel, un riad ou un restaurant, ou vous préparez des cadeaux pour vos clients ou vos équipes ? Écrivez-nous : nous regardons avec vous ce que nous pouvons proposer parmi nos pièces d'artisanat du Maroc.")}</p>
+  <p class="lead">${t("Vous équipez un hôtel, un riad ou un restaurant, ou vous préparez des cadeaux pour vos clients ou vos équipes ? Écrivez-nous : nous regardons avec vous ce que nous pouvons proposer parmi nos pièces de style marocain.")}</p>
   <h2>${t('Ce que vous pouvez nous indiquer')}</h2>
   <ul class="prolist"><li>${t('les produits qui vous intéressent')}</li><li>${t('les quantités souhaitées')}</li><li>${t('le pays de livraison et la date souhaitée')}</li><li>${t('le nom de votre établissement ou de votre entreprise')}</li></ul>
   <p>${t('Sur une pièce, une taille ou une commande : écrivez-nous, nous vous répondons personnellement.')}</p>
@@ -464,7 +464,7 @@ for (const p of products) {
   const moy = showAv ? Math.round((pav.reduce((s, r) => s + r.stars, 0) / pav.length) * 10) / 10 : 0;
   page({
     file: `${p.slug}.html`,
-    title: `${disp} – ${t('artisanat marocain')} | ${NAME}`,
+    title: `${disp} | ${NAME}`,
     desc: short(p.desc),
     og: IMG(m0.imgs[0]).replace('/img/', ''),
     ld: [{
@@ -510,7 +510,7 @@ for (const p of products) {
         <p class="fine">${t('Livraison calculée dans le panier, selon votre pays.')}</p>`}
       </div>${p.qty <= 3 ? `<p class="stock">${tn('Plus que {n} en stock.', p.qty)}</p>` : ''}` : `<p class="stock out">${t('Actuellement indisponible.')}</p>`}
       <div class="garantie"><span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24">${SHIELD}</svg></span><p><b>${t('Garantie casse')}</b> ${t('Produit abîmé à la livraison ? Échangé ou remboursé (photo sous 48 h).')} <a href="livraison-retours.html">${t('Voir les conditions')}</a></p></div>
-      <ul class="trust"><li>${t('Artisanat du Maroc')}</li><li>${p.cat.id === 'tapis' ? t("Livré en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc") : t('Livraison dans le monde entier')}</li><li>${t("Délai : 2 à 3 semaines en France et dans l'UE, jusqu'à 6 semaines ailleurs")}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
+      <ul class="trust"><li>${t('Style marocain')}</li><li>${p.cat.id === 'tapis' ? t("Livré en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc") : t('Livraison dans le monde entier')}</li><li>${t("Délai : 2 à 3 semaines en France et dans l'UE, jusqu'à 6 semaines ailleurs")}</li><li><a href="livraison-retours.html">${t('Retours et conditions')}</a></li></ul>
       <section class="pspecs" id="pspecs"${d0.specs ? '' : ' hidden'}><h2>${t('Caractéristiques')}</h2><dl id="pspecsl">${d0.specs}</dl></section>
       <section class="pfaq faq"><h2>${t('Questions fréquentes')}</h2>${PFAQ(p).map(([q, a, more]) => `<details><summary>${t(q)}</summary><p>${t(a)}${more ? ' ' + more : ''}</p></details>`).join('')}</section>
       <script type="application/json" id="mdata">${JSON.stringify(mdata).replace(/</g, '\\u003c')}</script>
@@ -598,7 +598,7 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <h2>2. Champ d'application</h2>
 <p>Les présentes conditions s'appliquent à toute commande passée sur le site par un acheteur, quel que soit son pays de livraison (voir l'article 6 pour les pays livrés). Passer commande implique l'acceptation sans réserve de ces conditions.</p>
 <h2>3. Produits</h2>
-<p>Nos produits sont des pièces artisanales du Maroc. De légères variations de forme, de couleur ou de motif par rapport aux photos sont normales et ne constituent pas un défaut. Les stocks étant limités, un produit peut devenir indisponible ; nous vous en informons alors rapidement et vous remboursons intégralement si vous avez déjà payé.</p>
+<p>Nos produits sont des pièces de style marocain. De légères variations de forme, de couleur ou de motif par rapport aux photos sont normales et ne constituent pas un défaut. Les stocks étant limités, un produit peut devenir indisponible ; nous vous en informons alors rapidement et vous remboursons intégralement si vous avez déjà payé.</p>
 <h2>4. Prix</h2>
 <p>Les prix sont indiqués en euros, hors frais de livraison. Les frais de livraison dépendent de la zone de livraison ; ils sont comptés une seule fois par commande, sont offerts lorsque le montant total des articles de la commande (avant livraison) atteint le seuil de la zone, et sont indiqués avant le paiement : France (avec Monaco et Andorre) : offerts dès 99 €, sinon 9,90 € ; Union européenne (hors France), Royaume-Uni et Suisse : offerts dès 149 €, sinon 19,90 € ; Maroc : offerts dès 179 €, sinon 24,90 € ; reste du monde (dont États-Unis, Canada, pays du Golfe et Australie) : offerts dès 249 €, sinon 59,90 €. Hors Union européenne, les droits de douane et taxes du pays d'arrivée sont à la charge de l'acheteur. Nous pouvons modifier nos prix à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
 <h2>4 bis. Offres et remises</h2>
