@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 30;
+const CSSV = 31;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -75,7 +75,7 @@ const missing = new Set();
 // Catalogue de référence du serveur (data/catalogue.json, généré, non public) : le worker y relit les vrais prix,
 // la catégorie et le stock de chaque article du panier au lieu de croire ceux envoyés par le navigateur.
 const CATALOGUE = {};
-const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
+const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'professionnels.html', 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
 const urlOf = (l, file) => `${SITE}${l === 'fr' ? '' : '/' + l}/${file === 'index.html' ? '' : file}`;
 function build(L) {
 const nk = (x) => x.replace(/[’‘]/g, "'").replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -157,7 +157,7 @@ const header = (file) => ANNONCE() + `<header class="site-header"><div class="wr
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${t('Artisanat du Maroc : services à thé, théières, tajines, tapis et babouches.')}</p></div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}<a href="idees-cadeaux.html">${t('Idées cadeaux')}</a></div>
-  <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
+  <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="professionnels.html">${t('Professionnels')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
   <p class="copy">© ${new Date().getFullYear()} ${NAME} · ${t('Paiement sécurisé')} (PayPal)</p>
 </div></footer>`;
 
@@ -315,6 +315,22 @@ if (GIFT_ON) {
 </main>`,
   });
 }
+
+// ---- Professionnels (hôtels, riads, restaurants, cadeaux d'entreprise) : présentation simple, renvoi vers Contact, aucune condition chiffrée
+page({
+  file: 'professionnels.html',
+  title: `${t('Professionnels')} – ${NAME}`,
+  desc: t("Hôtels, riads, restaurants, cadeaux d'entreprise : écrivez-nous pour vos besoins en artisanat du Maroc."),
+  body: `<main class="wrap article pro">
+  <p class="eyebrow">${t('Hôtels · Riads · Restaurants · Entreprises')}</p>
+  <h1>${t('Pour les professionnels')}</h1>
+  <p class="lead">${t("Vous équipez un hôtel, un riad ou un restaurant, ou vous préparez des cadeaux pour vos clients ou vos équipes ? Écrivez-nous : nous regardons avec vous ce que nous pouvons proposer parmi nos pièces d'artisanat du Maroc.")}</p>
+  <h2>${t('Ce que vous pouvez nous indiquer')}</h2>
+  <ul class="prolist"><li>${t('les produits qui vous intéressent')}</li><li>${t('les quantités souhaitées')}</li><li>${t('le pays de livraison et la date souhaitée')}</li><li>${t('le nom de votre établissement ou de votre entreprise')}</li></ul>
+  <p>${t('Sur une pièce, une taille ou une commande : écrivez-nous, nous vous répondons personnellement.')}</p>
+  <p class="hero-cta"><a class="btn" href="contact.html">${t('Nous écrire')}</a><a class="btn2" href="index.html#boutique">${t('Découvrir la boutique')}</a></p>
+</main>`,
+});
 
 // ---- Pages produit
 for (const p of products) {
@@ -515,7 +531,7 @@ for (const L of LANGS) build(L);
 writeFileSync(OUT + 'data/catalogue.json', JSON.stringify(CATALOGUE, null, 1) + '\n');
 
 // ---- Fichiers techniques
-const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'livraison-retours.html', 'contact.html'];
+const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'professionnels.html', 'livraison-retours.html', 'contact.html'];
 writeFileSync(OUT + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${LANGS.flatMap((l) => sitePages.map((f) => `<url><loc>${urlOf(l, f)}</loc>${LANGS.map((m) => `<xhtml:link rel="alternate" hreflang="${m}" href="${urlOf(m, f)}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
 writeFileSync(OUT + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 // Icône d'onglet : le sac jaune du logo du propriétaire (img/logo-lesoukoriental.png, 500x500), sur une pastille blanche arrondie

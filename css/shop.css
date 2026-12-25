@@ -221,6 +221,10 @@ html,body{overflow-x:clip}
   .logo .lname b{font-size:.98rem}
   .lang summary{padding:6px 7px}
 }
+/* Page Professionnels */
+.pro .lead{font-size:1.1rem;color:#4a3b30}
+.prolist{padding-inline-start:1.2em;color:#4a3b30;display:grid;gap:4px}
+.pro .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:28px}
 /* Idées cadeaux : bandeau de l'accueil et page des coffrets */
 .giftband{padding-top:40px}
 .giftlink{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 26px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;color:var(--ink)}

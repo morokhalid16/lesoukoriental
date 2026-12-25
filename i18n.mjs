@@ -403,6 +403,20 @@ D.forEach((r) => add(...r));
   ['Des babouches en cuir suédé à pompon, dans la couleur de son choix, et la théière argentée Majester pour le thé à la menthe. Une idée pour la fête des mères.', 'Suede babouches with a tassel, in the colour of her choice, and the silver Majester teapot for mint tea. A gift idea for Mother\'s Day.', 'Babuchas de ante con borla, en el color que prefiera, y la tetera plateada Majester para el té a la menta. Una idea para el Día de la Madre.', 'بلغة من الجلد المخملي بشرابة، باللون الذي تختاره، وإبريق ماجستر الفضي للشاي بالنعناع. فكرة هدية لعيد الأم.'],
 ].forEach((r) => add(...r));
 
+// Page « Professionnels »
+[
+  ['Professionnels', 'Businesses', 'Profesionales', 'المهنيون'],
+  ["Hôtels, riads, restaurants, cadeaux d'entreprise : écrivez-nous pour vos besoins en artisanat du Maroc.", 'Hotels, riads, restaurants, corporate gifts: write to us about your Moroccan craft needs.', 'Hoteles, riads, restaurantes, regalos de empresa: escríbanos para sus necesidades de artesanía de Marruecos.', 'فنادق، رياضات، مطاعم، هدايا الشركات: راسلونا بخصوص احتياجاتكم من الصناعة التقليدية المغربية.'],
+  ['Hôtels · Riads · Restaurants · Entreprises', 'Hotels · Riads · Restaurants · Companies', 'Hoteles · Riads · Restaurantes · Empresas', 'فنادق · رياضات · مطاعم · شركات'],
+  ['Pour les professionnels', 'For businesses', 'Para profesionales', 'للمهنيين'],
+  ["Vous équipez un hôtel, un riad ou un restaurant, ou vous préparez des cadeaux pour vos clients ou vos équipes ? Écrivez-nous : nous regardons avec vous ce que nous pouvons proposer parmi nos pièces d'artisanat du Maroc.", 'Are you furnishing a hotel, a riad or a restaurant, or preparing gifts for your clients or your teams? Write to us: we will look with you at what we can offer from our Moroccan craft pieces.', '¿Equipa un hotel, un riad o un restaurante, o prepara regalos para sus clientes o sus equipos? Escríbanos: veremos con usted lo que podemos proponerle entre nuestras piezas de artesanía de Marruecos.', 'هل تجهّزون فندقًا أو رياضًا أو مطعمًا، أو تحضّرون هدايا لعملائكم أو لفرق عملكم؟ راسلونا: سندرس معكم ما يمكننا اقتراحه من قطعنا التقليدية المغربية.'],
+  ['Ce que vous pouvez nous indiquer', 'What you can tell us', 'Lo que puede indicarnos', 'ما يمكنكم إخبارنا به'],
+  ['les produits qui vous intéressent', 'the products you are interested in', 'los productos que le interesan', 'المنتجات التي تهمّكم'],
+  ['les quantités souhaitées', 'the quantities you need', 'las cantidades deseadas', 'الكميات المطلوبة'],
+  ['le pays de livraison et la date souhaitée', 'the delivery country and the date you need', 'el país de entrega y la fecha deseada', 'بلد التوصيل والتاريخ المرغوب'],
+  ['le nom de votre établissement ou de votre entreprise', 'the name of your establishment or company', 'el nombre de su establecimiento o de su empresa', 'اسم مؤسستكم أو شركتكم'],
+].forEach((r) => add(...r));
+
 // Pages produit : garantie casse et mini FAQ (SOUK-81)
 [
   ['Garantie casse', 'Breakage guarantee', 'Garantía contra roturas', 'ضمان الكسر'],
