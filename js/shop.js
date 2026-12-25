@@ -312,7 +312,8 @@
     payBtn.parentNode.insertBefore(p, payBtn.nextSibling);
   }
   if (cartEl && payBtn) {
-    if (paysSel) paysSel.addEventListener('change', cartRecap);
+    // Sans argument : l'événement « change » ne doit pas être pris pour une offre de bienvenue (sinon total « NaN € »)
+    if (paysSel) paysSel.addEventListener('change', function () { cartRecap(); });
     document.getElementById('cclear').addEventListener('click', function () { cartSet([]); var a = document.getElementById('after'); if (a) a.remove(); renderCart(); });
     payBtn.addEventListener('click', function (e) {
       e.preventDefault();
