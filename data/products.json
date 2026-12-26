@@ -498,5 +498,65 @@
   "materials": ["Cuir"],
   "images": ["photos pro Salma : babouches-homme-cuir-bleu/site/1", "photos pro Salma : babouches-homme-cuir-bleu/site/2", "photos pro Salma : babouches-homme-cuir-bleu/site/3"],
   "variants": [{"name": "Pointure", "values": ["40", "41", "42", "43", "44", "45"]}]
+ },
+ {
+  "masque": true,
+  "_nina_bazar": "fiche donnees/produits/nina-bazar/theiere-argentee-pompon-rouge.json ; prix d'Omar (provisoire) ; à démasquer quand la fiche est « validee » avec ses photos et son stock",
+  "slug": "theiere-argentee-pompon-rouge",
+  "title": "Théière orientale argentée à pompon rouge",
+  "desc": "Une théière de style marocain à finition argentée brillante, avec un long bec, un couvercle à bouton et un pompon rouge noué à l'anse. Elle sert à préparer et à servir le thé à la menthe, et reste un bel objet de décoration entre deux services.\nFinition : aspect argenté brillant\nDétail : pompon rouge noué à l'anse\nLivraison : dans sa boîte\nEntretien : lavage à la main, puis séchage aussitôt pour garder l'éclat",
+  "price": 35,
+  "qty": 10,
+  "materials": [],
+  "images": ["photos pro Salma : theiere-argentee-pompon-rouge/site/1", "photos pro Salma : theiere-argentee-pompon-rouge/site/2", "photos pro Salma : theiere-argentee-pompon-rouge/site/3", "photos pro Salma : theiere-argentee-pompon-rouge/site/4", "photos pro Salma : theiere-argentee-pompon-rouge/site/5"],
+  "variants": []
+ },
+ {
+  "masque": true,
+  "_nina_bazar": "fiche donnees/produits/nina-bazar/theiere-doree-pompon-rouge.json ; prix d'Omar (provisoire) ; à démasquer quand la fiche est « validee » avec ses photos et son stock",
+  "slug": "theiere-doree-pompon-rouge",
+  "title": "Théière orientale dorée à pompon rouge",
+  "desc": "Une théière à finition dorée brillante, avec un couvercle haut terminé par une pointe et un pompon rouge. Elle sert à préparer et à servir le thé à la menthe, et apporte une touche chaleureuse à une table de fête.\nFinition : aspect doré brillant\nCouvercle : haut, terminé par une pointe\nDétail : pompon rouge\nEntretien : lavage à la main, puis séchage aussitôt pour garder l'éclat",
+  "price": 35,
+  "qty": 10,
+  "materials": [],
+  "images": ["photos pro Salma : theiere-doree-pompon-rouge/site/1", "photos pro Salma : theiere-doree-pompon-rouge/site/2", "photos pro Salma : theiere-doree-pompon-rouge/site/3", "photos pro Salma : theiere-doree-pompon-rouge/site/4", "photos pro Salma : theiere-doree-pompon-rouge/site/5"],
+  "variants": []
+ },
+ {
+  "masque": true,
+  "_nina_bazar": "fiche donnees/produits/nina-bazar/plateau-rond-argente.json ; prix d'Omar (provisoire) ; à démasquer quand la fiche est « validee » avec ses photos et son stock (diamètre à ajouter s'il est connu)",
+  "slug": "plateau-rond-argente",
+  "title": "Plateau rond argenté à rebord",
+  "desc": "Un plateau rond à finition argentée, bordé d'un rebord, pour servir le thé avec la théière et les verres. Entre deux services, il se pose aussi en décoration sur une table basse ou une console.\nForme : ronde, avec rebord\nFinition : aspect argenté\nEntretien : lavage à la main, puis séchage aussitôt pour garder l'éclat",
+  "price": 39,
+  "qty": 10,
+  "materials": [],
+  "images": ["photos pro Salma : plateau-rond-argente/site/1", "photos pro Salma : plateau-rond-argente/site/2", "photos pro Salma : plateau-rond-argente/site/3", "photos pro Salma : plateau-rond-argente/site/4", "photos pro Salma : plateau-rond-argente/site/5"],
+  "variants": []
+ },
+ {
+  "masque": true,
+  "_nina_bazar": "fiche donnees/produits/nina-bazar/vaisselle-ceramique-bleue-motifs.json ; lot de 6 pièces identiques à 49 € (Omar, provisoire) ; choix bols ou assiettes d'après la fiche (à confirmer par Salma) ; à démasquer quand la fiche est « validee »",
+  "slug": "vaisselle-ceramique-bleue-motifs",
+  "title": "Vaisselle blanche à motifs bleus — lot de 6",
+  "desc": "Un lot de 6 pièces identiques à fond blanc, décorées de motifs floraux et géométriques bleu foncé : 6 bols ou 6 assiettes, au choix. Elles habillent une table de fête comme le service de tous les jours.\nLot : 6 pièces identiques\nChoix : 6 bols ou 6 assiettes\nDécor : motifs floraux et géométriques bleu foncé sur fond blanc",
+  "price": 49,
+  "qty": 10,
+  "materials": [],
+  "images": ["photos pro Salma : vaisselle-ceramique-bleue-motifs/site/1", "photos pro Salma : vaisselle-ceramique-bleue-motifs/site/2", "photos pro Salma : vaisselle-ceramique-bleue-motifs/site/3", "photos pro Salma : vaisselle-ceramique-bleue-motifs/site/4", "photos pro Salma : vaisselle-ceramique-bleue-motifs/site/5"],
+  "variants": [{"name": "Pièces", "values": ["6 bols", "6 assiettes"]}]
+ },
+ {
+  "masque": true,
+  "_nina_bazar": "fiche donnees/produits/nina-bazar/bol-anses-motif-arbre.json ; lot de 6 à 35 € (Omar, provisoire) ; à démasquer quand la fiche est « validee » avec ses photos et son stock",
+  "slug": "bol-anses-motif-arbre",
+  "title": "Bols blancs à deux anses, motif d'arbre — lot de 6",
+  "desc": "Un lot de 6 bols blancs assez larges, à deux anses pleines, décorés d'un arbre aux branches fines gris argenté et d'un filet sur le bord. Pour la soupe, le petit-déjeuner ou le dessert, ils se servent au quotidien comme pour recevoir.\nLot : 6 bols identiques\nForme : deux anses pleines\nDécor : arbre aux branches fines gris argenté, filet sur le bord",
+  "price": 35,
+  "qty": 10,
+  "materials": [],
+  "images": ["photos pro Salma : bol-anses-motif-arbre/site/1", "photos pro Salma : bol-anses-motif-arbre/site/2", "photos pro Salma : bol-anses-motif-arbre/site/3", "photos pro Salma : bol-anses-motif-arbre/site/4", "photos pro Salma : bol-anses-motif-arbre/site/5"],
+  "variants": []
  }
 ]

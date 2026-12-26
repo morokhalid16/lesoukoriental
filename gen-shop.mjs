@@ -65,7 +65,7 @@ const VNAME = { Tille: 'Taille', Size: 'Taille', 'modèle': 'Modèle', 'Couleur 
 const VVAL = { Turquois: 'Turquoise', Medium: 'Moyen', Big: 'Grand' };
 const CATS = [
   { id: 'the', label: 'Thé & théières', re: /theiere|plateau|verre|tasse/ },
-  { id: 'vaisselle', label: 'Assiettes', re: /assiette/ },
+  { id: 'vaisselle', label: 'Vaisselle', re: /assiette|vaisselle|^bol-/ },
   { id: 'tajines', label: 'Tajines', re: /tajine|tagine/ },
   { id: 'babouches', label: 'Babouches', re: /babouche/ },
   { id: 'mode', label: 'Foulards & sacs', re: /foulard|sac/ },
@@ -133,6 +133,12 @@ const EN_NAMES = {
   'babouches-femme-cuir-suede-pompon.html': 'womens-babouche-slippers-suede-tassel.html',
   'babouches-homme-cuir-bleu.html': 'mens-babouche-slippers-blue-leather.html',
   'tapis-beni-ourain.html': 'beni-ourain-wool-rug.html',
+  // Produits Nina Bazar (26/12)
+  'theiere-argentee-pompon-rouge.html': 'moroccan-teapot-silver-red-tassel.html',
+  'theiere-doree-pompon-rouge.html': 'moroccan-teapot-gold-red-tassel.html',
+  'plateau-rond-argente.html': 'round-silver-tea-tray.html',
+  'vaisselle-ceramique-bleue-motifs.html': 'blue-pattern-bowls-plates-set-of-6.html',
+  'bol-anses-motif-arbre.html': 'two-handled-bowls-tree-pattern-set-of-6.html',
   'idees-cadeaux.html': 'gift-ideas.html',
   'panier.html': 'cart.html',
   'livraison-retours.html': 'shipping-returns.html',
@@ -151,8 +157,18 @@ const urlOf = (l, file) => `${SITE}${pfx(l)}/${file === 'index.html' ? '' : file
 // les acheteurs, tirés des fiches vérifiées (donnees/produits/fiches/caracteristiques-2026-12-25.json). Jamais « authentic »,
 // « handmade », « hand-knotted », « 100% wool », « lead-free », « oven safe » (non vérifiés). Les autres langues gardent le titre de la fiche.
 const SEO_EN = {
-  'index.html': ['Moroccan Tea Sets, Tagines, Berber Rugs & Babouche Slippers | Le Souk Oriental',
-    'Moroccan-inspired home decor: tea sets, teapots, tagines, Berber rugs and babouche slippers. Worldwide delivery, free in France from €99. Secure payment.'],
+  'index.html': ['Moroccan-Style Teapots, Round Silver Tray & Patterned Bowls | Le Souk Oriental',
+    'Moroccan-style teapots with a silver or gold finish, a round silver tray, blue-patterned tableware and two-handled bowls. Worldwide delivery. Secure payment.'],
+  'theiere-argentee-pompon-rouge': ['Silver-Finish Moroccan-Style Teapot with Red Tassel | Le Souk Oriental',
+    'Moroccan-style teapot with a shiny silver finish, a long spout and a red tassel tied to the handle. For brewing and serving mint tea. Delivered in its box.'],
+  'theiere-doree-pompon-rouge': ['Gold-Finish Moroccan-Style Teapot with Red Tassel | Le Souk Oriental',
+    'Teapot with a shiny gold finish, a tall pointed lid and a red tassel, for brewing and serving mint tea. A warm touch on a festive table.'],
+  'plateau-rond-argente': ['Round Silver-Finish Tea Tray with Rim | Le Souk Oriental',
+    'Round tray with a silver finish and a raised rim, for serving tea with the teapot and glasses, or as a decorative piece on a coffee table.'],
+  'vaisselle-ceramique-bleue-motifs': ['Blue-Pattern Bowls or Plates – Set of 6 | Le Souk Oriental',
+    'Set of 6 identical white bowls or plates decorated with dark blue floral and geometric patterns. For a festive table or everyday meals.'],
+  'bol-anses-motif-arbre': ['Two-Handled White Bowls, Tree Pattern – Set of 6 | Le Souk Oriental',
+    'Set of 6 wide white bowls with two handles, decorated with a fine silver-grey tree and a rim line. For soup, breakfast or dessert.'],
   'service-a-the-marocain-dore': ['Gold Moroccan Tea Set – Teapot, Tray & 6 Glasses | Le Souk Oriental',
     'A complete gold Moroccan tea set: 1 teapot, 1 tray and 6 matching glasses to make and serve mint tea. A lovely gift for a wedding, Eid or a housewarming.'],
   'theiere-marocaine-argentee-charaf': ['Silver-Finish Moroccan Teapot – Charaf, Ornate on Four Feet | Le Souk Oriental',
@@ -260,7 +276,7 @@ const ZONES_TABLE = () => `<table class="zones" id="tarifs"><thead><tr><th>${t('
 const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
 const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a class="nlink" href="contact.html">${t('Contact')}</a><a class="favlink" href="favoris.html" aria-label="${t('Mes favoris')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${HEART}</svg><span class="ccount" id="fcount" hidden>0</span></a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="favoris.html">${t('Mes favoris')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
-  <div class="foot-brand">${logo()}<p>${t("Décoration d'inspiration marocaine : services à thé, théières, tajines, tapis et babouches.")}</p>${SOCIAL_HTML}</div>
+  <div class="foot-brand">${logo()}<p>${t("Décoration d'inspiration marocaine : théières, plateaux et vaisselle.")}</p>${SOCIAL_HTML}</div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}<a href="idees-cadeaux.html">${t('Idées cadeaux')}</a></div>
   <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="professionnels.html">${t('Professionnels')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
   <form class="nlform" id="nlform" novalidate data-ok="${t('Merci ! Votre inscription est enregistrée. Vos 5 € de bienvenue seront déduits automatiquement de votre première commande dès 50 €, passée avec cette adresse e-mail.')}" data-invalide="${t('Cette adresse e-mail ne semble pas valide.')}" data-erreur="${t("L'inscription n'a pas pu être enregistrée. Réessayez dans un instant.")}">
@@ -338,7 +354,7 @@ const FAQ = [
   ['Où livrez-vous ?', 'Dans le monde entier. La livraison est offerte dès 99 € en France ; pour les autres pays, le seuil et les frais dépendent de la zone (détails sur la page Livraison et retours).'],
   ['Comment payer ?', 'Par PayPal ou par carte bancaire, sur une page de paiement sécurisée. Nous ne voyons jamais vos données bancaires.'],
   ['Et si mon colis arrive abîmé ?', 'Envoyez-nous une photo dans les 48 h suivant la réception : nous vous proposons un échange ou un remboursement, et les frais de retour sont à notre charge.'],
-  ['Les pièces sont-elles toutes identiques ?', 'Ce sont des pièces artisanales : de légères différences de forme, de couleur ou de motif sont normales et font leur charme.'],
+  ['Les photos correspondent-elles aux pièces reçues ?', "Oui : nos photos montrent les pièces que nous expédions. Selon l'écran, les couleurs peuvent paraître un peu différentes ; en cas de doute, écrivez-nous avant de commander."],
 ];
 // Mini FAQ des pages produit (SOUK-81) : mêmes réponses que la FAQ de l'accueil et la page Livraison et retours
 const PFAQ = (p) => [
@@ -351,16 +367,16 @@ const SHIELD = '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d=
 const tiles = ((VA.categories || []).length ? VA.categories : CATS.map((c) => c.id)).map((id) => { const c = CATS.find((x) => x.id === id); const p = c && products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean).slice(0, 3);
 page({
   file: 'index.html',
-  title: L === 'en' ? SEO_EN['index.html'][0] : `${NAME} – ${t("Décoration d'inspiration marocaine : services à thé, tajines, tapis")}`,
-  desc: L === 'en' ? SEO_EN['index.html'][1] : t("Boutique de décoration d'inspiration marocaine : services à thé, théières, tajines, tapis berbères et babouches. Paiement sécurisé."),
+  title: L === 'en' ? SEO_EN['index.html'][0] : `${NAME} – ${t('Théières, plateaux et vaisselle de style marocain')}`,
+  desc: L === 'en' ? SEO_EN['index.html'][1] : t("Boutique de décoration d'inspiration marocaine : théières argentées ou dorées, plateau rond, vaisselle à motifs bleus et bols à deux anses. Paiement sécurisé."),
   ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L },
     { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })) }],
   body: `<main>
   <section class="hero"><div class="wrap hero-grid${heroBig ? '' : ' solo'}">
     <div class="hero-text">
       <p class="eyebrow">${t('Style marocain')}</p>
-      <h1>${t('Le thé, le tajine, le tapis.')}<br><em>${t('À la marocaine, chez vous.')}</em></h1>
-      <p class="lead">${t('Services à thé, tajines et tapis berbères : des pièces de style marocain pour recevoir, cuisiner et réchauffer votre intérieur.')}</p>
+      <h1>${t('Le thé, la table, les invités.')}<br><em>${t('À la marocaine, chez vous.')}</em></h1>
+      <p class="lead">${t('Théières à pompon, plateau argenté et vaisselle à motifs : des pièces de style marocain pour servir le thé et recevoir.')}</p>
       <p class="hero-cta"><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a>${tiles.some((x) => x.c.id === 'tapis') ? `<a class="btn2" href="index.html?cat=tapis#boutique">${t('Voir les tapis')}</a>` : ''}</p>
       <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
     </div>
@@ -394,8 +410,8 @@ page({
   </section>
   <section class="wrap story">
     <h2>${t('Qui sommes-nous')}</h2>
-    <p>${t("Le Souk Oriental est une boutique en ligne de décoration d'inspiration marocaine, installée entre Marrakech et Antony, près de Paris. Nous choisissons des pièces pour la table et la maison : services à thé, tajines et tapis berbères.")}</p>
-    <p>${t("Ce sont des pièces artisanales : de légères différences d'une pièce à l'autre font partie de leur charme. Une question sur un produit, une taille ou une livraison ? Écrivez-nous, nous vous répondons personnellement.")}</p>
+    <p>${t("Le Souk Oriental est une boutique en ligne de décoration d'inspiration marocaine, installée entre Marrakech et Antony, près de Paris. Nous choisissons des pièces pour la table et la maison : théières, plateaux et vaisselle.")}</p>
+    <p>${t('Une question sur un produit, un lot ou une livraison ? Écrivez-nous, nous vous répondons personnellement.')}</p>
   </section>
 </main>`,
 });
@@ -684,8 +700,8 @@ ${ZONES_TABLE()}
 <p>${bold(t("Le produit doit nous être retourné dans les 14 jours suivant votre demande, dans son état d'origine et bien emballé. {b}Les frais de retour sont à la charge de l'acheteur{/b}. Le remboursement du prix du produit est effectué dans les 14 jours suivant la réception du retour, par le même moyen de paiement."))}</p>
 <h2>${t('Produit abîmé ou non conforme')}</h2>
 <p>${t('Si votre colis arrive endommagé ou ne correspond pas à votre commande, contactez-nous avec une photo dans les 48 h suivant la réception. Dans ce cas, les frais de retour sont à notre charge, et nous vous proposons un échange ou un remboursement.')}</p>
-<h2>${t('Pièces artisanales')}</h2>
-<p>${t("Ce sont des pièces artisanales : de légères différences de forme, de couleur ou de motif d'une pièce à l'autre sont normales et font leur charme.")}</p>`);
+<h2>${t('Aspect des pièces')}</h2>
+<p>${t("Nos photos montrent les pièces que nous expédions. Selon l'écran, les couleurs peuvent paraître un peu différentes ; en cas de doute sur une pièce, écrivez-nous avant de commander.")}</p>`);
 
 legal('cgv.html', 'Conditions générales de vente', `Conditions générales de vente de ${NAME} : commande, paiement, livraison, rétractation, garanties.`, `
 <p>Dernière mise à jour : décembre 2026.</p>
