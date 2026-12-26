@@ -1,1 +1,38 @@
-{}
+{
+ "theiere-argentee-pompon-rouge": {
+  "titre": "Théière orientale argentée à pompon rouge",
+  "cat": "the",
+  "modeles": [
+   {
+    "nom": "",
+    "prix": 35,
+    "stock": 10,
+    "variantes": []
+   }
+  ]
+ },
+ "theiere-doree-pompon-rouge": {
+  "titre": "Théière orientale dorée à pompon rouge",
+  "cat": "the",
+  "modeles": [
+   {
+    "nom": "",
+    "prix": 35,
+    "stock": 10,
+    "variantes": []
+   }
+  ]
+ },
+ "bol-anses-motif-arbre": {
+  "titre": "Bols blancs à deux anses, motif d'arbre — lot de 6",
+  "cat": "vaisselle",
+  "modeles": [
+   {
+    "nom": "",
+    "prix": 35,
+    "stock": 10,
+    "variantes": []
+   }
+  ]
+ }
+}
