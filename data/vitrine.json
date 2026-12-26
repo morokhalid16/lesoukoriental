@@ -1,0 +1,12 @@
+{
+ "_aide": "Produits mis en avant (lu par gen-shop.mjs). « page » = slug de la page produit en vente ; « photo » = nom de la photo sans extension (ex. <slug>-2), facultatif (1re photo par défaut). Un produit absent ou masqué est ignoré. Listes vides : les premiers produits en vente sont utilisés automatiquement. accueil.categories = identifiants de CATS dans gen-shop.mjs (3 tuiles au plus).",
+ "accueil": {
+  "grand": null,
+  "petits": [],
+  "categories": []
+ },
+ "cadeaux": {
+  "hero": [],
+  "selection": []
+ }
+}

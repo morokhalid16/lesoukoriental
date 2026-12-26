@@ -6,14 +6,19 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 39;
+const CSSV = 40;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
 const IMGV = 3;
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp?v=${IMGV}` : `/img/${n}${small ? '-s' : ''}.jpg?v=${IMGV}`;
 // Un produit avec "masque": true reste dans les données mais n'apparaît pas sur le site
-const products = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8')).filter((p) => !p.masque);
+const ALL_PRODUCTS = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
+const products = ALL_PRODUCTS.filter((p) => !p.masque);
+// Vitrine (data/vitrine.json, facultatif) : produits mis en avant sur l'accueil et la page Idées cadeaux.
+// { "accueil": { "grand": {"page","photo"}, "petits": [{"page","photo"}…], "categories": ["the",…] }, "cadeaux": { "hero": [{"page","photo"}…], "selection": ["page"…] } }
+// Un produit absent ou masqué est simplement ignoré ; sans vitrine, les premiers produits en vente sont utilisés.
+const VITRINE = existsSync(OUT + 'data/vitrine.json') ? JSON.parse(readFileSync(OUT + 'data/vitrine.json', 'utf8')) : {};
 // Avis clients : data/reviews.json. Un avis = { name (prénom), ville (facultatif), date (AAAA-MM-JJ), stars (1 à 5), text (facultatif),
 // produit (facultatif : slug de la fiche ou du produit d'origine), source (facultatif : « Etsy », « e-mail »…), masque (facultatif) }.
 // UNIQUEMENT de vrais avis reçus, jamais d'avis inventé. Un avis mal rempli est ignoré.
@@ -92,6 +97,16 @@ for (const p of products) {
   p.priceVaries = p.models.some((m) => m.price !== p.price || hasVarPrices(m));
 }
 products.sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat));
+// Produits archivés (« masque »: true) : leur ancienne adresse reste valide et affiche « produit plus disponible »
+// (pas d'erreur 404, pas dans le plan du site, noindex). Rien n'est supprimé des données.
+const MASQUES = new Set(ALL_PRODUCTS.filter((p) => p.masque).map((p) => p.slug));
+const EN_VENTE = new Set(products.map((p) => p.slug));
+const ARCHIVES = [
+  ...merges.filter((g) => g.models.length && g.models.every((m) => MASQUES.has(m.from))).map((g) => ({ slug: g.slug, display: g.title.split(' - ')[0].trim() })),
+  ...ALL_PRODUCTS.filter((p) => p.masque && !used.has(p.slug)).map((p) => ({ slug: p.slug, display: p.title.split(' - ')[0].trim() })),
+].filter((a) => !EN_VENTE.has(a.slug) && existsSync(OUT + 'fr/' + a.slug + '.html'));   // seulement les pages qui ont existé
+// Pages produit en vente (après regroupement) : le panier du navigateur retire les articles qui n'y sont plus
+const EN_VENTE_PAGES = EN_VENTE;
 
 const missing = new Set();
 // Catalogue de référence du serveur (data/catalogue.json, généré, non public) : le worker y relit les vrais prix,
@@ -282,7 +297,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 ${header(file)}
 ${body}
 ${footer}
-<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), free: t('offerte'), nozone: t('Tapis non livré dans ce pays pour le moment.'), added: t('Ajouté au panier.'), maxed: t('Stock maximum atteint pour ce produit.'), remove: t('Retirer'), qty: t('Quantité'), choose: t('Choisissez votre pays'), track: t('Suivre ma commande'), trackof: t('Commande du {d}'), lot: t('Remise lot −10 %'), coffret: t('Coffret « {n} »'), bienv: t('Bienvenue −5 €'), pre: t('Précommande −15 %'), binfo: t("Les 5 € de bienvenue s'appliquent à la première commande dès 50 €, passée avec l'adresse inscrite à la newsletter."), bapplied: t('Bienvenue −5 € appliquée : total à payer {t}.'), cadded: t('Coffret ajouté au panier.'), lang: L })};window.LIVRAISON=${JSON.stringify(LIVJS)};window.REMISES=${JSON.stringify(REMJS)}</script>
+<script>window.I18N=${JSON.stringify({ buy: t('Acheter'), pay: t('Payer avec PayPal'), sending: t('Envoi…'), err: t("Votre adresse n'a pas pu être envoyée. Écrivez-nous à"), photo: t('Photo'), saved: t('Merci ! Vos coordonnées sont bien enregistrées. Finalisez le paiement dans l’onglet PayPal.'), free: t('offerte'), nozone: t('Tapis non livré dans ce pays pour le moment.'), added: t('Ajouté au panier.'), maxed: t('Stock maximum atteint pour ce produit.'), remove: t('Retirer'), qty: t('Quantité'), choose: t('Choisissez votre pays'), track: t('Suivre ma commande'), gone: t('Un ou plusieurs articles de votre panier ne sont plus disponibles : ils ont été retirés.'), trackof: t('Commande du {d}'), lot: t('Remise lot −10 %'), coffret: t('Coffret « {n} »'), bienv: t('Bienvenue −5 €'), pre: t('Précommande −15 %'), binfo: t("Les 5 € de bienvenue s'appliquent à la première commande dès 50 €, passée avec l'adresse inscrite à la newsletter."), bapplied: t('Bienvenue −5 € appliquée : total à payer {t}.'), cadded: t('Coffret ajouté au panier.'), lang: L })};window.LIVRAISON=${JSON.stringify(LIVJS)};window.REMISES=${JSON.stringify(REMJS)};window.ENVENTE=${JSON.stringify([...EN_VENTE_PAGES])}</script>
 <script src="/js/shop.js?v=${CSSV}" defer></script>
 ${script || ''}
 </body>
@@ -303,8 +318,13 @@ const shopCards = (p) => p.models.length < 2 ? card(p)
 // ---- Accueil
 // Hero : grande photo en arc (service à thé) + deux petites (tajine, tapis à carreaux) — maquette rapports/design/2026-12-24-nouveau-design
 const heroFind = (page, img) => { const p = products.find((x) => x.slug === page); const m = p && p.models.find((y) => y.imgs.includes(img)); return m ? { href: `${p.slug}.html${p.models.length > 1 ? '?modele=' + m.from : ''}`, src: IMG(img), alt: t(m.carte || p.display) } : null; };
-const heroBig = heroFind('service-a-the-marocain-dore', 'service-a-the-marocain-dore-1');
-const heroSmall = [heroFind('tajine-de-cuisson-traditionnel', 'tajine-de-cuisson-traditionnel-1'), heroFind('tapis-beni-ourain', 'tapis-beni-ourain-carreaux-orange-3')].filter(Boolean);
+// Photos choisies dans data/vitrine.json ; à défaut (ou si le produit n'est plus en vente) : 1re photo des premiers produits en vente
+const VA = VITRINE.accueil || {};
+const vfind = (v) => v && heroFind(v.page, v.photo || `${v.page}-1`);
+const heroAuto = products.map((p) => heroFind(p.slug, p.models[0].imgs[0])).filter(Boolean);
+const heroBig = vfind(VA.grand) || heroAuto[0] || null;
+const heroSmallV = (VA.petits || []).map(vfind).filter(Boolean);
+const heroSmall = (heroSmallV.length ? heroSmallV : heroAuto.filter((h) => !heroBig || h.href !== heroBig.href)).slice(0, 2);
 // Bandeau de réassurance : icône au trait (étoile, colis, cadenas, bulle), titre, ligne
 const VALUES = [
   ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Style marocain', 'Des pièces choisies une à une'],
@@ -328,7 +348,7 @@ const PFAQ = (p) => [
 // Garantie casse (règle déjà publiée : « Produit abîmé ou non conforme », page Livraison et retours)
 const SHIELD = '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>';
 // Tuiles de catégories (photo du premier produit de la catégorie)
-const tiles = ['the', 'tajines', 'tapis'].map((id) => { const c = CATS.find((x) => x.id === id); const p = products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean);
+const tiles = ((VA.categories || []).length ? VA.categories : CATS.map((c) => c.id)).map((id) => { const c = CATS.find((x) => x.id === id); const p = c && products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean).slice(0, 3);
 page({
   file: 'index.html',
   title: L === 'en' ? SEO_EN['index.html'][0] : `${NAME} – ${t("Décoration d'inspiration marocaine : services à thé, tajines, tapis")}`,
@@ -389,7 +409,16 @@ const COFFRETS = [
 ].map(([nom, texte, items]) => ({ nom, texte, items: items.map(([s, n]) => ({ p: bySlug(s), n })).filter((x) => x.p) })).filter((c) => c.items.length === 2);
 // Carte produit habituelle, avec au besoin une autre photo (n = numéro de photo, ex. babouches vieux rose)
 const giftCard = ({ p, n }) => n ? card(p).replace(IMG(p.models[0].imgs[0], 1), IMG(`${p.slug}-${n}`, 1)) : card(p);
-const GIFT_ON = COFFRETS.length > 0;
+// La page Idées cadeaux est TOUJOURS générée (le menu y renvoie) : coffrets s'il y en a, sinon une sélection de produits
+// (data/vitrine.json → cadeaux.selection, à défaut tous les produits en vente), sinon le message « aucun produit ».
+const GIFT_ON = true;
+const VC = VITRINE.cadeaux || {};
+const giftHero = (VC.hero || []).map((v) => ({ p: bySlug(v.page), photo: v.photo || `${v.page}-1` })).filter((x) => x.p);
+const giftHeroAuto = giftHero.length ? giftHero : products.slice(0, 3).map((p) => ({ p, photo: p.models[0].imgs[0] }));
+const giftSel = (VC.selection || []).map(bySlug).filter(Boolean);
+const giftSelection = giftSel.length ? giftSel : products;
+const GIFT_LEAD = COFFRETS.length ? "Des pièces de style marocain, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage."
+  : "Des pièces de style marocain à offrir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage.";
 // Achat d'un coffret (data/remises.json) : choix des variantes de chaque article + bouton ; le panier garde les 2 articles, au prix du coffret
 const coffretBuy = (nom) => {
   const c = REM.coffrets.find((x) => x.actif && x.nom === nom);
@@ -408,25 +437,27 @@ const coffretBuy = (nom) => {
     </div>`;
 };
 if (GIFT_ON) {
-  const gp = (s, n, cls) => { const p = bySlug(s); return p ? `<a class="${cls}" href="${p.slug}.html"><img src="${IMG(`${s}-${n}`)}" alt="${esc(t(p.display))}"${cls === 'harc' ? '' : ' loading="lazy"'} width="900" height="1200"></a>` : ''; };
+  const gp = ({ p, photo }, cls) => `<a class="${cls}" href="${p.slug}.html"><img src="${IMG(photo)}" alt="${esc(t(p.display))}"${cls === 'harc' ? '' : ' loading="lazy"'} width="900" height="1200"></a>`;
   page({
     file: 'idees-cadeaux.html',
     title: `${t('Idées cadeaux')} – ${NAME}`,
-    desc: t("Des pièces de style marocain, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage."),
-    og: IMG('service-a-the-marocain-dore-1').replace('/img/', ''),
+    desc: t(GIFT_LEAD),
+    og: giftHeroAuto.length ? IMG(giftHeroAuto[0].photo).replace('/img/', '') : undefined,
     body: `<main>
-  <section class="hero gifthero"><div class="wrap hero-grid">
+  <section class="hero gifthero"><div class="wrap hero-grid${giftHeroAuto.length ? '' : ' solo'}">
     <div class="hero-text">
       <p class="eyebrow">${t('Ramadan · Aïd · Fête des mères')}</p>
       <h1>${t('Idées cadeaux')}</h1>
-      <p class="lead">${t("Des pièces de style marocain, réunies par deux pour offrir et recevoir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage.")}</p>
+      <p class="lead">${t(GIFT_LEAD)}</p>
       <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
     </div>
-    <div class="hero-pics">${gp('service-a-the-marocain-dore', 1, 'harc')}<div class="hcol">${gp('tajine-emaille-classique', 1, 'hsmall')}${gp('babouches-femme-cuir-suede-pompon', 5, 'hsmall')}</div></div>
+    ${giftHeroAuto.length ? `<div class="hero-pics">${gp(giftHeroAuto[0], 'harc')}${giftHeroAuto.length > 1 ? `<div class="hcol">${giftHeroAuto.slice(1, 3).map((x) => gp(x, 'hsmall')).join('')}</div>` : ''}</div>` : ''}
   </div></section>
-  <section class="wrap coffrets">
+  ${COFFRETS.length ? `<section class="wrap coffrets">
     ${COFFRETS.map((c) => `<article class="coffret"><div class="ctext"><h2>${t(c.nom)}</h2><p>${t(c.texte)}</p>${COFFRETS_EN_VENTE ? coffretBuy(c.nom) : ''}</div><div class="cduo">${giftCard(c.items[0])}<span class="cplus" aria-hidden="true">+</span>${giftCard(c.items[1])}</div></article>`).join('')}
-  </section>
+  </section>` : `<section class="wrap shop">
+    ${giftSelection.length ? `<div class="grid">${giftSelection.map(card).join('')}</div>` : `<p class="empty">${t("Aucun produit n'est disponible pour le moment.")} <a href="contact.html">${t('Une question ? Écrivez-nous.')}</a></p>`}
+  </section>`}
 </main>`,
   });
 }
@@ -569,6 +600,24 @@ for (const p of products) {
   });
 }
 
+// ---- Produits archivés : la page garde son adresse (liens partagés, moteurs de recherche, anciens paniers) mais
+// annonce « produit plus disponible » et renvoie vers la boutique ; noindex, hors du plan du site, sans prix ni bouton d'achat.
+for (const a of ARCHIVES) {
+  page({
+    file: a.slug + '.html',
+    title: `${t('Produit plus disponible')} – ${NAME}`,
+    desc: t('Notre catalogue a changé : découvrez nos nouvelles pièces dans la boutique.'),
+    noindex: true,
+    body: `<main class="wrap article archive">
+  <h1>${t("Ce produit n'est plus disponible")}</h1>
+  <p class="lead">${esc(t(a.display))}</p>
+  <p>${t('Notre catalogue a changé : découvrez nos nouvelles pièces dans la boutique.')}</p>
+  <p class="hero-cta"><a class="btn" href="index.html#boutique">${t('Découvrir la boutique')}</a><a class="btn2" href="contact.html">${t('Nous écrire')}</a></p>
+  ${products.length ? `<div class="grid">${products.slice(0, 4).map(card).join('')}</div>` : ''}
+</main>`,
+  });
+}
+
 // ---- Page Panier : contenu rempli par js/shop.js à partir du panier gardé dans le navigateur (localStorage)
 page({
   file: 'panier.html', noindex: true,
@@ -651,8 +700,8 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <h2>4 bis. Offres et remises</h2>
 <p>Les offres ci-dessous sont valables jusqu'à nouvel ordre. Leur modification ou leur arrêt n'a aucun effet sur les commandes déjà passées. Toutes les remises sont calculées et affichées dans le panier avant le paiement. Les frais de livraison sont calculés sur le montant des articles <strong>après</strong> remises (voir l'article 4).</p>
 <p><strong>1. Offre de bienvenue.</strong> Toute personne inscrite à notre newsletter bénéficie de 5 € de réduction sur sa première commande, si le montant de ses articles atteint au moins 50 € après les autres remises éventuelles et avant les frais de livraison. La réduction est appliquée automatiquement lorsque la commande est passée avec l'adresse e-mail inscrite à la newsletter, à condition que cette inscription soit faite avant la commande. Elle ne vaut qu'une seule fois par personne et par adresse e-mail, pour la première commande payée. Elle n'est ni échangeable, ni remboursable, ni convertible en argent.</p>
-<p><strong>2. Coffrets.</strong> Les coffrets réunissent deux articles du catalogue à un prix propre, inférieur à la somme de leurs prix séparés : La table de fête (service à thé marocain et tajine émaillé rose), Le duo de babouches (babouches femme et babouches homme) et Douceur pour maman (babouches femme et théière Majester). Le prix du coffret est celui affiché sur le site au moment de la commande. Chaque article d'un coffret peut être retourné selon les conditions de l'article 7 ; le remboursement d'un seul article d'un coffret se calcule au prorata de son prix séparé dans le prix du coffret.</p>
-<p><strong>3. Remise par lot.</strong> Dès 2 pièces identiques (même produit, même modèle et mêmes variantes) dans une même commande, une remise de 10 % s'applique à chacune de ces pièces, pour les articles signalés sur leur fiche : babouches femme, babouches homme, théières Majester et Charaf.</p>
+<p><strong>2. Coffrets.</strong> Les coffrets réunissent deux articles du catalogue à un prix propre, inférieur à la somme de leurs prix séparés ; les coffrets proposés et leur composition sont présentés sur la page Idées cadeaux. Le prix du coffret est celui affiché sur le site au moment de la commande. Chaque article d'un coffret peut être retourné selon les conditions de l'article 7 ; le remboursement d'un seul article d'un coffret se calcule au prorata de son prix séparé dans le prix du coffret.</p>
+<p><strong>3. Remise par lot.</strong> Dès 2 pièces identiques (même produit, même modèle et mêmes variantes) dans une même commande, une remise de 10 % s'applique à chacune de ces pièces, pour les articles signalés sur leur fiche.</p>
 <p><strong>4. Précommande.</strong> Certains articles signalés sur leur fiche peuvent être proposés en précommande, avec une remise de 15 % et un délai d'expédition indiqué sur la fiche, qui remplace le délai de l'article 6. La commande est payée au moment de la précommande.</p>
 <p><strong>5. Pas de cumul sur un même article.</strong> Un même article ne bénéficie que d'une seule remise : un article vendu dans un coffret ne bénéficie ni de la remise par lot, ni de la remise de précommande. L'offre de bienvenue s'ajoute aux autres remises, dans les conditions du point 1.</p>
 <h2>5. Commande et paiement</h2>

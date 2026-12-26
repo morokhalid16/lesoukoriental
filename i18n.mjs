@@ -479,4 +479,13 @@ D.forEach((r) => add(...r));
   ['Voir les tarifs par pays', 'See rates by country', 'Ver las tarifas por país', 'الاطلاع على الأسعار حسب البلد'],
 ].forEach((r) => add(...r));
 
+// Archivage de l'ancien catalogue (26/12) : page « produit plus disponible », panier nettoyé, Idées cadeaux sans coffret
+[
+  ["Des pièces de style marocain à offrir : pour l'Aïd, la fête des mères, une crémaillère ou un mariage.", "Moroccan-style pieces to give: for Eid, Mother's Day, a housewarming or a wedding.", 'Piezas de estilo marroquí para regalar: para el Eid, el Día de la Madre, una inauguración o una boda.', 'قطع بطابع مغربي للإهداء: للعيد أو عيد الأم أو حفلة منزل جديد أو حفل زفاف.'],
+  ['Produit plus disponible', 'Product no longer available', 'Producto ya no disponible', 'المنتج لم يعد متوفرًا'],
+  ["Ce produit n'est plus disponible", 'This product is no longer available', 'Este producto ya no está disponible', 'هذا المنتج لم يعد متوفرًا'],
+  ['Notre catalogue a changé : découvrez nos nouvelles pièces dans la boutique.', 'Our catalogue has changed: discover our new pieces in the shop.', 'Nuestro catálogo ha cambiado: descubre nuestras nuevas piezas en la tienda.', 'تغيّر كتالوجنا: اكتشفوا قطعنا الجديدة في المتجر.'],
+  ["Un ou plusieurs articles de votre panier ne sont plus disponibles : ils ont été retirés.", 'One or more items in your basket are no longer available: they have been removed.', 'Uno o varios artículos de tu cesta ya no están disponibles: se han retirado.', 'منتج أو أكثر في سلتكم لم يعد متوفرًا: تمت إزالته.'],
+].forEach((r) => add(...r));
+
 export const DICT = { en: E, es: S, ar: A };

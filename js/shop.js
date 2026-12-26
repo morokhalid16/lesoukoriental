@@ -155,6 +155,19 @@
 
   // ---- Remises (règles de data/remises.json, injectées dans window.REMISES ; le serveur refait le même calcul)
   var REMI = window.REMISES || { coffrets: [], lots: { produits: [] }, pre: { produits: [] }, bienvenue: null };
+  // Articles qui ne sont plus en vente (produit archivé, coffret retiré) : retirés du panier gardé dans le navigateur,
+  // sinon le client verrait un total et ouvrirait PayPal pour un article que le serveur refuse.
+  var retires = 0;
+  if (Array.isArray(window.ENVENTE)) {
+    var vente = {}; window.ENVENTE.forEach(function (s) { vente[s] = 1; });
+    var cof = {}; (REMI.coffrets || []).forEach(function (x) { cof[x.id] = 1; });
+    var avant = cartGet(), garde = avant.filter(function (it) {
+      if (it.type === 'coffret') return cof[it.coffret] && (it.parts || []).every(function (p) { return vente[p.slug]; });
+      return vente[it.slug];
+    });
+    retires = avant.length - garde.length;
+    if (retires) cartSet(garde);
+  }
   // Une seule remise par article : coffret, sinon précommande, sinon lot (dès N pièces identiques = même ligne du panier)
   function remises(items) {
     var sub = 0, lignes = [], tapis = false;
@@ -257,6 +270,10 @@
     document.getElementById('cempty').hidden = c.length > 0;
     document.getElementById('cbox').hidden = !c.length;
     var ul = document.getElementById('citems');
+    if (retires && I.gone && !document.getElementById('cgone')) {
+      var g = document.createElement('p'); g.id = 'cgone'; g.className = 'fine'; g.setAttribute('role', 'status'); g.textContent = I.gone;
+      cartEl.insertBefore(g, cartEl.firstChild);
+    }
     ul.innerHTML = c.map(function (it) {
       // Coffret : une ligne avec ses 2 articles (et leurs options), au prix du coffret
       var details = it.type === 'coffret'

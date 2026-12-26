@@ -401,6 +401,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "service-a-the-marocain-dore",
   "title": "Service à thé marocain — théière, plateau et 6 verres",
   "desc": "Un service complet pour préparer et servir le thé à la menthe : une théière, un plateau et six verres assortis. Il habille une table de fête comme le salon au quotidien, et fait un cadeau remarqué pour une crémaillère, un mariage ou l'Aïd.\nComposition : 1 théière, 1 plateau et 6 verres assortis\nEntretien : lavage à la main, puis séchage aussitôt pour préserver l'éclat",
@@ -411,6 +412,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "tapis-beni-ourain-creme",
   "title": "Tapis Beni Ouarain crème",
   "desc": "Un tapis Beni Ouarain en laine, au fond crème, dans le style des tapis berbères du Moyen Atlas. Sa teinte douce s'accorde avec un intérieur épuré comme avec une déco bohème, au salon ou dans une chambre.\nTailles : 120 x 180 cm ou 150 x 240 cm\nCouleur : fond crème\nPièce artisanale : motifs légèrement différents d'un tapis à l'autre\nEntretien : aspirateur sans brosse rotative, secouer régulièrement, nettoyage en profondeur par un professionnel",
@@ -421,6 +423,7 @@
   "variants": [{"name": "Taille", "values": ["120 x 180 cm", "150 x 240 cm"], "prices": [249, 349]}]
  },
  {
+  "masque": true,
   "slug": "tapis-beni-ourain-carreaux-orange",
   "title": "Tapis Beni Ouarain à carreaux orange",
   "desc": "Un tapis Beni Ouarain en laine à motif de carreaux orange, une version colorée et graphique du tapis berbère traditionnel. Il réchauffe un salon, une chambre ou une entrée, et donne du caractère à une pièce aux tons neutres.\nTailles : 120 x 180 cm ou 150 x 240 cm\nMotif : carreaux orange\nPièce artisanale : motifs légèrement différents d'un tapis à l'autre\nEntretien : aspirateur sans brosse rotative, secouer régulièrement, nettoyage en profondeur par un professionnel",
@@ -431,6 +434,7 @@
   "variants": [{"name": "Taille", "values": ["120 x 180 cm", "150 x 240 cm"], "prices": [249, 349]}]
  },
  {
+  "masque": true,
   "slug": "tajine-de-cuisson-traditionnel",
   "title": "Tajine marocain traditionnel de cuisson",
   "desc": "Un tajine traditionnel pour mijoter doucement viandes, légumes et épices, comme au Maroc. Son couvercle conique renvoie la vapeur vers le plat et garde les aliments fondants.\nUsage : cuisson lente sur le feu, toujours avec un diffuseur de chaleur et une flamme douce\nDimensions : hauteur 20 cm, diamètre 20 cm (18 cm à l'intérieur)\nPremière utilisation : trempage dans l'eau quelques heures, séchage, puis intérieur badigeonné d'huile\nPrécaution : éviter les écarts de température brusques\nEntretien : lavage à la main, jamais au lave-vaisselle",
@@ -441,6 +445,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "tajine-emaille-classique",
   "title": "Tajine marocain émaillé rose — modèle classique",
   "desc": "Un tajine en céramique émaillée au dessin classique, pour présenter et servir couscous, tajines et plats mijotés à table. Sa forme traditionnelle, avec son couvercle conique, en fait aussi une belle pièce de décoration.\nMatière : céramique émaillée\nCouleur : rose\nUsage : service à table et décoration\nEntretien : lavage à la main, jamais au lave-vaisselle",
@@ -451,6 +456,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "theiere-marocaine-argentee-majester",
   "title": "Théière marocaine argentée — modèle Majester",
   "desc": "Une théière argentée au dessin classique, pour préparer et servir le thé à la menthe à la marocaine. Posée sur un plateau, elle reste un bel objet de décoration entre deux services.\nFinition : argentée\nModèle : Majester\nEntretien : lavage à la main, puis séchage aussitôt pour garder l'éclat",
@@ -461,6 +467,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "theiere-marocaine-argentee-charaf",
   "title": "Théière marocaine argentée — modèle Charaf",
   "desc": "Une théière argentée et ornée, du modèle Charaf, posée sur quatre petits pieds. Elle sert à préparer et à servir le thé à la menthe, et apporte une touche chaleureuse à une table de fête ou à une étagère.\nFinition : argentée et ornée\nModèle : Charaf, sur quatre petits pieds\nEntretien : lavage à la main, puis séchage aussitôt pour garder l'éclat",
@@ -471,6 +478,7 @@
   "variants": []
  },
  {
+  "masque": true,
   "slug": "babouches-femme-cuir-suede-pompon",
   "title": "Babouches marocaines femme en cuir suédé à pompon",
   "desc": "Des babouches en cuir suédé, ornées d'un pompon, à enfiler à la maison pour un confort tout en douceur. Leur forme traditionnelle, sans talon, se porte aussi bien avec une tenue d'intérieur qu'avec une robe d'été.\nForme : traditionnelle, sans talon, avec pompon\nCouleurs : noir, bleu, bordeaux, marron, vieux rose\nPointures : du 36 au 41\nEntretien : brosse douce, éviter l'eau",
@@ -481,6 +489,7 @@
   "variants": [{"name": "Couleur", "values": ["Noir", "Bleu", "Bordeaux", "Marron", "Vieux rose"], "photos": [1, 2, 3, 4, 5]}, {"name": "Pointure", "values": ["36", "37", "38", "39", "40", "41"]}]
  },
  {
+  "masque": true,
   "slug": "babouches-homme-cuir-bleu",
   "title": "Babouches berbères homme en cuir bleu",
   "desc": "Des babouches berbères en cuir bleu, à porter comme des mocassins à la maison. Leur couleur franche apporte une touche d'originalité à une tenue simple, et elles font un joli cadeau pour un homme.\nStyle : babouche berbère, se porte comme un mocassin\nCouleur : bleu\nPointures : du 40 au 45\nEntretien : brosse douce, éviter l'eau",

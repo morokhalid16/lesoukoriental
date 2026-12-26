@@ -1,20 +1,21 @@
 {
  "_regles": "Règles de remise du panier (validées le 25/12, chiffres d'Omar). Lu par la page (js/shop.js) ET par le serveur (worker), qui recalcule tout. Une seule remise par article : coffret, sinon précommande, sinon lot. Bienvenue : en plus, si le montant des articles après les autres remises atteint le minimum. Livraison : calculée sur le montant APRÈS toutes les remises.",
+ "_archive": "26/12 : ancien catalogue (SHIPPAY) archivé, décision du propriétaire. Coffrets et lots de ces produits désactivés (actif: false), gardés pour pouvoir revenir en arrière. Les coffrets et lots des produits Nina Bazar seront ajoutés ici quand Omar aura fixé les prix.",
  "coffrets": [
-  {"id": "table-de-fete", "nom": "La table de fête", "prix": 165, "actif": true,
+  {"id": "table-de-fete", "nom": "La table de fête", "prix": 165, "actif": false,
    "articles": [{"slug": "service-a-the-marocain-dore", "modele": 0}, {"slug": "tajine-emaille-classique", "modele": 0}]},
-  {"id": "duo-babouches", "nom": "Le duo de babouches", "prix": 118, "actif": true,
+  {"id": "duo-babouches", "nom": "Le duo de babouches", "prix": 118, "actif": false,
    "articles": [{"slug": "babouches-femme-cuir-suede-pompon", "modele": 0}, {"slug": "babouches-homme-cuir-bleu", "modele": 0}]},
-  {"id": "douceur-maman", "nom": "Douceur pour maman", "prix": 122, "actif": true,
+  {"id": "douceur-maman", "nom": "Douceur pour maman", "prix": 122, "actif": false,
    "articles": [{"slug": "babouches-femme-cuir-suede-pompon", "modele": 0}, {"slug": "theiere-marocaine-argentee-majester", "modele": 0}]}
  ],
  "lots": {
   "taux": 10, "minimum": 2,
   "produits": {
-   "babouches-femme-cuir-suede-pompon": {"actif": true, "mention": "paires"},
-   "babouches-homme-cuir-bleu": {"actif": true, "mention": "paires"},
-   "theiere-marocaine-argentee-majester": {"actif": true, "mention": "theieres"},
-   "theiere-marocaine-argentee-charaf": {"actif": true, "mention": "theieres"},
+   "babouches-femme-cuir-suede-pompon": {"actif": false, "mention": "paires"},
+   "babouches-homme-cuir-bleu": {"actif": false, "mention": "paires"},
+   "theiere-marocaine-argentee-majester": {"actif": false, "mention": "theieres"},
+   "theiere-marocaine-argentee-charaf": {"actif": false, "mention": "theieres"},
    "tajine-emaille-classique": {"actif": false, "mention": "pieces", "_attente": "tajine à peser d'abord"},
    "tajine-de-cuisson-traditionnel": {"actif": false, "mention": "pieces", "_attente": "tajine à peser d'abord"}
   }
