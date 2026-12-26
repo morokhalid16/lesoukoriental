@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>lesoukoriental · Post to TikTok</title><style>
+:root{--f:#faf7f2;--c:#fff;--t:#221c18;--d:#6f655c;--l:#e2d9cc;--a:#fe2c55;--ok:#2f7a45}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:16px/1.45 system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--l)}header img{width:36px;height:36px;border-radius:8px}h1{font-size:19px;margin:0}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;max-width:1000px;margin:24px auto;padding:0 24px}@media(max-width:760px){main{grid-template-columns:1fr}}
+video{width:100%;aspect-ratio:9/16;background:#000;border-radius:12px}.card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:18px}
+label{display:block;font-weight:600;margin:16px 0 6px}select,textarea{width:100%;padding:10px;border:1px solid var(--l);border-radius:8px;font:inherit;background:var(--f);color:inherit}textarea{min-height:90px}
+.creator{display:flex;align-items:center;gap:10px}.creator img{width:44px;height:44px;border-radius:50%}.small{color:var(--d);font-size:14px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;margin:8px 0}.chk input{width:18px;height:18px}.chk.off{color:var(--d)}
+button{margin-top:18px;width:100%;padding:13px;border:0;border-radius:8px;background:var(--a);color:#fff;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.msg{margin-top:14px;font-weight:600}.err{color:#b3261e}.ok{color:var(--ok)}.box{border:1px solid var(--l);border-radius:8px;padding:10px 12px;margin-top:8px}
+</style></head><body><header><img src="https://lesoukoriental.com/img/logo-lesoukoriental.png" alt=""><h1>lesoukoriental · Post to TikTok</h1></header>
+<main><section><label for="vid">Video</label><select id="vid"></select><p class="small" id="dur"></p><video id="prev" controls playsinline></video></section>
+<section class="card">
+<div class="creator"><img id="av" alt=""><div><b id="nick">Loading TikTok account…</b><div class="small">Posting to this TikTok account</div></div></div>
+<p class="err" id="cap" hidden></p>
+<label for="title">Title</label><textarea id="title" maxlength="2200" placeholder="Describe your video, add #hashtags"></textarea>
+<label for="priv">Who can view this video</label><select id="priv"><option value="" selected disabled>Select privacy level</option></select>
+<label>Allow users to</label><div id="inter"></div>
+<label class="chk"><input type="checkbox" id="disc"> Disclose video content</label>
+<div id="discbox" class="box" hidden><p class="small">Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.</p>
+<label class="chk"><input type="checkbox" id="own"> Your brand <span class="small">— You are promoting yourself or your own business. This video will be classified as Brand Organic.</span></label>
+<label class="chk"><input type="checkbox" id="paid"> Branded content <span class="small">— You are promoting another brand or a third party. This video will be classified as Branded Content.</span></label>
+<p class="small" id="label"></p></div>
+<p class="small" id="consent"></p>
+<button id="post" disabled>Post to TikTok</button><p class="msg" id="msg" role="status"></p></section></main>
+<script>
+const $=i=>document.getElementById(i),B=location.protocol==='https:'?'http://127.0.0.1:8790':'';let info=null,vids=[];
+const NOMS={PUBLIC_TO_EVERYONE:'Everyone',MUTUAL_FOLLOW_FRIENDS:'Friends',FOLLOWER_OF_CREATOR:'Followers',SELF_ONLY:'Only me'};
+async function j(u,b){const r=await fetch(B+u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+function consent(){const p=$('disc').checked&&$('paid').checked;$('consent').innerHTML=p?"By posting, you agree to TikTok's <a href='https://www.tiktok.com/legal/page/global/bc-policy/en' target=_blank>Branded Content Policy</a> and <a href='https://www.tiktok.com/legal/page/global/music-usage-confirmation/en' target=_blank>Music Usage Confirmation</a>.":"By posting, you agree to TikTok's <a href='https://www.tiktok.com/legal/page/global/music-usage-confirmation/en' target=_blank>Music Usage Confirmation</a>.";
+ $('label').textContent=$('disc').checked?($('paid').checked?"Your video will be labeled as 'Paid partnership'.":$('own').checked?"Your video will be labeled as 'Promotional content'.":""):"";
+ const so=[...$('priv').options].find(o=>o.value==='SELF_ONLY');if(so){so.disabled=p;so.title=p?'Branded content visibility cannot be set to private.':''}if(p&&$('priv').value==='SELF_ONLY')$('priv').value='';etat()}
+function etat(){const v=vids.find(x=>x.nom===$('vid').value),trop=info&&v&&v.duree>info.max_video_post_duration_sec;$('dur').textContent=v?`Duration ${v.duree.toFixed(1)} s`+(trop?` — longer than the ${info.max_video_post_duration_sec} s allowed for this account`:''):'';
+ $('post').disabled=!info||info.bloque||!v||trop||!$('priv').value||($('disc').checked&&!$('own').checked&&!$('paid').checked);
+ $('post').title=$('disc').checked&&!$('own').checked&&!$('paid').checked?'You need to indicate if your content promotes yourself, a third party, or both.':''}
+async function charger(){try{vids=(await j('/api/videos')).videos;$('vid').replaceChildren(...vids.map(v=>new Option(v.nom,v.nom)));$('vid').onchange=()=>{$('prev').src=B+'/video/'+encodeURIComponent($('vid').value);etat()};$('vid').onchange();
+ info=await j('/api/info');$('nick').textContent=info.creator_nickname+(info.creator_username?' (@'+info.creator_username+')':'');if(info.creator_avatar_url)$('av').src=info.creator_avatar_url;
+ if(info.bloque){$('cap').hidden=false;$('cap').textContent='This TikTok account cannot post more videos right now. Please try again later.'}
+ for(const o of info.privacy_level_options)$('priv').append(new Option(NOMS[o]||o,o));
+ $('inter').replaceChildren(...[['comment','Comment',info.comment_disabled],['duet','Duet',info.duet_disabled],['stitch','Stitch',info.stitch_disabled]].map(([k,t,off])=>{const l=document.createElement('label');l.className='chk'+(off?' off':'');l.innerHTML=`<input type=checkbox id=i_${k} ${off?'disabled':''}> ${t}${off?' <span class=small>(turned off in your TikTok settings)</span>':''}`;return l}));
+ consent()}catch(e){$('nick').textContent=B?'The lesoukoriental publishing service is not running on this computer':'TikTok account not connected';$('msg').className='msg err';$('msg').textContent=e.message}}
+['priv','title'].forEach(i=>$(i).oninput=etat);$('disc').onchange=()=>{$('discbox').hidden=!$('disc').checked;if(!$('disc').checked){$('own').checked=$('paid').checked=false}consent()};$('own').onchange=$('paid').onchange=consent;
+$('post').onclick=async()=>{$('post').disabled=true;$('msg').className='msg';$('msg').textContent='Uploading to TikTok…';
+ try{const r=await j('/api/post',{video:$('vid').value,title:$('title').value,privacy_level:$('priv').value,disable_comment:!$('i_comment')?.checked,disable_duet:!$('i_duet')?.checked,disable_stitch:!$('i_stitch')?.checked,brand_organic_toggle:$('disc').checked&&$('own').checked,brand_content_toggle:$('disc').checked&&$('paid').checked});
+ $('msg').className='msg ok';$('msg').textContent=r.status==='PUBLISH_COMPLETE'?'Posted. It may take a few minutes for the video to appear on your TikTok profile.':'Your video is being processed by TikTok. It may take a few minutes to appear on your profile.'}
+ catch(e){$('msg').className='msg err';$('msg').textContent=e.message;etat()}};
+charger();
+</script></body></html>
