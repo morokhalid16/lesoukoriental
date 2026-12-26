@@ -13,7 +13,7 @@ button{margin-top:18px;width:100%;padding:13px;border:0;border-radius:8px;backgr
 </style></head><body><header><img src="https://lesoukoriental.com/img/logo-lesoukoriental.png" alt=""><h1>lesoukoriental · Post to TikTok</h1></header>
 <main><section><label for="vid">Video</label><select id="vid"></select><p class="small" id="dur"></p><video id="prev" controls playsinline></video></section>
 <section class="card">
-<div class="creator"><img id="av" alt=""><div><b id="nick">Loading TikTok account…</b><div class="small">Posting to this TikTok account</div></div></div>
+<div class="creator"><img id="av" alt=""><div><b id="nick">Loading TikTok account…</b><div class="small">Posting to this TikTok account · <a href="#" id="connect">Connect a TikTok account</a></div></div></div>
 <p class="err" id="cap" hidden></p>
 <label for="title">Title</label><textarea id="title" maxlength="2200" placeholder="Describe your video, add #hashtags"></textarea>
 <label for="priv">Who can view this video</label><select id="priv"><option value="" selected disabled>Select privacy level</option></select>
@@ -35,7 +35,9 @@ function consent(){const p=$('disc').checked&&$('paid').checked;$('consent').inn
 function etat(){const v=vids.find(x=>x.nom===$('vid').value),trop=info&&v&&v.duree>info.max_video_post_duration_sec;$('dur').textContent=v?`Duration ${v.duree.toFixed(1)} s`+(trop?` — longer than the ${info.max_video_post_duration_sec} s allowed for this account`:''):'';
  $('post').disabled=!info||info.bloque||!v||trop||!$('priv').value||($('disc').checked&&!$('own').checked&&!$('paid').checked);
  $('post').title=$('disc').checked&&!$('own').checked&&!$('paid').checked?'You need to indicate if your content promotes yourself, a third party, or both.':''}
-async function charger(){try{vids=(await j('/api/videos')).videos;$('vid').replaceChildren(...vids.map(v=>new Option(v.nom,v.nom)));$('vid').onchange=()=>{$('prev').src=B+'/video/'+encodeURIComponent($('vid').value);etat()};$('vid').onchange();
+$('connect').onclick=async e=>{e.preventDefault();try{location.href=(await j('/api/lien')).url}catch(x){$('msg').className='msg err';$('msg').textContent=x.message}};
+async function charger(){try{const q=new URLSearchParams(location.search);if(q.get('code')||q.get('error')){$('nick').textContent='Connecting your TikTok account…';const u=location.href;history.replaceState(null,'',location.pathname);await j('/api/code',{url:u})}
+ vids=(await j('/api/videos')).videos;$('vid').replaceChildren(...vids.map(v=>new Option(v.nom,v.nom)));$('vid').onchange=()=>{$('prev').src=B+'/video/'+encodeURIComponent($('vid').value);etat()};$('vid').onchange();
  info=await j('/api/info');$('nick').textContent=info.creator_nickname+(info.creator_username?' (@'+info.creator_username+')':'');if(info.creator_avatar_url)$('av').src=info.creator_avatar_url;
  if(info.bloque){$('cap').hidden=false;$('cap').textContent='This TikTok account cannot post more videos right now. Please try again later.'}
  for(const o of info.privacy_level_options)$('priv').append(new Option(NOMS[o]||o,o));
