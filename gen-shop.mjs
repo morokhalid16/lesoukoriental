@@ -158,7 +158,7 @@ const urlOf = (l, file) => `${SITE}${pfx(l)}/${file === 'index.html' ? '' : file
 // « handmade », « hand-knotted », « 100% wool », « lead-free », « oven safe » (non vérifiés). Les autres langues gardent le titre de la fiche.
 const SEO_EN = {
   'index.html': ['Moroccan-Style Teapots, Round Silver Tray & Patterned Bowls | Le Souk Oriental',
-    'Moroccan-style teapots with a silver or gold finish, a round silver tray, blue-patterned tableware and two-handled bowls. Worldwide delivery. Secure payment.'],
+    'Moroccan-style teapots with a silver or gold finish and two-handled bowls. Worldwide delivery. Secure payment.'],
   'theiere-argentee-pompon-rouge': ['Silver-Finish Moroccan-Style Teapot with Red Tassel | Le Souk Oriental',
     'Moroccan-style teapot with a shiny silver finish, a long spout and a red tassel tied to the handle. For brewing and serving mint tea. Delivered in its box.'],
   'theiere-doree-pompon-rouge': ['Gold-Finish Moroccan-Style Teapot with Red Tassel | Le Souk Oriental',
@@ -368,7 +368,7 @@ const tiles = ((VA.categories || []).length ? VA.categories : CATS.map((c) => c.
 page({
   file: 'index.html',
   title: L === 'en' ? SEO_EN['index.html'][0] : `${NAME} – ${t('Théières, plateaux et vaisselle de style marocain')}`,
-  desc: L === 'en' ? SEO_EN['index.html'][1] : t("Boutique de décoration d'inspiration marocaine : théières argentées ou dorées, plateau rond, vaisselle à motifs bleus et bols à deux anses. Paiement sécurisé."),
+  desc: L === 'en' ? SEO_EN['index.html'][1] : t("Boutique de décoration d'inspiration marocaine : théières argentées ou dorées et bols à deux anses. Paiement sécurisé."),
   ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L },
     { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })) }],
   body: `<main>
@@ -376,7 +376,7 @@ page({
     <div class="hero-text">
       <p class="eyebrow">${t('Style marocain')}</p>
       <h1>${t('Le thé, la table, les invités.')}<br><em>${t('À la marocaine, chez vous.')}</em></h1>
-      <p class="lead">${t('Théières à pompon, plateau argenté et vaisselle à motifs : des pièces de style marocain pour servir le thé et recevoir.')}</p>
+      <p class="lead">${t('Théières à pompon argentées ou dorées et bols à anses : des pièces de style marocain pour servir le thé et recevoir.')}</p>
       <p class="hero-cta"><a class="btn" href="#boutique">${t('Découvrir la boutique')}</a>${tiles.some((x) => x.c.id === 'tapis') ? `<a class="btn2" href="index.html?cat=tapis#boutique">${t('Voir les tapis')}</a>` : ''}</p>
       <div class="filet" aria-hidden="true"><i></i><span></span><i></i></div>
     </div>
