@@ -12,6 +12,7 @@
  "lots": {
   "taux": 10, "minimum": 2,
   "produits": {
+   "theiere-marocaine-emaillee": {"actif": true, "mention": "theieres", "melange": true, "_aide": "melange : la remise compte toutes les couleurs ensemble (duo de deux couleurs differentes)"},
    "babouches-femme-cuir-suede-pompon": {"actif": false, "mention": "paires"},
    "babouches-homme-cuir-bleu": {"actif": false, "mention": "paires"},
    "theiere-marocaine-argentee-majester": {"actif": false, "mention": "theieres"},

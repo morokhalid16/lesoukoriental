@@ -19,5 +19,12 @@
   {"from":"verre-a-boire-en-argile-traditionnel","name":"Verre à boire","carte":"Verre en argile de Safi"}]},
  {"slug":"tapis-beni-ourain","title":"Tapis Beni Ouarain","models":[
   {"from":"tapis-beni-ourain-creme","name":"Crème","carte":"Tapis Beni Ouarain crème"},
-  {"from":"tapis-beni-ourain-carreaux-orange","name":"Carreaux orange","carte":"Tapis Beni Ouarain à carreaux orange"}]}
+  {"from":"tapis-beni-ourain-carreaux-orange","name":"Carreaux orange","carte":"Tapis Beni Ouarain à carreaux orange"}]},
+ {"slug":"theiere-marocaine-emaillee","title":"Petite théière émaillée de style marocain","models":[
+  {"from": "theiere-emaillee-creme-roses", "name": "Crème à roses", "carte": "Théière émaillée – Crème à roses"},
+  {"from": "theiere-emaillee-blanche-fleurs", "name": "Blanche à bouquet", "carte": "Théière émaillée – Blanche à bouquet"},
+  {"from": "theiere-emaillee-rouge", "name": "Rouge", "carte": "Théière émaillée – Rouge"},
+  {"from": "theiere-emaillee-bleu-nuit", "name": "Bleu nuit", "carte": "Théière émaillée – Bleu nuit"},
+  {"from": "theiere-emaillee-verte", "name": "Vert foncé", "carte": "Théière émaillée – Vert foncé"},
+  {"from": "theiere-emaillee-blanche-unie", "name": "Blanche", "carte": "Théière émaillée – Blanche"}]}
 ]

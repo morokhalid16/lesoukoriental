@@ -5,6 +5,4 @@ Collez ensuite chaque lien (https://buy.stripe.com/…) dans data/stripe-links.j
 
 | Produit | Prix | Variante (un lien par variante si le prix change, sinon un seul lien) |
 |---|---|---|
-| Théière orientale argentée à pompon rouge | 35 € | — |
-| Théière orientale dorée à pompon rouge | 35 € | — |
-| Bols blancs à deux anses, motif d'arbre — lot de 6 | 35 € | — |
+| Petite théière émaillée de style marocain | Crème à roses 39 € ; Blanche à bouquet 39 € ; Rouge 39 € ; Bleu nuit 39 € ; Vert foncé 39 € ; Blanche 39 € | un lien par modèle |

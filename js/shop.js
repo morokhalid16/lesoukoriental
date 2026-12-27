@@ -170,7 +170,9 @@
   }
   // Une seule remise par article : coffret, sinon précommande, sinon lot (dès N pièces identiques = même ligne du panier)
   function remises(items) {
-    var sub = 0, lignes = [], tapis = false;
+    var sub = 0, lignes = [], tapis = false, melange = REMI.lots.melange || [], qtes = {};
+    // « melange » : toutes les couleurs d'un même produit comptent ensemble (duo de deux couleurs)
+    items.forEach(function (it) { if (it.type !== 'coffret') qtes[it.slug] = (qtes[it.slug] || 0) + it.qty; });
     items.forEach(function (it) {
       if (it.type === 'coffret') {
         var somme = 0;
@@ -183,7 +185,7 @@
       var u = cents(it.prix);
       sub += u * it.qty; if (it.cat === 'tapis') tapis = true;
       if (REMI.pre.produits.indexOf(it.slug) >= 0) lignes.push({ l: I.pre + ' · ' + it.label, c: -Math.round(u * REMI.pre.taux / 100) * it.qty });
-      else if (REMI.lots.produits.indexOf(it.slug) >= 0 && it.qty >= REMI.lots.minimum) lignes.push({ l: I.lot + ' · ' + it.label, c: -Math.round(u * REMI.lots.taux / 100) * it.qty });
+      else if (REMI.lots.produits.indexOf(it.slug) >= 0 && (melange.indexOf(it.slug) >= 0 ? qtes[it.slug] : it.qty) >= REMI.lots.minimum) lignes.push({ l: I.lot + ' · ' + it.label, c: -Math.round(u * REMI.lots.taux / 100) * it.qty });
     });
     var r = 0; lignes.forEach(function (x) { r += x.c; });
     return { sub: sub, lignes: lignes, apres: sub + r, tapis: tapis };
@@ -239,6 +241,43 @@
     cartSet(c);
     msg.textContent = deja + n >= max ? I.added + ' ' + I.maxed : I.added;
   });
+
+  // Boutique monoproduit : choix 1 théière ou duo, couleur(s), puis panier
+  var tb = document.getElementById('tbuy');
+  if (tb) (function () {
+    var D; try { D = JSON.parse(document.getElementById('tdata').textContent); } catch (e) { return; }
+    var sel = [0, D.modeles.length > 2 ? 2 : 0], duo = false;
+    var mq = new URLSearchParams(location.search).get('modele');
+    D.modeles.forEach(function (m, i) { if (m.from === mq) sel[0] = i; });
+    var msg = document.getElementById('tmsg'), prix = document.getElementById('tprix'), ph = document.getElementById('tphoto');
+    var unit = cents(D.prix), prixDuo = 2 * (unit - Math.round(unit * REMI.lots.taux / 100));
+    function maj(vue) {
+      prix.textContent = fmt(duo ? prixDuo : unit);
+      tb.querySelectorAll('[data-lot]').forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.lot === '2') === duo ? 'true' : 'false'); });
+      tb.querySelectorAll('[data-rang]').forEach(function (b) { b.setAttribute('aria-pressed', sel[+b.dataset.rang] === +b.dataset.i ? 'true' : 'false'); });
+      document.getElementById('tn0').textContent = D.modeles[sel[0]].label;
+      document.getElementById('tn1').textContent = D.modeles[sel[1]].label;
+      document.getElementById('tl0').textContent = duo ? D.premiere : D.modele;
+      document.getElementById('tsec').hidden = !duo;
+      var m = D.modeles[sel[vue || 0]]; ph.src = m.img; ph.alt = D.label + ' – ' + m.label;
+      msg.textContent = '';
+    }
+    tb.querySelectorAll('[data-lot]').forEach(function (b) { b.addEventListener('click', function () { duo = b.dataset.lot === '2'; maj(0); }); });
+    tb.querySelectorAll('[data-rang]').forEach(function (b) { b.addEventListener('click', function () { sel[+b.dataset.rang] = +b.dataset.i; maj(+b.dataset.rang); }); });
+    document.getElementById('tadd').addEventListener('click', function () {
+      var c = cartGet(), choix = duo ? sel.slice() : [sel[0]], ok = true;
+      choix.forEach(function (i) {
+        var m = D.modeles[i], id = D.slug + '#' + i + '#', it = null;
+        if (inCart(c, D.slug, i) + 1 > m.qty) { ok = false; return; }
+        c.forEach(function (x) { if (x.id === id) it = x; });
+        if (it) it.qty += 1;
+        else c.push({ id: id, slug: D.slug, m: i, vi: [], max: m.qty, cat: D.cat, qty: 1, prix: D.prix, options: '', label: D.label + ' – ' + m.label, titre: D.titre + ' – ' + m.nom, img: m.small, page: location.pathname + '?modele=' + encodeURIComponent(m.from) });
+      });
+      if (!ok) { msg.textContent = I.maxed; return; }
+      cartSet(c); location.href = D.panier;
+    });
+    maj(0);
+  })();
 
   // Page Panier
   // Livraison calculée sur le montant des articles APRÈS remises (règle d'Omar)

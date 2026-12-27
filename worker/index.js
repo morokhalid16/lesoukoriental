@@ -143,8 +143,10 @@ async function commande(request, env, url) {
     const ligne = { produit: x.produit, options: x.options, prixC: x.prixC, quantite, categorie: x.fiche.cat, slug: x.slug };
     articles.push(ligne);
     // Pièces identiques = même produit, même modèle, mêmes variantes (même si le navigateur les envoie sur plusieurs lignes)
-    const g = groupes.get(x.cle) || { qte: 0, lignes: [] };
-    g.qte += quantite; g.lignes.push(ligne); groupes.set(x.cle, g);
+    // « melange » : toutes les couleurs du produit comptent ensemble (duo de deux couleurs)
+    const lotx = REM.lots.produits[x.slug], cle = lotx && lotx.melange ? x.slug : x.cle;
+    const g = groupes.get(cle) || { qte: 0, lignes: [], nom: lotx && lotx.melange ? x.fiche.titre : x.produit };
+    g.qte += quantite; g.lignes.push(ligne); groupes.set(cle, g);
   }
   for (const g of groupes.values()) {
     const slug = g.lignes[0].slug;
@@ -158,7 +160,7 @@ async function commande(request, env, url) {
       l.prixC -= r; total += r * l.quantite;
       l.options = [l.options, nom].filter(Boolean).join(' ; ');
     }
-    remisesTxt.push(`${nom} (${g.lignes[0].produit}) −${eur(total / 100)}`);
+    remisesTxt.push(`${nom} (${g.nom}) −${eur(total / 100)}`);
   }
   for (const m of parModele.values()) if (m.qte > m.stock) alertes.push(`stock dépassé : ${m.produit}, ${m.qte} demandé(s), ${m.stock} en stock`);
   const z = zoneDe(code);

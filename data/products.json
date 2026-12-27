@@ -620,7 +620,7 @@
   ]
  },
  {
-  "masque": false,
+  "masque": true,
   "_nina_bazar": "fiche donnees/produits/nina-bazar/theiere-argentee-pompon-rouge.json ; prix d'Omar (provisoire) ; à démasquer quand la fiche est « validee » avec ses photos et son stock",
   "slug": "theiere-argentee-pompon-rouge",
   "title": "Théière orientale argentée à pompon rouge",
@@ -634,7 +634,7 @@
   "variants": []
  },
  {
-  "masque": false,
+  "masque": true,
   "_nina_bazar": "fiche donnees/produits/nina-bazar/theiere-doree-pompon-rouge.json ; prix d'Omar (provisoire) ; à démasquer quand la fiche est « validee » avec ses photos et son stock",
   "slug": "theiere-doree-pompon-rouge",
   "title": "Théière orientale dorée à pompon rouge",
@@ -692,7 +692,7 @@
   ]
  },
  {
-  "masque": false,
+  "masque": true,
   "_nina_bazar": "fiche donnees/produits/nina-bazar/bol-anses-motif-arbre.json ; lot de 6 à 35 € (Omar, provisoire) ; à démasquer quand la fiche est « validee » avec ses photos et son stock",
   "slug": "bol-anses-motif-arbre",
   "title": "Bols blancs à deux anses, motif d'arbre — lot de 6",
@@ -702,6 +702,90 @@
   "materials": [],
   "images": [
    "img/bol-anses-motif-arbre-1.jpg (photo retouchée par IA à partir d'une vidéo Nina Bazar, à remplacer par une vraie photo)"
+  ],
+  "variants": []
+ },
+ {
+  "masque": false,
+  "_note": "Stock du propriétaire (27/12/2026) : environ 50 théières au total ; répartition par couleur à confirmer.",
+  "slug": "theiere-emaillee-creme-roses",
+  "title": "Petite théière émaillée – Crème à roses",
+  "desc": "Une petite théière émaillée de style marocain, pour préparer et servir le thé à la menthe.\nMatière : métal émaillé\nEntretien : lavage à la main, puis séchage aussitôt",
+  "price": 39,
+  "qty": 8,
+  "materials": [],
+  "images": [
+   "img/theiere-emaillee-creme-roses-1.jpg (photo du propriétaire, recadrée)"
+  ],
+  "variants": []
+ },
+ {
+  "masque": false,
+  "_note": "Stock du propriétaire (27/12/2026) : environ 50 théières au total ; répartition par couleur à confirmer.",
+  "slug": "theiere-emaillee-blanche-fleurs",
+  "title": "Petite théière émaillée – Blanche à bouquet",
+  "desc": "Une petite théière émaillée de style marocain, pour préparer et servir le thé à la menthe.\nMatière : métal émaillé\nEntretien : lavage à la main, puis séchage aussitôt",
+  "price": 39,
+  "qty": 8,
+  "materials": [],
+  "images": [
+   "img/theiere-emaillee-blanche-fleurs-1.jpg (photo du propriétaire, recadrée)"
+  ],
+  "variants": []
+ },
+ {
+  "masque": false,
+  "_note": "Stock du propriétaire (27/12/2026) : environ 50 théières au total ; répartition par couleur à confirmer.",
+  "slug": "theiere-emaillee-rouge",
+  "title": "Petite théière émaillée – Rouge",
+  "desc": "Une petite théière émaillée de style marocain, pour préparer et servir le thé à la menthe.\nMatière : métal émaillé\nEntretien : lavage à la main, puis séchage aussitôt",
+  "price": 39,
+  "qty": 8,
+  "materials": [],
+  "images": [
+   "img/theiere-emaillee-rouge-1.jpg (photo du propriétaire, recadrée)"
+  ],
+  "variants": []
+ },
+ {
+  "masque": false,
+  "_note": "Stock du propriétaire (27/12/2026) : environ 50 théières au total ; répartition par couleur à confirmer.",
+  "slug": "theiere-emaillee-bleu-nuit",
+  "title": "Petite théière émaillée – Bleu nuit",
+  "desc": "Une petite théière émaillée de style marocain, pour préparer et servir le thé à la menthe.\nMatière : métal émaillé\nEntretien : lavage à la main, puis séchage aussitôt",
+  "price": 39,
+  "qty": 8,
+  "materials": [],
+  "images": [
+   "img/theiere-emaillee-bleu-nuit-1.jpg (photo du propriétaire, recadrée)"
+  ],
+  "variants": []
+ },
+ {
+  "masque": false,
+  "_note": "Stock du propriétaire (27/12/2026) : environ 50 théières au total ; répartition par couleur à confirmer.",
+  "slug": "theiere-emaillee-verte",
+  "title": "Petite théière émaillée – Vert foncé",
+  "desc": "Une petite théière émaillée de style marocain, pour préparer et servir le thé à la menthe.\nMatière : métal émaillé\nEntretien : lavage à la main, puis séchage aussitôt",
+  "price": 39,
+  "qty": 8,
+  "materials": [],
+  "images": [
+   "img/theiere-emaillee-verte-1.jpg (photo du propriétaire, recadrée)"
+  ],
+  "variants": []
+ },
+ {
+  "masque": false,
+  "_note": "Stock du propriétaire (27/12/2026) : environ 50 théières au total ; répartition par couleur à confirmer.",
+  "slug": "theiere-emaillee-blanche-unie",
+  "title": "Petite théière émaillée – Blanche",
+  "desc": "Une petite théière émaillée de style marocain, pour préparer et servir le thé à la menthe.\nMatière : métal émaillé\nEntretien : lavage à la main, puis séchage aussitôt",
+  "price": 39,
+  "qty": 8,
+  "materials": [],
+  "images": [
+   "img/theiere-emaillee-blanche-unie-1.jpg (photo du propriétaire, recadrée)"
   ],
   "variants": []
  }

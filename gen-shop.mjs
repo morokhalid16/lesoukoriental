@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 40;
+const CSSV = 41;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -107,6 +107,9 @@ const ARCHIVES = [
 ].filter((a) => !EN_VENTE.has(a.slug) && existsSync(OUT + 'fr/' + a.slug + '.html'));   // seulement les pages qui ont existé
 // Pages produit en vente (après regroupement) : le panier du navigateur retire les articles qui n'y sont plus
 const EN_VENTE_PAGES = EN_VENTE;
+// Boutique monoproduit : active quand la page des théières émaillées est le SEUL produit en vente (accueil, menu et fiche dédiés).
+// Pour revenir à une boutique classique : remettre "masque": false sur d'autres produits.
+const MONO = products.length === 1 && products[0].slug === 'theiere-marocaine-emaillee' ? products[0] : null;
 
 const missing = new Set();
 // Catalogue de référence du serveur (data/catalogue.json, généré, non public) : le worker y relit les vrais prix,
@@ -117,7 +120,7 @@ const CATALOGUE = {};
 const META_ROWS = [];
 const META_COLS = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'additional_image_link', 'brand', 'item_group_id', 'product_type', 'color', 'size', 'additional_variant_attribute'];
 const slugify = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'professionnels.html', 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
+const PAGES = ['index.html', ...products.map((p) => p.slug + '.html'), ...(MONO ? [] : ['idees-cadeaux.html']), 'professionnels.html', 'livraison-retours.html', 'contact.html', 'cgv.html', 'mentions-legales.html', 'confidentialite.html'];
 // Langue par défaut, servie à la racine du site (décision du propriétaire, 25/12) ; les autres langues sont dans /fr/, /es/, /ar/.
 // Les textes sources restent en français (t() = traduction depuis le français) ; les anciennes adresses /en/… sont redirigées par le worker.
 const DEF = 'en';
@@ -139,6 +142,7 @@ const EN_NAMES = {
   'plateau-rond-argente.html': 'round-silver-tea-tray.html',
   'vaisselle-ceramique-bleue-motifs.html': 'blue-pattern-bowls-plates-set-of-6.html',
   'bol-anses-motif-arbre.html': 'two-handled-bowls-tree-pattern-set-of-6.html',
+  'theiere-marocaine-emaillee.html': 'moroccan-enamel-teapot.html',
   'idees-cadeaux.html': 'gift-ideas.html',
   'panier.html': 'cart.html',
   'livraison-retours.html': 'shipping-returns.html',
@@ -157,8 +161,10 @@ const urlOf = (l, file) => `${SITE}${pfx(l)}/${file === 'index.html' ? '' : file
 // les acheteurs, tirés des fiches vérifiées (donnees/produits/fiches/caracteristiques-2026-12-25.json). Jamais « authentic »,
 // « handmade », « hand-knotted », « 100% wool », « lead-free », « oven safe » (non vérifiés). Les autres langues gardent le titre de la fiche.
 const SEO_EN = {
-  'index.html': ['Moroccan-Style Teapots, Round Silver Tray & Patterned Bowls | Le Souk Oriental',
-    'Moroccan-style teapots with a silver or gold finish and two-handled bowls. Worldwide delivery. Secure payment.'],
+  'index.html': ['Small Moroccan-Style Enamel Teapots in Six Colours | Le Souk Oriental',
+    'Small Moroccan-style enamel teapots, plain or with roses, in six colours. 10% off when you take two. Worldwide delivery.'],
+  'theiere-marocaine-emaillee': ['Small Moroccan-Style Enamel Teapot – Six Colours | Le Souk Oriental',
+    'Small Moroccan-style enamel teapot for brewing and serving mint tea: cream with roses, white, red, midnight blue or dark green. 10% off two.'],
   'theiere-argentee-pompon-rouge': ['Silver-Finish Moroccan-Style Teapot with Red Tassel | Le Souk Oriental',
     'Moroccan-style teapot with a shiny silver finish, a long spout and a red tassel tied to the handle. For brewing and serving mint tea. Delivered in its box.'],
   'theiere-doree-pompon-rouge': ['Gold-Finish Moroccan-Style Teapot with Red Tassel | Le Souk Oriental',
@@ -198,7 +204,7 @@ const nAvis = (n) => (n === 1 ? t('1 avis') : tn('{n} avis', n));
 // Remises : données envoyées au navigateur (règles actives seulement, noms des coffrets traduits)
 const REMJS = {
   coffrets: REM.coffrets.filter((c) => c.actif).map((c) => ({ id: c.id, label: t(c.nom), prix: c.prix, articles: c.articles })),
-  lots: { taux: REM.lots.taux, minimum: REM.lots.minimum, produits: Object.keys(REM.lots.produits).filter(lotDe) },
+  lots: { taux: REM.lots.taux, minimum: REM.lots.minimum, produits: Object.keys(REM.lots.produits).filter(lotDe), melange: Object.keys(REM.lots.produits).filter((s) => lotDe(s) && lotDe(s).melange) },
   pre: { taux: REM.precommande.taux, produits: Object.keys(REM.precommande.produits).filter(preDe) },
   bienvenue: REM.bienvenue.actif ? { montant: REM.bienvenue.montant, minimum: REM.bienvenue.minimum } : null,
 };
@@ -274,14 +280,15 @@ const ZONES = [
 const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
 const ZONES_TABLE = () => `<table class="zones" id="tarifs"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
 const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
-const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu"><a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a class="nlink" href="contact.html">${t('Contact')}</a><a class="favlink" href="favoris.html" aria-label="${t('Mes favoris')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${HEART}</svg><span class="ccount" id="fcount" hidden>0</span></a><a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks"><a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="favoris.html">${t('Mes favoris')}</a><a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
+const MONONAV = (c) => [['boutique', 'Les couleurs'], ['livraison', 'Livraison'], ['questions', 'Questions']].map(([h, x]) => `<a${c ? ` class="${c}"` : ''} href="index.html#${h}">${t(x)}</a>`).join('');
+const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu">${MONO ? MONONAV('nlink') : `<a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a>`}<a class="nlink" href="contact.html">${t('Contact')}</a>${MONO ? '' : `<a class="favlink" href="favoris.html" aria-label="${t('Mes favoris')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${HEART}</svg><span class="ccount" id="fcount" hidden>0</span></a>`}<a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks">${MONO ? MONONAV('') : `<a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="favoris.html">${t('Mes favoris')}</a>`}<a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
-  <div class="foot-brand">${logo()}<p>${t("Décoration d'inspiration marocaine : théières, plateaux et vaisselle.")}</p>${SOCIAL_HTML}</div>
-  <div class="foot-links"><strong>${t('Boutique')}</strong>${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}<a href="idees-cadeaux.html">${t('Idées cadeaux')}</a></div>
+  <div class="foot-brand">${logo()}<p>${MONO ? t('Petites théières émaillées de style marocain.') : t("Décoration d'inspiration marocaine : théières, plateaux et vaisselle.")}</p>${SOCIAL_HTML}</div>
+  <div class="foot-links"><strong>${t('Boutique')}</strong>${MONO ? MONONAV('') : `${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}<a href="idees-cadeaux.html">${t('Idées cadeaux')}</a>`}</div>
   <div class="foot-links"><strong>${t('Informations')}</strong><a href="livraison-retours.html">${t('Livraison et retours')}</a><a href="professionnels.html">${t('Professionnels')}</a><a href="cgv.html">${t('Conditions de vente')}</a><a href="mentions-legales.html">${t('Mentions légales')}</a><a href="confidentialite.html">${t('Confidentialité')}</a><a href="contact.html">${t('Contact')}</a></div>
   <form class="nlform" id="nlform" novalidate data-ok="${t('Merci ! Votre inscription est enregistrée. Vos 5 € de bienvenue seront déduits automatiquement de votre première commande dès 50 €, passée avec cette adresse e-mail.')}" data-invalide="${t('Cette adresse e-mail ne semble pas valide.')}" data-erreur="${t("L'inscription n'a pas pu être enregistrée. Réessayez dans un instant.")}">
     <div class="nltx"><strong>${t('Recevez nos nouveautés')}</strong><p>${t('Inscrivez-vous et profitez de 5 € offerts sur votre première commande dès 50 €.')}</p></div>
-    <div class="nlrow"><input type="email" name="email" placeholder="${t('Votre e-mail')}" aria-label="${t('Votre e-mail')}" autocomplete="email" maxlength="160" required><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button type="submit" class="btn">${t("Je m'inscris")}</button></div>
+    <div class="nlrow"><input type="email" name="email" placeholder="${t('Votre e-mail')}" aria-label="${t('Votre e-mail')}" autocomplete="email" maxlength="160" required><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;inset-inline-start:-9999px;width:1px;height:1px;opacity:0"><button type="submit" class="btn">${t("Je m'inscris")}</button></div>
     <p class="nlfine">${t('Désinscription en un clic dans chaque e-mail.')} <a href="confidentialite.html">${t('Confidentialité')}</a></p>
     <p class="nlmsg" id="nlmsg" role="status" hidden></p>
   </form>
@@ -304,7 +311,7 @@ const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
 ${alts}
 ${noindex ? '<meta name="robots" content="noindex">' : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:locale" content="${LOCALE[L]}"><meta property="og:site_name" content="${NAME}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/favicon.svg?v=${CSSV}" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/logo-lesoukoriental.png">
-<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/shop.css?v=${CSSV}">
 <script>(function(){try{var a=${altMap},c=document.documentElement.lang,s=localStorage.getItem('lang');if(/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent))return;var l=s;if(!l){var n=(navigator.language||'${DEF}').slice(0,2).toLowerCase();l=a[n]?n:'${DEF}';}if(l!==c&&a[l])location.replace(a[l]+location.search+location.hash);}catch(e){}})();</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
@@ -365,13 +372,58 @@ const PFAQ = (p) => [
 const SHIELD = '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>';
 // Tuiles de catégories (photo du premier produit de la catégorie)
 const tiles = ((VA.categories || []).length ? VA.categories : CATS.map((c) => c.id)).map((id) => { const c = CATS.find((x) => x.id === id); const p = c && products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean).slice(0, 3);
+// ---- Boutique monoproduit : bloc d'achat (accueil et fiche), puis page d'accueil dédiée
+const GARANTIE = () => `<div class="garantie"><span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24">${SHIELD}</svg></span><p><b>${t('Garantie casse')}</b> ${t('Produit abîmé à la livraison ? Échangé ou remboursé (photo sous 48 h).')} <a href="livraison-retours.html">${t('Voir les conditions')}</a></p></div>`;
+const monoAchat = (h) => {
+  const p = MONO, u = p.price, duo = Math.round(2 * u * (100 - REM.lots.taux)) / 100;
+  const data = { slug: p.slug, cat: p.cat.id, titre: p.display, label: t(p.display), prix: u, panier: `${pfx(L)}/${fileFor(L, 'panier.html')}`, modele: t('Couleur :'), premiere: t('Première théière :'),
+    modeles: p.models.map((m) => ({ nom: m.name, label: t(m.name), from: m.from, qty: m.qty, img: IMG(m.imgs[0]), small: IMG(m.imgs[0], 1) })) };
+  const choix = (r) => `<div class="tcols" role="group">${p.models.map((m, i) => `<button type="button" data-rang="${r}" data-i="${i}" aria-label="${esc(t(m.name))}" aria-pressed="${i === (r ? 2 : 0)}"><img src="${IMG(m.imgs[0], 1)}" alt="" width="420" height="420"></button>`).join('')}</div>`;
+  return `<section class="wrap tbuy" id="boutique">
+    <img class="tph" id="tphoto" src="${IMG(p.models[0].imgs[0])}" alt="${esc(t(p.display))}" width="1000" height="1000">
+    <div class="tbox" id="tbuy">
+      <${h}>${esc(t(p.display))}</${h}>
+      <p class="tprix" id="tprix">${money(u)}</p>
+      <div class="tlots"><button type="button" data-lot="1" aria-pressed="true"><b>${t('1 théière')}</b><span>${money(u)}</span></button><button type="button" data-lot="2" aria-pressed="false"><b>${t('Duo, −10 %')}</b><span>${t('{p} au lieu de {s}').replace('{p}', money(duo)).replace('{s}', money(2 * u))}</span></button></div>
+      <div><p><b id="tl0">${t('Couleur :')}</b> <span id="tn0">${esc(t(p.models[0].name))}</span></p>${choix(0)}</div>
+      <div id="tsec" hidden><p><b>${t('Deuxième théière :')}</b> <span id="tn1">${esc(t(p.models[2].name))}</span></p>${choix(1)}</div>
+      <button type="button" class="btn big" id="tadd">${t('Ajouter au panier')}</button>
+      <p class="fine tmsg" id="tmsg" role="status"></p>
+      <p class="fine">${t('Livraison calculée dans le panier, selon votre pays.')}</p>
+      <dl class="tspecs"><dt>${t('Matière')}</dt><dd>${t('Métal émaillé')}</dd><dt>${t('Entretien')}</dt><dd>${t('Lavage à la main, puis séchage aussitôt')}</dd></dl>
+      ${GARANTIE()}
+      <script type="application/json" id="tdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+    </div>
+  </section>`;
+};
+const monoFaq = () => `<section class="wrap faq" id="questions">
+    <div class="faq-list"><h2>${t('Vos questions')}</h2>${FAQ.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
+    <aside class="faq-card"><h3>${t('Une autre question ?')}</h3><p>${t('Sur une théière ou une commande : écrivez-nous, nous vous répondons personnellement.')}</p><a class="btn" href="contact.html">${t('Nous écrire')}</a></aside>
+  </section>`;
+const monoAccueil = () => `<main class="tpage">
+  <section class="thero"><div class="thero-tx">
+    <h1>${t('Vous vous souvenez de cette théière ?')}</h1>
+    <p>${t('La petite théière émaillée des salons marocains. Six modèles, livrés chez vous partout dans le monde.')}</p>
+    <a class="tcta" href="#boutique">${t('Choisir ma couleur')}</a>
+    <p class="tsmall">${t('{u} la théière, {d} le duo').replace('{u}', money(MONO.price)).replace('{d}', money(Math.round(2 * MONO.price * (100 - REM.lots.taux)) / 100))}</p>
+  </div><img src="/img/theieres-emaillees-groupe.jpg" alt="${esc(t('Théières émaillées rouge, bleu nuit, crème et verte alignées sur une table en bois'))}" width="1400" height="1200" fetchpriority="high"></section>
+  ${monoAchat('h2')}
+  <section class="tcoll"><div class="wrap"><h2>${t('Six théières, et chacun a sa préférée')}</h2>
+    <div class="tgrid">${MONO.models.map((m) => `<a href="${MONO.slug}.html?modele=${m.from}"><img src="${IMG(m.imgs[0])}" alt="" loading="lazy" width="1000" height="1000">${esc(t(m.name))}</a>`).join('')}</div>
+  </div></section>
+  <section class="wrap tdet"><img src="/img/theiere-emaillee-detail-rose.jpg" alt="${esc(t("Détail des roses rouges sur l'émail crème"))}" loading="lazy" width="1200" height="943">
+    <div><h2>${t('Elle a ses petits défauts, et nous vous les montrons')}</h2><p>${t("Un point noir dans l'émail, un bord un peu irrégulier au bec, une fleur pas tout à fait alignée : aucune théière n'est identique à sa voisine. Nos photos montrent les vraies pièces.")}</p></div></section>
+  <section class="tliv" id="livraison"><div class="wrap"><div><h2>${t("Où que vous viviez, elle peut venir jusqu'à vous")}</h2><p>${t('Les frais sont les mêmes pour une ou plusieurs théières dans la commande.')}</p><p><a href="livraison-retours.html">${t('Livraison et retours')}</a></p></div>${ZONES_TABLE()}</div></section>
+  ${monoFaq()}
+</main>`;
 page({
   file: 'index.html',
-  title: L === 'en' ? SEO_EN['index.html'][0] : `${NAME} – ${t('Théières, plateaux et vaisselle de style marocain')}`,
-  desc: L === 'en' ? SEO_EN['index.html'][1] : t("Boutique de décoration d'inspiration marocaine : théières argentées ou dorées et bols à deux anses. Paiement sécurisé."),
+  title: L === 'en' ? SEO_EN['index.html'][0] : MONO ? `${t('Petites théières émaillées de style marocain')} | ${NAME}` : `${NAME} – ${t('Théières, plateaux et vaisselle de style marocain')}`,
+  desc: L === 'en' ? SEO_EN['index.html'][1] : MONO ? t('Petites théières émaillées de style marocain, unies ou à fleurs, en six modèles. −10 % dès deux théières. Livraison dans le monde entier.') : t("Boutique de décoration d'inspiration marocaine : théières argentées ou dorées et bols à deux anses. Paiement sécurisé."),
   ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L },
     { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })) }],
-  body: `<main>
+  ...(MONO ? { og: 'theieres-emaillees-groupe.jpg' } : {}),
+  body: MONO ? monoAccueil() : `<main>
   <section class="hero"><div class="wrap hero-grid${heroBig ? '' : ' solo'}">
     <div class="hero-text">
       <p class="eyebrow">${t('Style marocain')}</p>
@@ -455,7 +507,7 @@ const coffretBuy = (nom) => {
 if (GIFT_ON) {
   const gp = ({ p, photo }, cls) => `<a class="${cls}" href="${p.slug}.html"><img src="${IMG(photo)}" alt="${esc(t(p.display))}"${cls === 'harc' ? '' : ' loading="lazy"'} width="900" height="1200"></a>`;
   page({
-    file: 'idees-cadeaux.html',
+    file: 'idees-cadeaux.html', noindex: !!MONO,
     title: `${t('Idées cadeaux')} – ${NAME}`,
     desc: t(GIFT_LEAD),
     og: giftHeroAuto.length ? IMG(giftHeroAuto[0].photo).replace('/img/', '') : undefined,
@@ -575,7 +627,7 @@ for (const p of products) {
       } : {}),
     }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: t('Boutique'), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 2, name: t(p.cat.label), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 3, name: disp }] }],
-    body: `<main class="wrap product">
+    body: MONO ? `<main class="tpage">${monoAchat('h1')}${monoFaq()}</main>` : `<main class="wrap product">
   <nav class="crumbs" aria-label="${t("Fil d'Ariane")}"><a href="index.html">${t('Boutique')}</a> › <a href="index.html?cat=${p.cat.id}#boutique">${t(p.cat.label)}</a> › <span>${esc(disp)}</span></nav>
   <div class="pgrid">
     <div class="gallery">
@@ -645,7 +697,7 @@ page({
   <div class="cgrid" id="cbox" hidden>
     <ul class="citems" id="citems"></ul>
     <div class="cside">
-      <form class="addr" id="addr" autocomplete="on"><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <form class="addr" id="addr" autocomplete="on"><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;inset-inline-start:-9999px;width:1px;height:1px;opacity:0">
         <label class="vlabel">${t('Pays de livraison')}<select name="pays" id="pays" required autocomplete="country"><option value="">${t('Choisissez votre pays')}</option>${PAYS_OPTIONS}</select></label>
         <dl class="recap" id="recap"><dt>${t('Sous-total')}</dt><dd id="rsub"></dd><div class="rrem" id="rrem"></div><dt>${t('Livraison')}</dt><dd id="rliv">${t('Choisissez votre pays')}</dd><dt class="rtot">${t('Total')}</dt><dd class="rtot" id="rtot"></dd></dl>
         <p class="stock out" id="nozone" hidden></p>
@@ -717,7 +769,7 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <p>Les offres ci-dessous sont valables jusqu'à nouvel ordre. Leur modification ou leur arrêt n'a aucun effet sur les commandes déjà passées. Toutes les remises sont calculées et affichées dans le panier avant le paiement. Les frais de livraison sont calculés sur le montant des articles <strong>après</strong> remises (voir l'article 4).</p>
 <p><strong>1. Offre de bienvenue.</strong> Toute personne inscrite à notre newsletter bénéficie de 5 € de réduction sur sa première commande, si le montant de ses articles atteint au moins 50 € après les autres remises éventuelles et avant les frais de livraison. La réduction est appliquée automatiquement lorsque la commande est passée avec l'adresse e-mail inscrite à la newsletter, à condition que cette inscription soit faite avant la commande. Elle ne vaut qu'une seule fois par personne et par adresse e-mail, pour la première commande payée. Elle n'est ni échangeable, ni remboursable, ni convertible en argent.</p>
 <p><strong>2. Coffrets.</strong> Les coffrets réunissent deux articles du catalogue à un prix propre, inférieur à la somme de leurs prix séparés ; les coffrets proposés et leur composition sont présentés sur la page Idées cadeaux. Le prix du coffret est celui affiché sur le site au moment de la commande. Chaque article d'un coffret peut être retourné selon les conditions de l'article 7 ; le remboursement d'un seul article d'un coffret se calcule au prorata de son prix séparé dans le prix du coffret.</p>
-<p><strong>3. Remise par lot.</strong> Dès 2 pièces identiques (même produit, même modèle et mêmes variantes) dans une même commande, une remise de 10 % s'applique à chacune de ces pièces, pour les articles signalés sur leur fiche.</p>
+<p><strong>3. Remise par lot.</strong> Dès 2 théières émaillées dans une même commande, de la même couleur ou de couleurs différentes, une remise de 10 % s'applique à chacune d'elles.</p>
 <p><strong>4. Précommande.</strong> Certains articles signalés sur leur fiche peuvent être proposés en précommande, avec une remise de 15 % et un délai d'expédition indiqué sur la fiche, qui remplace le délai de l'article 6. La commande est payée au moment de la précommande.</p>
 <p><strong>5. Pas de cumul sur un même article.</strong> Un même article ne bénéficie que d'une seule remise : un article vendu dans un coffret ne bénéficie ni de la remise par lot, ni de la remise de précommande. L'offre de bienvenue s'ajoute aux autres remises, dans les conditions du point 1.</p>
 <h2>5. Commande et paiement</h2>
@@ -775,7 +827,7 @@ const csvCell = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
 writeFileSync(OUT + 'catalogue-meta.csv', [META_COLS.join(','), ...META_ROWS.map((r) => META_COLS.map((c) => csvCell(r[c])).join(','))].join('\n') + '\n');
 
 // ---- Fichiers techniques
-const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), 'idees-cadeaux.html', 'professionnels.html', 'livraison-retours.html', 'contact.html'];
+const sitePages = ['index.html', ...products.map((p) => p.slug + '.html'), ...(MONO ? [] : ['idees-cadeaux.html']), 'professionnels.html', 'livraison-retours.html', 'contact.html'];
 writeFileSync(OUT + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${LANGS.flatMap((l) => sitePages.map((f) => `<url><loc>${urlOf(l, f)}</loc>${LANGS.map((m) => `<xhtml:link rel="alternate" hreflang="${m}" href="${urlOf(m, f)}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
 // Anciens noms des pages anglaises → nouveaux noms (sans .html), lu par le worker pour les redirections 301
 writeFileSync(OUT + 'data/adresses-en.json', JSON.stringify(Object.fromEntries(Object.entries(EN_NAMES).map(([a, b]) => [a.replace(/\.html$/, ''), b.replace(/\.html$/, '')])), null, 1) + '\n');
