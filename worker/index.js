@@ -67,7 +67,14 @@ export default {
     const ancien = chemin.replace(/^\//, '').replace(/\.html$/, '');
     if (Object.hasOwn(ADRESSES_EN, ancien)) return Response.redirect(`${url.origin}/${ADRESSES_EN[ancien]}${url.search}`, 301);
     if (viaEn) return Response.redirect(`${url.origin}${chemin}${url.search}`, 301);
-    return env.ASSETS.fetch(request);
+    const rep = await env.ASSETS.fetch(request);
+    // Adresse inconnue : page 404 de la boutique, dans la langue de l'adresse (pages seulement, pas les images ni les fichiers)
+    if (rep.status === 404 && request.method === 'GET' && !/\.(?!html$)[a-z0-9]+$/i.test(chemin)) {
+      const lg = (chemin.match(/^\/(fr|es|ar)(?=\/|$)/) || [''])[0];
+      const p404 = await env.ASSETS.fetch(new Request(`${url.origin}${lg}/404`));
+      if (p404.body) return new Response(p404.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+    }
+    return rep;
   },
   // Tâche planifiée (une fois par jour) : durées de conservation annoncées dans la politique de confidentialité
   async scheduled(event, env) {
