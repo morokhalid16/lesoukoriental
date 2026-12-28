@@ -10,7 +10,7 @@ const CSSV = 41;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
-const IMGV = 3;
+const IMGV = 4;
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp?v=${IMGV}` : `/img/${n}${small ? '-s' : ''}.jpg?v=${IMGV}`;
 // Un produit avec "masque": true reste dans les données mais n'apparaît pas sur le site
 const ALL_PRODUCTS = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
