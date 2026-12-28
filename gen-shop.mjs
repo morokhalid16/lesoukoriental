@@ -406,8 +406,7 @@ const monoFaq = () => `<section class="tfaq" id="questions"><h2>${t('Avant de co
 const monoSuite = () => `<section class="tcoll" id="couleurs"><h2><span>${t('Laquelle ressemble à celle de votre enfance ?')}</span></h2>
     <div class="tgrid">${MONO.models.map((m, i) => `<a href="${MONO.slug}.html?modele=${m.from}" data-choix="${i}"><img src="${CUT(m)}" alt="" loading="lazy" width="1405" height="1071"><span>${esc(t(m.name))}</span></a>`).join('')}</div></section>
   <section class="zmur"><div class="zarc"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V34C0 19 32 15 50 0C68 15 100 19 100 34V100Z" fill="#fff"/></svg><div>
-    <div class="zduo"><img src="${CUT(MONO.models[1])}" alt="" loading="lazy" width="1406" height="1038"><img src="${CUT(MONO.models[2])}" alt="" loading="lazy" width="1405" height="1023"></div>
-    <h2>${t("Celle qu'on sort quand quelqu'un passe à la maison")}</h2><p>${t("Du métal, une couche d'émail brillant, un long bec pour verser de haut. Rien de plus. Un petit point dans l'émail ou un bord irrégulier, ça arrive : aucune n'est identique à sa voisine.")}</p></div></div></section>
+    <div class="zduo"><img src="${CUT(MONO.models[1])}" alt="" loading="lazy" width="1406" height="1038"><img src="${CUT(MONO.models[2])}" alt="" loading="lazy" width="1405" height="1023"></div></div></div></section>
   ${monoFaq()}`;
 const monoAccueil = () => `<main class="tpage">${monoAchat(t('La théière de nos {n}grands-mères{/n}').replace('{n}', '<span class="nob">').replace('{/n}', '</span>'))}${monoSuite()}</main>`;
 page({
