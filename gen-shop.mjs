@@ -6,11 +6,11 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 43;
+const CSSV = 44; // après un changement de css/js : publier d'abord le fichier, puis augmenter ce numéro (sinon Cloudflare peut garder l'ancien)
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
-const IMGV = 5;
+const IMGV = 6;
 const IMG = (n, small) => existsSync(OUT + 'img/' + n + '.webp') ? `/img/${n}.webp?v=${IMGV}` : `/img/${n}${small ? '-s' : ''}.jpg?v=${IMGV}`;
 // Un produit avec "masque": true reste dans les données mais n'apparaît pas sur le site
 const ALL_PRODUCTS = JSON.parse(readFileSync(OUT + 'data/products.json', 'utf8'));
