@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 41;
+const CSSV = 42;
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -265,7 +265,7 @@ const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slic
 
 // ---- Briques de page
 const MARK = globalThis.MARKSVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
-const logo = (href = 'index.html') => `<a class="logo" href="${href}" aria-label="${NAME} – ${t('accueil')}"><span class="lbag"><img src="/img/logo-lesoukoriental.png" alt="" width="500" height="500"></span><span class="lname"><b>LeSoukOriental</b><small>online store</small></span></a>`;
+const logo = (href = 'index.html') => MONO ? `<a class="lmot" href="${href}">${NAME}</a>` : `<a class="logo" href="${href}" aria-label="${NAME} – ${t('accueil')}"><span class="lbag"><img src="/img/logo-lesoukoriental.png" alt="" width="500" height="500"></span><span class="lname"><b>LeSoukOriental</b><small>online store</small></span></a>`;
 const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${pfx(l)}/${file === 'index.html' ? '' : fileFor(l, file)}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
 // Règle de livraison (Omar, 24/12) : offerte dès 99 € d'achat, 9,90 € en dessous
 const FREE_FROM = 99;
@@ -280,8 +280,8 @@ const ZONES = [
 const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
 const ZONES_TABLE = () => `<table class="zones" id="tarifs"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
 const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
-const MONONAV = (c) => [['boutique', 'Les couleurs'], ['livraison', 'Livraison'], ['questions', 'Questions']].map(([h, x]) => `<a${c ? ` class="${c}"` : ''} href="index.html#${h}">${t(x)}</a>`).join('');
-const header = (file) => ANNONCE() + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu">${MONO ? MONONAV('nlink') : `<a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a>`}<a class="nlink" href="contact.html">${t('Contact')}</a>${MONO ? '' : `<a class="favlink" href="favoris.html" aria-label="${t('Mes favoris')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${HEART}</svg><span class="ccount" id="fcount" hidden>0</span></a>`}<a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks">${MONO ? MONONAV('') : `<a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="favoris.html">${t('Mes favoris')}</a>`}<a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
+const MONONAV = (c) => [['couleurs', 'Les couleurs'], ['questions', 'Questions']].map(([h, x]) => `<a${c ? ` class="${c}"` : ''} href="index.html#${h}">${t(x)}</a>`).join('');
+const header = (file) => (MONO ? '' : ANNONCE()) + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu">${MONO ? MONONAV('nlink') : `<a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a>`}<a class="nlink" href="contact.html">${t('Contact')}</a>${MONO ? '' : `<a class="favlink" href="favoris.html" aria-label="${t('Mes favoris')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${HEART}</svg><span class="ccount" id="fcount" hidden>0</span></a>`}<a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks">${MONO ? MONONAV('') : `<a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="favoris.html">${t('Mes favoris')}</a>`}<a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `<footer class="site-footer"><div class="wrap">
   <div class="foot-brand">${logo()}<p>${MONO ? t('Petites théières émaillées de style marocain.') : t("Décoration d'inspiration marocaine : théières, plateaux et vaisselle.")}</p>${SOCIAL_HTML}</div>
   <div class="foot-links"><strong>${t('Boutique')}</strong>${MONO ? MONONAV('') : `${CATS.filter((c) => products.some((p) => p.cat === c)).map((c) => `<a href="index.html?cat=${c.id}#boutique">${t(c.label)}</a>`).join('')}<a href="idees-cadeaux.html">${t('Idées cadeaux')}</a>`}</div>
@@ -311,7 +311,7 @@ const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
 ${alts}
 ${noindex ? '<meta name="robots" content="noindex">' : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:locale" content="${LOCALE[L]}"><meta property="og:site_name" content="${NAME}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/favicon.svg?v=${CSSV}" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/logo-lesoukoriental.png">
-<link rel="preload" href="/fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/shop.css?v=${CSSV}">
 <script>(function(){try{var a=${altMap},c=document.documentElement.lang,s=localStorage.getItem('lang');if(/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent))return;var l=s;if(!l){var n=(navigator.language||'${DEF}').slice(0,2).toLowerCase();l=a[n]?n:'${DEF}';}if(l!==c&&a[l])location.replace(a[l]+location.search+location.hash);}catch(e){}})();</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
@@ -356,7 +356,13 @@ const VALUES = [
   ['<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5v4h-4"/>', 'Colis abîmé ?', 'Échange ou remboursement'],
 ];
 // « Vos questions » : réponses tirées des conditions déjà publiées (livraison-retours, CGV)
-const FAQ = [
+const FAQ = MONO ? [
+  ['Combien coûte la livraison ?', "9,90 € en France, 19,90 € dans l'Union européenne, au Royaume-Uni et en Suisse, 24,90 € au Maroc, 59,90 € dans le reste du monde. Le prix est le même pour une ou deux théières. En France, la livraison est offerte dès 99 €."],
+  ['Quel est le délai de livraison ?', "Comptez 2 à 3 semaines à partir de la commande en France et dans l'Union européenne, et jusqu'à 6 semaines pour les pays plus lointains (délais par pays sur la page Livraison et retours). Vous recevez un numéro de suivi par e-mail dès l'expédition, quand le transporteur en propose un."],
+  ['Comment payer ?', 'Par PayPal ou par carte bancaire, sur une page de paiement sécurisée. Nous ne voyons jamais vos données bancaires.'],
+  ['Et si mon colis arrive abîmé ?', 'Envoyez-nous une photo dans les 48 h suivant la réception : nous vous proposons un échange ou un remboursement, et les frais de retour sont à notre charge.'],
+  ['Comment la laver ?', 'À la main, puis séchez-la aussitôt.'],
+] : [
   ['Quel est le délai de livraison ?', "Comptez 2 à 3 semaines à partir de la commande en France et dans l'Union européenne, et jusqu'à 6 semaines pour les pays plus lointains (délais par pays sur la page Livraison et retours). Vous recevez un numéro de suivi par e-mail dès l'expédition, quand le transporteur en propose un."],
   ['Où livrez-vous ?', 'Dans le monde entier. La livraison est offerte dès 99 € en France ; pour les autres pays, le seuil et les frais dépendent de la zone (détails sur la page Livraison et retours).'],
   ['Comment payer ?', 'Par PayPal ou par carte bancaire, sur une page de paiement sécurisée. Nous ne voyons jamais vos données bancaires.'],
@@ -372,57 +378,45 @@ const PFAQ = (p) => [
 const SHIELD = '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>';
 // Tuiles de catégories (photo du premier produit de la catégorie)
 const tiles = ((VA.categories || []).length ? VA.categories : CATS.map((c) => c.id)).map((id) => { const c = CATS.find((x) => x.id === id); const p = c && products.find((x) => x.cat === c); return p ? { c, src: IMG(p.models[0].imgs[0], 1) } : null; }).filter(Boolean).slice(0, 3);
-// ---- Boutique monoproduit : bloc d'achat (accueil et fiche), puis page d'accueil dédiée
-const GARANTIE = () => `<div class="garantie"><span class="vic" aria-hidden="true"><svg viewBox="0 0 24 24">${SHIELD}</svg></span><p><b>${t('Garantie casse')}</b> ${t('Produit abîmé à la livraison ? Échangé ou remboursé (photo sous 48 h).')} <a href="livraison-retours.html">${t('Voir les conditions')}</a></p></div>`;
-const monoAchat = (h) => {
-  const p = MONO, u = p.price, duo = Math.round(2 * u * (100 - REM.lots.taux)) / 100;
-  const data = { slug: p.slug, cat: p.cat.id, titre: p.display, label: t(p.display), prix: u, panier: `${pfx(L)}/${fileFor(L, 'panier.html')}`, modele: t('Couleur :'), premiere: t('Première théière :'),
-    modeles: p.models.map((m) => ({ nom: m.name, label: t(m.name), from: m.from, qty: m.qty, img: IMG(m.imgs[0]), small: IMG(m.imgs[0], 1) })) };
-  const choix = (r) => `<div class="tcols" role="group">${p.models.map((m, i) => `<button type="button" data-rang="${r}" data-i="${i}" aria-label="${esc(t(m.name))}" aria-pressed="${i === (r ? 2 : 0)}"><img src="${IMG(m.imgs[0], 1)}" alt="" width="420" height="420"></button>`).join('')}</div>`;
-  return `<section class="wrap tbuy" id="boutique">
-    <img class="tph" id="tphoto" src="${IMG(p.models[0].imgs[0])}" alt="${esc(t(p.display))}" width="1000" height="1000">
+// ---- Boutique monoproduit : bloc d'achat plein écran (accueil et fiche), puis page d'accueil dédiée
+const FONDS = { 'theiere-emaillee-creme-roses': '#a9c4b5', 'theiere-emaillee-blanche-fleurs': '#e9b7ad', 'theiere-emaillee-rouge': '#f1d9c4', 'theiere-emaillee-bleu-nuit': '#efc95f', 'theiere-emaillee-verte': '#ecc3b4', 'theiere-emaillee-blanche-unie': '#86a9c6' };
+const CUT = (m, k = 'cut') => `/img/${m.from}-${k}.webp?v=${IMGV}`;
+const DEPART = 3, SECOND = 0;   // modèle affiché à l'arrivée (bleu nuit) et 2e théière proposée dans le duo (crème à roses)
+const monoAchat = (titre) => {
+  const p = MONO, u = p.price;
+  const data = { slug: p.slug, cat: p.cat.id, titre: p.display, label: t(p.display), prix: u, panier: `${pfx(L)}/${fileFor(L, 'panier.html')}`, depart: DEPART, second: SECOND,
+    modeles: p.models.map((m) => ({ nom: m.name, label: t(m.name), from: m.from, qty: m.qty, small: IMG(m.imgs[0], 1), cut: CUT(m), fond: FONDS[m.from] || '#efc95f' })) };
+  const choix = (r) => `<div class="tcols" role="group" aria-label="${esc(t(r ? 'Deuxième théière :' : 'Couleur :'))}">${p.models.map((m, i) => `<button type="button" data-rang="${r}" data-i="${i}" aria-label="${esc(t(m.name))}" aria-pressed="${i === (r ? SECOND : DEPART)}"><img src="${CUT(m, 'mini')}" alt="" width="160" height="120"></button>`).join('')}</div>`;
+  return `<section class="tshop" id="boutique"><div class="tshop-in">
+    <div class="tscene" id="tscene"><img class="t2" id="t2" src="${CUT(p.models[SECOND], 'mini')}" alt=""><img class="t1" id="t1" src="${CUT(p.models[DEPART])}" alt="${esc(t(p.display) + ' – ' + t(p.models[DEPART].name))}" width="1405" height="1071" fetchpriority="high"></div>
     <div class="tbox" id="tbuy">
-      <${h}>${esc(t(p.display))}</${h}>
-      <p class="tprix" id="tprix">${money(u)}</p>
-      <div class="tlots"><button type="button" data-lot="1" aria-pressed="true"><b>${t('1 théière')}</b><span>${money(u)}</span></button><button type="button" data-lot="2" aria-pressed="false"><b>${t('Duo, −10 %')}</b><span>${t('{p} au lieu de {s}').replace('{p}', money(duo)).replace('{s}', money(2 * u))}</span></button></div>
-      <div><p><b id="tl0">${t('Couleur :')}</b> <span id="tn0">${esc(t(p.models[0].name))}</span></p>${choix(0)}</div>
-      <div id="tsec" hidden><p><b>${t('Deuxième théière :')}</b> <span id="tn1">${esc(t(p.models[2].name))}</span></p>${choix(1)}</div>
-      <button type="button" class="btn big" id="tadd">${t('Ajouter au panier')}</button>
-      <p class="fine tmsg" id="tmsg" role="status"></p>
-      <p class="fine">${t('Livraison calculée dans le panier, selon votre pays.')}</p>
-      <dl class="tspecs"><dt>${t('Matière')}</dt><dd>${t('Métal émaillé')}</dd><dt>${t('Entretien')}</dt><dd>${t('Lavage à la main, puis séchage aussitôt')}</dd></dl>
-      ${GARANTIE()}
+      <h1>${titre}</h1>
+      <p class="lead">${t('Petite, émaillée, faite pour le thé à la menthe. Et assez jolie pour rester sur la table.')}</p>
+      <div><p>${t('Couleur :')} <b id="tn0">${esc(t(p.models[DEPART].name))}</b></p>${choix(0)}</div>
+      <div id="tsec" hidden><p>${t('Avec')} <b id="tn1">${esc(t(p.models[SECOND].name))}</b></p>${choix(1)}</div>
+      <div class="tlots"><button type="button" data-lot="1" aria-pressed="true">${t('Une théière')}</button><button type="button" data-lot="2" aria-pressed="false">${t('Deux théières, −10 %')}</button></div>
+      <button type="button" class="tadd" id="tadd"><span>${t('Ajouter au panier')}</span><span id="tprix">${money(u)}</span></button>
+      <p class="tmsg tnote" id="tmsg" role="status"></p>
+      <p class="tnote">${t('Livraison calculée dans le panier, selon votre pays.')}</p>
       <script type="application/json" id="tdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
     </div>
-  </section>`;
+  </div></section>`;
 };
-const monoFaq = () => `<section class="wrap faq" id="questions">
-    <div class="faq-list"><h2>${t('Vos questions')}</h2>${FAQ.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
-    <aside class="faq-card"><h3>${t('Une autre question ?')}</h3><p>${t('Sur une théière ou une commande : écrivez-nous, nous vous répondons personnellement.')}</p><a class="btn" href="contact.html">${t('Nous écrire')}</a></aside>
-  </section>`;
-const monoAccueil = () => `<main class="tpage">
-  <section class="thero"><div class="thero-tx">
-    <h1>${t('Vous vous souvenez de cette théière ?')}</h1>
-    <p>${t('La petite théière émaillée des salons marocains. Six modèles, livrés chez vous partout dans le monde.')}</p>
-    <a class="tcta" href="#boutique">${t('Choisir ma couleur')}</a>
-    <p class="tsmall">${t('{u} la théière, {d} le duo').replace('{u}', money(MONO.price)).replace('{d}', money(Math.round(2 * MONO.price * (100 - REM.lots.taux)) / 100))}</p>
-  </div><img src="/img/theieres-emaillees-groupe.jpg" alt="${esc(t('Théières émaillées rouge, bleu nuit, crème et verte alignées sur une table en bois'))}" width="1400" height="1200" fetchpriority="high"></section>
-  ${monoAchat('h2')}
-  <section class="tcoll"><div class="wrap"><h2>${t('Six théières, et chacun a sa préférée')}</h2>
-    <div class="tgrid">${MONO.models.map((m) => `<a href="${MONO.slug}.html?modele=${m.from}"><img src="${IMG(m.imgs[0])}" alt="" loading="lazy" width="1000" height="1000">${esc(t(m.name))}</a>`).join('')}</div>
-  </div></section>
-  <section class="wrap tdet"><img src="/img/theiere-emaillee-detail-rose.jpg" alt="${esc(t("Détail des roses rouges sur l'émail crème"))}" loading="lazy" width="1200" height="943">
-    <div><h2>${t('Elle a ses petits défauts, et nous vous les montrons')}</h2><p>${t("Un point noir dans l'émail, un bord un peu irrégulier au bec, une fleur pas tout à fait alignée : aucune théière n'est identique à sa voisine. Nos photos montrent les vraies pièces.")}</p></div></section>
-  <section class="tliv" id="livraison"><div class="wrap"><div><h2>${t("Où que vous viviez, elle peut venir jusqu'à vous")}</h2><p>${t('Les frais sont les mêmes pour une ou plusieurs théières dans la commande.')}</p><p><a href="livraison-retours.html">${t('Livraison et retours')}</a></p></div>${ZONES_TABLE()}</div></section>
-  ${monoFaq()}
-</main>`;
+const monoFaq = () => `<section class="tfaq" id="questions"><h2>${t('Avant de commander')}</h2>
+    <div>${FAQ.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}<p class="tmail">${t('Une autre question ?')} <a href="contact.html">${t('Nous écrire')}</a></p></div></section>`;
+const monoSuite = () => `<section class="tcoll" id="couleurs"><h2><span>${t('Laquelle ressemble à celle de votre enfance ?')}</span></h2>
+    <div class="tgrid">${MONO.models.map((m, i) => `<a href="${MONO.slug}.html?modele=${m.from}" data-choix="${i}" style="background:${FONDS[m.from] || '#efc95f'}"><img src="${CUT(m)}" alt="" loading="lazy" width="1405" height="1071"><span>${esc(t(m.name))}</span></a>`).join('')}</div></section>
+  <section class="tdet"><img src="/img/theiere-emaillee-rose.jpg" alt="${esc(t("Détail des roses rouges sur l'émail crème"))}" loading="lazy" width="1200" height="900">
+    <div><h2>${t("Celle qu'on sort quand quelqu'un passe à la maison")}</h2><p>${t("Du métal, une couche d'émail brillant, un long bec pour verser de haut. Rien de plus. Un petit point dans l'émail ou un bord irrégulier, ça arrive : aucune n'est identique à sa voisine.")}</p></div></section>
+  ${monoFaq()}`;
+const monoAccueil = () => `<main class="tpage">${monoAchat(t('La théière de nos {n}grands-mères{/n}').replace('{n}', '<span class="nob">').replace('{/n}', '</span>'))}${monoSuite()}</main>`;
 page({
   file: 'index.html',
   title: L === 'en' ? SEO_EN['index.html'][0] : MONO ? `${t('Petites théières émaillées de style marocain')} | ${NAME}` : `${NAME} – ${t('Théières, plateaux et vaisselle de style marocain')}`,
   desc: L === 'en' ? SEO_EN['index.html'][1] : MONO ? t('Petites théières émaillées de style marocain, unies ou à fleurs, en six modèles. −10 % dès deux théières. Livraison dans le monde entier.') : t("Boutique de décoration d'inspiration marocaine : théières argentées ou dorées et bols à deux anses. Paiement sécurisé."),
   ld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/img/logo-lesoukoriental.png`, email: EMAIL, inLanguage: L },
     { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })) }],
-  ...(MONO ? { og: 'theieres-emaillees-groupe.jpg' } : {}),
+  ...(MONO ? { og: 'theieres-emaillees-partage.jpg' } : {}),
   body: MONO ? monoAccueil() : `<main>
   <section class="hero"><div class="wrap hero-grid${heroBig ? '' : ' solo'}">
     <div class="hero-text">
@@ -627,7 +621,7 @@ for (const p of products) {
       } : {}),
     }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: t('Boutique'), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 2, name: t(p.cat.label), item: urlOf(L, 'index.html') }, { '@type': 'ListItem', position: 3, name: disp }] }],
-    body: MONO ? `<main class="tpage">${monoAchat('h1')}${monoFaq()}</main>` : `<main class="wrap product">
+    body: MONO ? `<main class="tpage">${monoAchat(esc(disp))}${monoSuite()}</main>` : `<main class="wrap product">
   <nav class="crumbs" aria-label="${t("Fil d'Ariane")}"><a href="index.html">${t('Boutique')}</a> › <a href="index.html?cat=${p.cat.id}#boutique">${t(p.cat.label)}</a> › <span>${esc(disp)}</span></nav>
   <div class="pgrid">
     <div class="gallery">

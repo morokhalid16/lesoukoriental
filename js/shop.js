@@ -242,29 +242,31 @@
     msg.textContent = deja + n >= max ? I.added + ' ' + I.maxed : I.added;
   });
 
-  // Boutique monoproduit : choix 1 théière ou duo, couleur(s), puis panier
+  // Boutique monoproduit : couleur(s), une ou deux théières, puis panier. La couleur de fond suit le modèle choisi.
   var tb = document.getElementById('tbuy');
   if (tb) (function () {
     var D; try { D = JSON.parse(document.getElementById('tdata').textContent); } catch (e) { return; }
-    var sel = [0, D.modeles.length > 2 ? 2 : 0], duo = false;
+    var sel = [D.depart, D.second], duo = false, el = function (x) { return document.getElementById(x); };
     var mq = new URLSearchParams(location.search).get('modele');
     D.modeles.forEach(function (m, i) { if (m.from === mq) sel[0] = i; });
-    var msg = document.getElementById('tmsg'), prix = document.getElementById('tprix'), ph = document.getElementById('tphoto');
+    if (sel[1] === sel[0]) sel[1] = sel[0] === D.depart ? D.second : D.depart;
     var unit = cents(D.prix), prixDuo = 2 * (unit - Math.round(unit * REMI.lots.taux / 100));
-    function maj(vue) {
-      prix.textContent = fmt(duo ? prixDuo : unit);
-      tb.querySelectorAll('[data-lot]').forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.lot === '2') === duo ? 'true' : 'false'); });
-      tb.querySelectorAll('[data-rang]').forEach(function (b) { b.setAttribute('aria-pressed', sel[+b.dataset.rang] === +b.dataset.i ? 'true' : 'false'); });
-      document.getElementById('tn0').textContent = D.modeles[sel[0]].label;
-      document.getElementById('tn1').textContent = D.modeles[sel[1]].label;
-      document.getElementById('tl0').textContent = duo ? D.premiere : D.modele;
-      document.getElementById('tsec').hidden = !duo;
-      var m = D.modeles[sel[vue || 0]]; ph.src = m.img; ph.alt = D.label + ' – ' + m.label;
-      msg.textContent = '';
+    function maj() {
+      var a = D.modeles[sel[0]], b = D.modeles[sel[1]];
+      document.documentElement.style.setProperty('--fond', a.fond);
+      el('tprix').textContent = fmt(duo ? prixDuo : unit);
+      el('t1').src = a.cut; el('t1').alt = D.label + ' – ' + a.label;
+      if (duo) { el('t2').src = b.cut; el('t2').alt = D.label + ' – ' + b.label; }
+      el('tscene').classList.toggle('duo', duo);
+      el('tn0').textContent = a.label; el('tn1').textContent = b.label; el('tsec').hidden = !duo;
+      tb.querySelectorAll('[data-lot]').forEach(function (x) { x.setAttribute('aria-pressed', (x.dataset.lot === '2') === duo ? 'true' : 'false'); });
+      tb.querySelectorAll('[data-rang]').forEach(function (x) { x.setAttribute('aria-pressed', sel[+x.dataset.rang] === +x.dataset.i ? 'true' : 'false'); });
+      el('tmsg').textContent = '';
     }
-    tb.querySelectorAll('[data-lot]').forEach(function (b) { b.addEventListener('click', function () { duo = b.dataset.lot === '2'; maj(0); }); });
-    tb.querySelectorAll('[data-rang]').forEach(function (b) { b.addEventListener('click', function () { sel[+b.dataset.rang] = +b.dataset.i; maj(+b.dataset.rang); }); });
-    document.getElementById('tadd').addEventListener('click', function () {
+    tb.querySelectorAll('[data-lot]').forEach(function (b) { b.addEventListener('click', function () { duo = b.dataset.lot === '2'; maj(); }); });
+    tb.querySelectorAll('[data-rang]').forEach(function (b) { b.addEventListener('click', function () { sel[+b.dataset.rang] = +b.dataset.i; maj(); }); });
+    document.querySelectorAll('[data-choix]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); sel[0] = +a.dataset.choix; maj(); window.scrollTo(0, 0); }); });
+    el('tadd').addEventListener('click', function () {
       var c = cartGet(), choix = duo ? sel.slice() : [sel[0]], ok = true;
       choix.forEach(function (i) {
         var m = D.modeles[i], id = D.slug + '#' + i + '#', it = null;
@@ -273,10 +275,10 @@
         if (it) it.qty += 1;
         else c.push({ id: id, slug: D.slug, m: i, vi: [], max: m.qty, cat: D.cat, qty: 1, prix: D.prix, options: '', label: D.label + ' – ' + m.label, titre: D.titre + ' – ' + m.nom, img: m.small, page: location.pathname + '?modele=' + encodeURIComponent(m.from) });
       });
-      if (!ok) { msg.textContent = I.maxed; return; }
+      if (!ok) { el('tmsg').textContent = I.maxed; return; }
       cartSet(c); location.href = D.panier;
     });
-    maj(0);
+    maj();
   })();
 
   // Page Panier

@@ -573,4 +573,21 @@ D.forEach((r) => add(...r));
   ["Les frais sont les mêmes pour une ou plusieurs théières dans la commande.", "The delivery fee is the same for one or several teapots in the order.", "Los gastos son los mismos para una o varias teteras en el pedido.", "رسوم التوصيل هي نفسها لإبريق واحد أو أكثر في الطلب."],
 ].forEach((r) => add(...r));
 
+// ---- Théières : nouveau style (28/12)
+[
+  ["La théière de nos {n}grands-mères{/n}", "Our {n}grandmothers’{/n} teapot", "La tetera de nuestras {n}abuelas{/n}", "إبريق {n}جداتنا{/n}"],
+  ["Petite, émaillée, faite pour le thé à la menthe. Et assez jolie pour rester sur la table.", "Small, enamelled, made for mint tea. And pretty enough to stay on the table.", "Pequeña, esmaltada, hecha para el té a la menta. Y tan bonita que se queda en la mesa.", "صغير، مطلي بالمينا، صُنع للشاي بالنعناع. وجميل بما يكفي ليبقى على الطاولة."],
+  ["Avec", "With", "Con", "مع"],
+  ["Une théière", "One teapot", "Una tetera", "إبريق واحد"],
+  ["Deux théières, −10 %", "Two teapots, −10%", "Dos teteras, −10 %", "إبريقان، خصم 10%"],
+  ["Laquelle ressemble à celle de votre enfance ?", "Which one looks like the one you grew up with?", "¿Cuál se parece a la de tu infancia?", "أيها يشبه إبريق طفولتكم؟"],
+  ["Celle qu'on sort quand quelqu'un passe à la maison", "The one you bring out when someone drops by", "La que sacas cuando alguien pasa por casa", "الإبريق الذي نُخرجه حين يزورنا أحد"],
+  ["Du métal, une couche d'émail brillant, un long bec pour verser de haut. Rien de plus. Un petit point dans l'émail ou un bord irrégulier, ça arrive : aucune n'est identique à sa voisine.", "Metal, a coat of glossy enamel, a long spout to pour from up high. Nothing more. You may find a small speck in the enamel or an uneven edge: no two are identical.", "Metal, una capa de esmalte brillante y un pico largo para servir desde lo alto. Nada más. A veces hay un puntito en el esmalte o un borde irregular: no hay dos idénticas.", "معدن، وطبقة مينا لامعة، وفوهة طويلة للصب من الأعلى. لا أكثر. قد تجدون نقطة صغيرة في المينا أو حافة غير منتظمة: لا يوجد إبريقان متطابقان."],
+  ["Avant de commander", "Before you order", "Antes de pedir", "قبل الطلب"],
+  ["Combien coûte la livraison ?", "How much is delivery?", "¿Cuánto cuesta el envío?", "كم تكلفة التوصيل؟"],
+  ["9,90 € en France, 19,90 € dans l'Union européenne, au Royaume-Uni et en Suisse, 24,90 € au Maroc, 59,90 € dans le reste du monde. Le prix est le même pour une ou deux théières. En France, la livraison est offerte dès 99 €.", "€9.90 to France, €19.90 to the European Union, the United Kingdom and Switzerland, €24.90 to Morocco, €59.90 to the rest of the world. The price is the same for one or two teapots. In France, delivery is free from €99.", "9,90 € a Francia, 19,90 € a la Unión Europea, el Reino Unido y Suiza, 24,90 € a Marruecos, 59,90 € al resto del mundo. El precio es el mismo para una o dos teteras. En Francia, el envío es gratuito desde 99 €.", "9,90 € إلى فرنسا، 19,90 € إلى الاتحاد الأوروبي والمملكة المتحدة وسويسرا، 24,90 € إلى المغرب، 59,90 € إلى باقي دول العالم. السعر نفسه لإبريق أو إبريقين. في فرنسا، التوصيل مجاني ابتداءً من 99 €."],
+  ["Comment la laver ?", "How do I wash it?", "¿Cómo se lava?", "كيف يُغسل؟"],
+  ["À la main, puis séchez-la aussitôt.", "By hand, then dry it straight away.", "A mano, y sécala enseguida.", "باليد، ثم جففوه فورًا."],
+].forEach((r) => add(...r));
+
 export const DICT = { en: E, es: S, ar: A };
