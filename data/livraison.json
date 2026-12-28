@@ -2,7 +2,7 @@
   "_lisez_moi": "Livraison par zone (règle d'Omar validée par le propriétaire, 25/12). Si le prix du produit >= seuil : livraison offerte ; sinon : livraison = tarif. Montants en euros. Un pays (code ISO à 2 lettres) absent de toutes les zones va dans la zone 'defaut'. Pour changer un seuil ou un tarif, modifiez seulement ce fichier, puis régénérez le site.",
   "defaut": "reste-du-monde",
   "zones": [
-    { "id": "france", "nom": "France", "seuil": 99, "tarif": 9.90, "pays": ["FR", "MC", "AD"] },
+    { "id": "france", "nom": "France", "seuil": 65, "tarif": 9.90, "pays": ["FR", "MC", "AD"] },
     { "id": "union-europeenne", "nom": "Union européenne", "seuil": 149, "tarif": 19.90, "pays": ["DE", "AT", "BE", "BG", "CY", "HR", "DK", "ES", "EE", "FI", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "CZ", "RO", "SK", "SI", "SE"] },
     { "id": "royaume-uni-suisse", "nom": "Royaume-Uni et Suisse", "seuil": 149, "tarif": 19.90, "pays": ["GB", "CH"] },
     { "id": "maroc", "nom": "Maroc", "seuil": 179, "tarif": 24.90, "pays": ["MA"] },

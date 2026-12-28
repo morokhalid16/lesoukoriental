@@ -6,7 +6,7 @@ const SITE = 'https://lesoukoriental.com';
 const NAME = 'Le Souk Oriental';
 const EMAIL = 'contact@lesoukoriental.com';
 const SELLER = 'LeSoukOriental';
-const CSSV = 44; // après un changement de css/js : publier d'abord le fichier, puis augmenter ce numéro (sinon Cloudflare peut garder l'ancien)
+const CSSV = 45; // après un changement de css/js : publier d'abord le fichier, puis augmenter ce numéro (sinon Cloudflare peut garder l'ancien)
 
 // Adresse d'une photo produit : JPEG (grande + « -s » petite) ou, si elle existe, une seule image WebP (photos fournisseur)
 // IMGV : à augmenter quand des photos sont remplacées sous le même nom (les navigateurs rechargent alors la nouvelle version)
@@ -267,11 +267,11 @@ const short = (d, n = 155) => { const t = plain(d); return t.length > n ? t.slic
 const MARK = globalThis.MARKSVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 38V17C7 8.5 13 3 20 3s13 5.5 13 14v21z" fill="#b5532f"/><path d="M12 38V18c0-6 3.6-10 8-10s8 4 8 10v20z" fill="#fbf6ee"/><path d="M20 15l2 4.2 4.6.6-3.4 3.2.9 4.6L20 25.2l-4.1 2.4.9-4.6-3.4-3.2 4.6-.6z" fill="#1f4e79"/></svg>`;
 const logo = (href = 'index.html') => MONO ? `<a class="lmot" href="${href}">${NAME}</a>` : `<a class="logo" href="${href}" aria-label="${NAME} – ${t('accueil')}"><span class="lbag"><img src="/img/logo-lesoukoriental.png" alt="" width="500" height="500"></span><span class="lname"><b>LeSoukOriental</b><small>online store</small></span></a>`;
 const langMenu = (file) => `<details class="lang"><summary aria-label="${t('Langue')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4.2 6.2 4.2 9.5s-1.4 6.500-4.200 9.500c-2.800-3-4.200-6.200-4.200-9.500S9.200 5.500 12 2.500z"/></svg><span>${L.toUpperCase()}</span></summary><ul>${LANGS.map((l) => `<li><a href="${pfx(l)}/${file === 'index.html' ? '' : fileFor(l, file)}" data-lang="${l}" hreflang="${l}"${l === L ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a></li>`).join('')}</ul></details>`;
-// Règle de livraison (Omar, 24/12) : offerte dès 99 € d'achat, 9,90 € en dessous
-const FREE_FROM = 99;
+// France : offerte dès 65 € d'articles, donc dès 2 théières (propriétaire, 28/12). 65 et non 70 : le duo reste offert même avec la remise de bienvenue de 5 €.
+const FREE_FROM = 65;
 // Règle par zone (Omar, 25/12, validée par le propriétaire) : seuil comparé au total des articles du panier (js/shop.js, cartTotals)
 const ZONES = [
-  ['France (avec Monaco et Andorre)', 99, 9.9],
+  ['France (avec Monaco et Andorre)', 65, 9.9],
   ['Union européenne (hors France)', 149, 19.9],
   ['Royaume-Uni et Suisse', 149, 19.9],
   ['Maroc', 179, 24.9],
@@ -279,7 +279,7 @@ const ZONES = [
 ];
 const eur = (x) => (x % 1 ? x.toFixed(2).replace('.', ',') : String(x)) + ' €';
 const ZONES_TABLE = () => `<table class="zones" id="tarifs"><thead><tr><th>${t('Zone')}</th><th>${t('Livraison offerte dès')}</th><th>${t('Sinon')}</th></tr></thead><tbody>${ZONES.map(([z, s, f]) => `<tr><td>${t(z)}</td><td>${eur(s)}</td><td>${eur(f)}</td></tr>`).join('')}</tbody></table>`;
-const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 99 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
+const ANNONCE = () => `<div class="annonce">${t('Livraison dans le monde entier · {b}offerte dès 65 €{/b} en France').replace('{b}', '<b>').replace('{/b}', '</b>')}</div>`;
 const MONONAV = (c) => [['couleurs', 'Les couleurs'], ['questions', 'Questions']].map(([h, x]) => `<a${c ? ` class="${c}"` : ''} href="index.html#${h}">${t(x)}</a>`).join('');
 const header = (file) => (MONO ? '<div class="zfrise" aria-hidden="true"></div>' : ANNONCE()) + `<header class="site-header"><div class="wrap">${logo()}<nav class="nav" aria-label="Menu">${MONO ? MONONAV('nlink') : `<a class="nlink" href="index.html#boutique">${t('Boutique')}</a><a class="nlink" href="idees-cadeaux.html">${t('Idées cadeaux')}</a>`}<a class="nlink" href="contact.html">${t('Contact')}</a>${MONO ? '' : `<a class="favlink" href="favoris.html" aria-label="${t('Mes favoris')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${HEART}</svg><span class="ccount" id="fcount" hidden>0</span></a>`}<a class="cartlink" href="panier.html" aria-label="${t('Panier')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h13l-1.5 8.5a2 2 0 0 1-2 1.5H9.5a2 2 0 0 1-2-1.6L5.5 3.5H3"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg><span class="ccount" id="ccount" hidden>0</span></a>${langMenu(file)}<details class="mnav"><summary aria-label="${t('Menu')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div class="mlinks">${MONO ? MONONAV('') : `<a href="index.html#boutique">${t('Boutique')}</a><a href="idees-cadeaux.html">${t('Idées cadeaux')}</a><a href="favoris.html">${t('Mes favoris')}</a>`}<a href="contact.html">${t('Contact')}</a></div></details></nav></div></header>`;
 const footer = `${MONO ? '<div class="zfrise" aria-hidden="true"></div>' : ''}<footer class="site-footer"><div class="wrap">
@@ -295,7 +295,7 @@ const footer = `${MONO ? '<div class="zfrise" aria-hidden="true"></div>' : ''}<f
   <p class="copy">© ${new Date().getFullYear()} ${NAME} · ${t('Paiement sécurisé')} (PayPal)</p>
 </div></footer>`;
 
-const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
+const page = ({ file, title, desc, body, ld, og, script, noindex, base }) => {
   const url = urlOf(L, file);
   const image = og ? `${SITE}/img/${og}` : products.length ? `${SITE}${IMG(products[0].models[0].imgs[0])}` : `${SITE}/img/logo-lesoukoriental.png`;
   const alts = file === 'index.html' || PAGES.includes(file) ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${urlOf(l, file)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${urlOf(DEF, file)}">` : '';
@@ -303,7 +303,7 @@ const page = ({ file, title, desc, body, ld, og, script, noindex }) => {
   writeFileSync(OUT + dir + fileFor(L, file), (L === DEF ? enLinks : (h) => h)(`<!DOCTYPE html>
 <html lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8">${base ? `<base href="${pfx(L)}/">` : ''}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -351,27 +351,27 @@ const heroSmall = (heroSmallV.length ? heroSmallV : heroAuto.filter((h) => !hero
 // Bandeau de réassurance : icône au trait (étoile, colis, cadenas, bulle), titre, ligne
 const VALUES = [
   ['<path d="M12 2.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.9l-5.2 2.8 1-5.9L3.5 8.7l5.9-.8z"/>', 'Style marocain', 'Des pièces choisies une à une'],
-  ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison dans le monde entier', 'Offerte dès 99 € en France'],
+  ['<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>', 'Livraison dans le monde entier', 'Offerte dès 65 € en France'],
   ['<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>', 'Paiement sécurisé', 'PayPal ou carte bancaire'],
   ['<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5v4h-4"/>', 'Colis abîmé ?', 'Échange ou remboursement'],
 ];
 // « Vos questions » : réponses tirées des conditions déjà publiées (livraison-retours, CGV)
 const FAQ = MONO ? [
-  ['Combien coûte la livraison ?', "9,90 € en France, 19,90 € dans l'Union européenne, au Royaume-Uni et en Suisse, 24,90 € au Maroc, 59,90 € dans le reste du monde. Le prix est le même pour une ou deux théières. En France, la livraison est offerte dès 99 €."],
+  ['Combien coûte la livraison ?', "9,90 € en France, 19,90 € dans l'Union européenne, au Royaume-Uni et en Suisse, 24,90 € au Maroc, 59,90 € dans le reste du monde. En France, elle est offerte dès 2 théières. Ailleurs, le prix est le même pour une ou deux théières."],
   ['Quel est le délai de livraison ?', "Comptez 2 à 3 semaines à partir de la commande en France et dans l'Union européenne, et jusqu'à 6 semaines pour les pays plus lointains (délais par pays sur la page Livraison et retours). Vous recevez un numéro de suivi par e-mail dès l'expédition, quand le transporteur en propose un."],
   ['Comment payer ?', 'Par PayPal ou par carte bancaire, sur une page de paiement sécurisée. Nous ne voyons jamais vos données bancaires.'],
   ['Et si mon colis arrive abîmé ?', 'Envoyez-nous une photo dans les 48 h suivant la réception : nous vous proposons un échange ou un remboursement, et les frais de retour sont à notre charge.'],
   ['Comment la laver ?', 'À la main, puis séchez-la aussitôt.'],
 ] : [
   ['Quel est le délai de livraison ?', "Comptez 2 à 3 semaines à partir de la commande en France et dans l'Union européenne, et jusqu'à 6 semaines pour les pays plus lointains (délais par pays sur la page Livraison et retours). Vous recevez un numéro de suivi par e-mail dès l'expédition, quand le transporteur en propose un."],
-  ['Où livrez-vous ?', 'Dans le monde entier. La livraison est offerte dès 99 € en France ; pour les autres pays, le seuil et les frais dépendent de la zone (détails sur la page Livraison et retours).'],
+  ['Où livrez-vous ?', 'Dans le monde entier. La livraison est offerte dès 65 € en France ; pour les autres pays, le seuil et les frais dépendent de la zone (détails sur la page Livraison et retours).'],
   ['Comment payer ?', 'Par PayPal ou par carte bancaire, sur une page de paiement sécurisée. Nous ne voyons jamais vos données bancaires.'],
   ['Et si mon colis arrive abîmé ?', 'Envoyez-nous une photo dans les 48 h suivant la réception : nous vous proposons un échange ou un remboursement, et les frais de retour sont à notre charge.'],
   ['Les photos correspondent-elles aux pièces reçues ?', "Oui : nos photos montrent les pièces que nous expédions. Selon l'écran, les couleurs peuvent paraître un peu différentes ; en cas de doute, écrivez-nous avant de commander."],
 ];
 // Mini FAQ des pages produit (SOUK-81) : mêmes réponses que la FAQ de l'accueil et la page Livraison et retours
 const PFAQ = (p) => [
-  ['Livrez-vous dans mon pays ?', p.cat.id === 'tapis' ? "Les tapis sont livrés en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc. La livraison est offerte dès 99 € en France ; pour les autres pays, le seuil et les frais dépendent de la zone." : FAQ[1][1], `<a href="livraison-retours.html#tarifs">${t('Voir les tarifs par pays')}</a>`],
+  ['Livrez-vous dans mon pays ?', p.cat.id === 'tapis' ? "Les tapis sont livrés en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc. La livraison est offerte dès 65 € en France ; pour les autres pays, le seuil et les frais dépendent de la zone." : FAQ[1][1], `<a href="livraison-retours.html#tarifs">${t('Voir les tarifs par pays')}</a>`],
   FAQ[0], FAQ[3], FAQ[2],
 ];
 // Garantie casse (règle déjà publiée : « Produit abîmé ou non conforme », page Livraison et retours)
@@ -396,7 +396,7 @@ const monoAchat = (titre) => {
       <div class="tlots"><button type="button" data-lot="1" aria-pressed="true">${t('Une théière')}</button><button type="button" data-lot="2" aria-pressed="false">${t('Deux théières, −10 %')}</button></div>
       <button type="button" class="tadd" id="tadd"><span>${t('Ajouter au panier')}</span><span id="tprix">${money(u)}</span></button>
       <p class="tmsg tnote" id="tmsg" role="status"></p>
-      <p class="tnote">${t('Livraison calculée dans le panier, selon votre pays.')}</p>
+      <p class="tnote"><span id="tport1">${t('Livraison en France : 9,90 €, offerte dès 2 théières.')}</span><b id="tport2" hidden>${t('Livraison offerte en France.')}</b> <a href="index.html#questions">${t('Autres pays')}</a></p>
       <script type="application/json" id="tdata">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
     </div>
   </div></section><div class="zbande" aria-hidden="true"></div>`;
@@ -405,6 +405,8 @@ const monoFaq = () => `<section class="tfaq" id="questions"><h2>${t('Avant de co
     <div>${FAQ.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}<p class="tmail">${t('Une autre question ?')} <a href="contact.html">${t('Nous écrire')}</a></p></div></section>`;
 const monoSuite = () => `<section class="tcoll" id="couleurs"><h2><span>${t('Laquelle ressemble à celle de votre enfance ?')}</span></h2>
     <div class="tgrid">${MONO.models.map((m, i) => `<a href="${MONO.slug}.html?modele=${m.from}" data-choix="${i}"><img src="${CUT(m)}" alt="" loading="lazy" width="1405" height="1071"><span>${esc(t(m.name))}</span></a>`).join('')}</div></section>
+  <section class="tfilm"><video autoplay muted loop playsinline preload="metadata" poster="/img/theieres-emaillees-film.jpg?v=${IMGV}" width="1280" height="720" aria-label="${esc(t('Les six théières posées sur une table devant un mur de zellige'))}"><source src="/video/theieres-emaillees.mp4?v=${IMGV}" type="video/mp4"></video>
+    <div class="tfilm-tx"><h2>${t('Prenez-en deux, la livraison est offerte en France')}</h2><a class="btn big" href="#boutique" data-duo="1">${t('Composer mon duo')}</a></div></section>
   <section class="zmur"><div class="zarc"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V34C0 19 32 15 50 0C68 15 100 19 100 34V100Z" fill="#fff"/></svg><div>
     <div class="zduo"><img src="${CUT(MONO.models[1])}" alt="" loading="lazy" width="1406" height="1038"><img src="${CUT(MONO.models[2])}" alt="" loading="lazy" width="1405" height="1023"></div></div></div></section>
   ${monoFaq()}`;
@@ -679,6 +681,10 @@ for (const a of ARCHIVES) {
   });
 }
 
+// ---- Adresse inconnue (Cloudflare : assets.not_found_handling = 404-page ; prend le 404.html le plus proche)
+page({ file: '404.html', noindex: true, base: true, title: `${t('Page introuvable')} – ${NAME}`, desc: t('Page introuvable'),
+  body: `<main class="wrap article"><h1>${t("Cette page n'existe pas")}</h1><p class="lead">${t('Le lien est peut-être ancien. Les théières, elles, sont toujours là.')}</p><p><a class="btn" href="index.html">${t('Voir les théières')}</a></p></main>` });
+
 // ---- Page Panier : contenu rempli par js/shop.js à partir du panier gardé dans le navigateur (localStorage)
 page({
   file: 'panier.html', noindex: true,
@@ -723,14 +729,14 @@ const legal = (file, title, desc, inner) => {
 legal('contact.html', 'Contact', t('Contactez {name} pour une question sur un produit ou une commande.').replace('{name}', NAME), `
 <p>${t('Une question sur un produit, une commande ou une livraison ? Écrivez-nous, nous répondons personnellement.')}</p>
 <p><a class="btn" href="mailto:${EMAIL}">${EMAIL}</a></p>
-<p>${t('Pour une commande, indiquez le produit, la variante (taille, couleur…) et votre pays de livraison (Maroc ou France).')}</p>
+<p>${t('Pour une commande, indiquez la couleur souhaitée et votre pays de livraison.')}</p>
 <p>${SELLER}<br>${ADDRESS_HTML}</p>`);
 
 const bold = (x) => x.replace(/\{b\}/g, '<strong>').replace(/\{\/b\}/g, '</strong>');
 const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
 legal('livraison-retours.html', 'Livraison et retours', t('Livraison dans le monde entier, tarifs par zone, délais et conditions de retour de {name}.').replace('{name}', NAME), `
 <h2>${t('Livraison')}</h2>
-<p><strong>${t('Pays livrés :')}</strong> ${t("le monde entier. Les tapis sont livrés uniquement en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc.")}</p>
+<p><strong>${t('Pays livrés :')}</strong> ${t("le monde entier.")}</p>
 <p><strong>${t('Frais de livraison :')}</strong> ${t('selon la zone de livraison, une seule fois par commande. Ils sont offerts lorsque le montant total des articles de la commande (avant livraison) atteint le seuil indiqué ; sinon, les frais ci-dessous s’ajoutent au total et sont indiqués avant le paiement.')}</p>
 ${ZONES_TABLE()}
 <p>${t("Hors Union européenne, les droits de douane et taxes du pays d'arrivée sont à la charge du client.")}</p>
@@ -739,10 +745,10 @@ ${ZONES_TABLE()}
 <p>${t('Hors Union européenne, les formalités de douane peuvent allonger ce délai.')}</p>
 <p>${t("Un numéro de suivi vous est envoyé par e-mail dès l'expédition, lorsque le transporteur en propose un.")}</p>
 <h2>${t('Droit de rétractation')}</h2>
-<p>${bold(t('Si vous résidez en France, vous disposez de {b}14 jours{/b} à compter de la réception de votre commande pour exercer votre droit de rétractation, sans avoir à vous justifier. Pour cela, écrivez-nous à {mail} en indiquant votre numéro de commande.')).replace('{mail}', mail)}</p>
+<p>${bold(t('Si vous résidez dans l\'Union européenne, vous disposez de {b}14 jours{/b} à compter de la réception de votre commande pour exercer votre droit de rétractation, sans avoir à vous justifier. Pour cela, écrivez-nous à {mail} en indiquant votre numéro de commande.')).replace('{mail}', mail)}</p>
 <p>${t("Si vous résidez au Maroc, les droits prévus par la loi n° 31-08 édictant des mesures de protection du consommateur s'appliquent.")}</p>
 <h2>${t('Retours')}</h2>
-<p>${bold(t("Le produit doit nous être retourné dans les 14 jours suivant votre demande, dans son état d'origine et bien emballé. {b}Les frais de retour sont à la charge de l'acheteur{/b}. Le remboursement du prix du produit est effectué dans les 14 jours suivant la réception du retour, par le même moyen de paiement."))}</p>
+<p>${bold(t("Le produit doit nous être retourné dans les 14 jours suivant votre demande, dans son état d'origine et bien emballé. {b}Les frais de retour sont à la charge de l'acheteur{/b}. Le remboursement, frais de livraison standard compris, est effectué dans les 14 jours suivant votre demande, par le même moyen de paiement ; nous pouvons attendre d'avoir reçu le retour ou la preuve de son envoi."))}</p>
 <h2>${t('Produit abîmé ou non conforme')}</h2>
 <p>${t('Si votre colis arrive endommagé ou ne correspond pas à votre commande, contactez-nous avec une photo dans les 48 h suivant la réception. Dans ce cas, les frais de retour sont à notre charge, et nous vous proposons un échange ou un remboursement.')}</p>
 <h2>${t('Aspect des pièces')}</h2>
@@ -757,7 +763,7 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <h2>3. Produits</h2>
 <p>Nos produits sont des pièces de style marocain. De légères variations de forme, de couleur ou de motif par rapport aux photos sont normales et ne constituent pas un défaut. Les stocks étant limités, un produit peut devenir indisponible ; nous vous en informons alors rapidement et vous remboursons intégralement si vous avez déjà payé.</p>
 <h2>4. Prix</h2>
-<p>Les prix sont indiqués en euros, hors frais de livraison. Les frais de livraison dépendent de la zone de livraison ; ils sont comptés une seule fois par commande, sont offerts lorsque le montant total des articles de la commande (avant livraison) atteint le seuil de la zone, et sont indiqués avant le paiement : France (avec Monaco et Andorre) : offerts dès 99 €, sinon 9,90 € ; Union européenne (hors France), Royaume-Uni et Suisse : offerts dès 149 €, sinon 19,90 € ; Maroc : offerts dès 179 €, sinon 24,90 € ; reste du monde (dont États-Unis, Canada, pays du Golfe et Australie) : offerts dès 249 €, sinon 59,90 €. Hors Union européenne, les droits de douane et taxes du pays d'arrivée sont à la charge de l'acheteur. Nous pouvons modifier nos prix à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
+<p>Les prix sont indiqués en euros, hors frais de livraison. Les frais de livraison dépendent de la zone de livraison ; ils sont comptés une seule fois par commande, sont offerts lorsque le montant total des articles de la commande (avant livraison) atteint le seuil de la zone, et sont indiqués avant le paiement : France (avec Monaco et Andorre) : offerts dès 65 €, sinon 9,90 € ; Union européenne (hors France), Royaume-Uni et Suisse : offerts dès 149 €, sinon 19,90 € ; Maroc : offerts dès 179 €, sinon 24,90 € ; reste du monde (dont États-Unis, Canada, pays du Golfe et Australie) : offerts dès 249 €, sinon 59,90 €. Hors Union européenne, les droits de douane et taxes du pays d'arrivée sont à la charge de l'acheteur. Nous pouvons modifier nos prix à tout moment ; le prix applicable est celui affiché au moment de la commande.</p>
 <h2>4 bis. Offres et remises</h2>
 <p>Les offres ci-dessous sont valables jusqu'à nouvel ordre. Leur modification ou leur arrêt n'a aucun effet sur les commandes déjà passées. Toutes les remises sont calculées et affichées dans le panier avant le paiement. Les frais de livraison sont calculés sur le montant des articles <strong>après</strong> remises (voir l'article 4).</p>
 <p><strong>1. Offre de bienvenue.</strong> Toute personne inscrite à notre newsletter bénéficie de 5 € de réduction sur sa première commande, si le montant de ses articles atteint au moins 50 € après les autres remises éventuelles et avant les frais de livraison. La réduction est appliquée automatiquement lorsque la commande est passée avec l'adresse e-mail inscrite à la newsletter, à condition que cette inscription soit faite avant la commande. Elle ne vaut qu'une seule fois par personne et par adresse e-mail, pour la première commande payée. Elle n'est ni échangeable, ni remboursable, ni convertible en argent.</p>
@@ -768,10 +774,10 @@ legal('cgv.html', 'Conditions générales de vente', `Conditions générales de 
 <h2>5. Commande et paiement</h2>
 <p>Pour commander, ajoutez le ou les produits (et la variante éventuelle) à votre panier, puis réglez en ligne par carte bancaire via un prestataire de paiement sécurisé. La commande est confirmée à réception du paiement ; un e-mail de confirmation vous est envoyé. Nous n'avons jamais accès aux données de votre carte bancaire. Nous nous réservons le droit d'annuler toute commande en cas de paiement incomplet ou frauduleux.</p>
 <h2>6. Livraison</h2>
-<p>Nous livrons dans le monde entier, à l'exception des tapis, livrés uniquement en France, dans l'Union européenne, au Royaume-Uni, en Suisse et au Maroc. Nos produits sont expédiés depuis notre stock en France. Les frais de livraison sont ceux de l'article 4. Le délai indicatif, à compter de la commande, est de <strong>2 à 3 semaines</strong> pour la France et l'Union européenne, de <strong>2 à 4 semaines</strong> pour le Royaume-Uni, la Suisse, les États-Unis et le Canada, et de <strong>2 à 6 semaines</strong> pour le Maroc, les pays du Golfe, l'Australie et le reste du monde ; hors Union européenne, les formalités de douane peuvent l'allonger. Ce délai est donné à titre indicatif ; en cas de retard important, contactez-nous. Un numéro de suivi est transmis par e-mail lorsque le transporteur en propose un. Le risque de perte ou de détérioration est supporté par le vendeur jusqu'à la remise du colis à l'acheteur. Détails : <a href="livraison-retours.html">Livraison et retours</a>.</p>
+<p>Nous livrons dans le monde entier. Nos produits sont expédiés depuis notre stock en France. Les frais de livraison sont ceux de l'article 4. Le délai indicatif, à compter de la commande, est de <strong>2 à 3 semaines</strong> pour la France et l'Union européenne, de <strong>2 à 4 semaines</strong> pour le Royaume-Uni, la Suisse, les États-Unis et le Canada, et de <strong>2 à 6 semaines</strong> pour le Maroc, les pays du Golfe, l'Australie et le reste du monde ; hors Union européenne, les formalités de douane peuvent l'allonger. Ce délai est donné à titre indicatif ; en cas de retard important, contactez-nous. Un numéro de suivi est transmis par e-mail lorsque le transporteur en propose un. Le risque de perte ou de détérioration est supporté par le vendeur jusqu'à la remise du colis à l'acheteur. Détails : <a href="livraison-retours.html">Livraison et retours</a>.</p>
 <p>Vérifiez l'état du colis à la réception ; en cas de dommage, contactez-nous avec une photo dans les 48 h.</p>
-<h2>7. Droit de rétractation (acheteurs résidant en France)</h2>
-<p>Vous disposez de <strong>14 jours</strong> à compter de la réception pour vous rétracter sans donner de motif. Pour cela, écrivez-nous à <a href="mailto:${EMAIL}">${EMAIL}</a> en indiquant votre numéro de commande. Vous devez ensuite nous renvoyer le produit dans les 14 jours, dans son état d'origine et bien emballé. <strong>Les frais de retour sont à votre charge.</strong> Nous vous remboursons le prix du produit (livraison incluse) dans les 14 jours suivant la réception du retour, par le même moyen de paiement. Un produit renvoyé endommagé ou utilisé peut donner lieu à une réduction du remboursement.</p>
+<h2>7. Droit de rétractation (acheteurs résidant dans l'Union européenne)</h2>
+<p>Vous disposez de <strong>14 jours</strong> à compter de la réception pour vous rétracter sans donner de motif. Pour cela, écrivez-nous à <a href="mailto:${EMAIL}">${EMAIL}</a> en indiquant votre numéro de commande. Vous devez ensuite nous renvoyer le produit dans les 14 jours, dans son état d'origine et bien emballé. <strong>Les frais de retour sont à votre charge.</strong> Nous vous remboursons le prix du produit et les frais de livraison standard dans les 14 jours suivant votre demande, par le même moyen de paiement ; nous pouvons attendre d'avoir reçu le retour ou la preuve de son envoi. Un produit renvoyé endommagé ou utilisé peut donner lieu à une réduction du remboursement.</p>
 <p>Pour les acheteurs résidant au Maroc, les droits prévus par la loi n° 31-08 édictant des mesures de protection du consommateur s'appliquent.</p>
 <h2>8. Produit abîmé ou non conforme</h2>
 <p>Si le produit reçu est endommagé ou ne correspond pas à votre commande, contactez-nous avec des photos dans les 48 h suivant la réception. Les frais de retour sont alors à notre charge, et nous vous proposons un échange ou un remboursement.</p>
@@ -832,7 +838,7 @@ writeFileSync(OUT + 'img/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" 
 // ({"d1_database_id": "..."}), pour que la publication ne casse pas tant que la base n'existe pas.
 const CF = existsSync(OUT + 'data/cloudflare.json') ? JSON.parse(readFileSync(OUT + 'data/cloudflare.json', 'utf8')) : {};
 const d1 = CF.d1_database_id ? `,\n  "d1_databases": [{ "binding": "DB", "database_name": "lesoukoriental-commandes", "database_id": "${CF.d1_database_id}", "migrations_dir": "migrations" }],\n  "triggers": { "crons": ["0 3 * * *"] }` : '';
-writeFileSync(OUT + 'wrangler.jsonc', `{\n  "name": "lesoukoriental",\n  "main": "worker/index.js",\n  "compatibility_date": "2025-01-01",\n  "assets": { "directory": "./", "binding": "ASSETS" },\n  "workers_dev": true${d1}\n}\n`);
+writeFileSync(OUT + 'wrangler.jsonc', `{\n  "name": "lesoukoriental",\n  "main": "worker/index.js",\n  "compatibility_date": "2025-01-01",\n  "assets": { "directory": "./", "binding": "ASSETS", "not_found_handling": "404-page" },\n  "workers_dev": true${d1}\n}\n`);
 writeFileSync(OUT + '.assetsignore', `wrangler.jsonc\nREADME.md\n.gitignore\n.assetsignore\n.git\n.wrangler\nnode_modules\n_originals\ndata\nworker\nmigrations\nstripe-produits.md\n`);
 writeFileSync(OUT + '.gitignore', `.DS_Store\n_originals/\nnode_modules/\n.wrangler/\n.dev.vars\n`);
 
