@@ -185,7 +185,11 @@
       var u = cents(it.prix);
       sub += u * it.qty; if (it.cat === 'tapis') tapis = true;
       if (REMI.pre.produits.indexOf(it.slug) >= 0) lignes.push({ l: I.pre + ' · ' + it.label, c: -Math.round(u * REMI.pre.taux / 100) * it.qty });
-      else if (REMI.lots.produits.indexOf(it.slug) >= 0 && (melange.indexOf(it.slug) >= 0 ? qtes[it.slug] : it.qty) >= REMI.lots.minimum) lignes.push({ l: I.lot + ' · ' + it.label, c: -Math.round(u * REMI.lots.taux / 100) * it.qty });
+      else if (REMI.lots.produits.indexOf(it.slug) >= 0 && (melange.indexOf(it.slug) >= 0 ? qtes[it.slug] : it.qty) >= REMI.lots.minimum) {
+        var rl = -Math.round(u * REMI.lots.taux / 100) * it.qty, deja = null;
+        if (melange.indexOf(it.slug) >= 0) lignes.forEach(function (x) { if (x.s === it.slug) deja = x; });   // une seule ligne de remise pour toutes les couleurs
+        if (deja) deja.c += rl; else lignes.push({ l: melange.indexOf(it.slug) >= 0 ? I.lot : I.lot + ' · ' + it.label, c: rl, s: it.slug });
+      }
     });
     var r = 0; lignes.forEach(function (x) { r += x.c; });
     return { sub: sub, lignes: lignes, apres: sub + r, tapis: tapis };
@@ -260,11 +264,16 @@
       el('tn0').textContent = a.label; el('tn1').textContent = b.label; el('tsec').hidden = !duo;
       tb.querySelectorAll('[data-lot]').forEach(function (x) { x.setAttribute('aria-pressed', (x.dataset.lot === '2') === duo ? 'true' : 'false'); });
       tb.querySelectorAll('[data-rang]').forEach(function (x) { x.setAttribute('aria-pressed', sel[+x.dataset.rang] === +x.dataset.i ? 'true' : 'false'); });
+      if (el('tport1')) { el('tport1').hidden = duo; el('tport2').hidden = !duo; }
       el('tmsg').textContent = '';
     }
     tb.querySelectorAll('[data-lot]').forEach(function (b) { b.addEventListener('click', function () { duo = b.dataset.lot === '2'; maj(); }); });
     tb.querySelectorAll('[data-rang]').forEach(function (b) { b.addEventListener('click', function () { sel[+b.dataset.rang] = +b.dataset.i; maj(); }); });
     document.querySelectorAll('[data-choix]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); sel[0] = +a.dataset.choix; maj(); window.scrollTo(0, 0); }); });
+    var bd = document.querySelector('[data-duo]');
+    if (bd) bd.addEventListener('click', function (e) { e.preventDefault(); duo = true; maj(); window.scrollTo(0, 0); });
+    var film = document.querySelector('.tfilm video');
+    if (film && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { film.removeAttribute('autoplay'); film.pause(); film.controls = true; }
     el('tadd').addEventListener('click', function () {
       var c = cartGet(), choix = duo ? sel.slice() : [sel[0]], ok = true;
       choix.forEach(function (i) {

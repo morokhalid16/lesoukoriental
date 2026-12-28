@@ -388,6 +388,11 @@ html[dir=rtl] .addr input,html[dir=rtl] .addr select{text-align:right}
 /* ---- Boutique monoproduit : théières émaillées sur blanc, zellige (motif original : étoile à 8 branches, img/zellige.webp) */
 .zfrise{height:32px;background:url(/img/zellige-frise.webp) 0 16px/96px repeat}
 .zbande{height:96px;background:url(/img/zellige.webp) 0 48px/288px repeat}
+.tfilm{position:relative;overflow:hidden}
+.tfilm video{display:block;width:100%;height:auto;max-height:86vh;object-fit:cover;object-position:50% 70%}
+.tfilm-tx{background:#fff;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;max-width:1360px;margin:0 auto;padding:44px 28px 60px}
+.tfilm-tx h2{max-width:15em}
+.tfilm{background:#fff}
 .zmur{background:url(/img/zellige.webp) center top/390px repeat;padding:76px 22px 0}
 .zarc{position:relative;max-width:820px;margin:0 auto;padding:150px 80px 56px;text-align:center}
 .zarc svg{position:absolute;inset:0;width:100%;height:calc(100% + 2px)}
@@ -451,3 +456,5 @@ body:has(.tshop) .site-header .wrap{max-width:1360px;padding:0 28px}
 }
 .site-footer{margin-top:0}
 @media(prefers-reduced-motion:reduce){.tgrid img{transition:none}}
+@media(max-width:860px){.nlform{grid-template-columns:minmax(0,1fr)}.nlform>*{min-width:0}.tfilm video{aspect-ratio:4/5;object-position:50% 100%}.tfilm-tx{padding:32px 22px 48px}}
+@media(max-width:480px){.nlrow{flex-wrap:wrap}.nlrow input[type=email]{flex:1 1 100%}.nlrow .btn{width:100%}}
