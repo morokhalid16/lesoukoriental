@@ -242,7 +242,7 @@
     msg.textContent = deja + n >= max ? I.added + ' ' + I.maxed : I.added;
   });
 
-  // Boutique monoproduit : couleur(s), une ou deux théières, puis panier. La couleur de fond suit le modèle choisi.
+  // Boutique monoproduit : couleur(s), une ou deux théières, puis panier.
   var tb = document.getElementById('tbuy');
   if (tb) (function () {
     var D; try { D = JSON.parse(document.getElementById('tdata').textContent); } catch (e) { return; }
@@ -253,7 +253,6 @@
     var unit = cents(D.prix), prixDuo = 2 * (unit - Math.round(unit * REMI.lots.taux / 100));
     function maj() {
       var a = D.modeles[sel[0]], b = D.modeles[sel[1]];
-      document.documentElement.style.setProperty('--fond', a.fond);
       el('tprix').textContent = fmt(duo ? prixDuo : unit);
       el('t1').src = a.cut; el('t1').alt = D.label + ' – ' + a.label;
       if (duo) { el('t2').src = b.cut; el('t2').alt = D.label + ' – ' + b.label; }
